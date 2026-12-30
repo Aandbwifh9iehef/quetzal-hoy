@@ -17,6 +17,7 @@
 | U | Rediseño con Unslop | Hecha | 22 nov 2026 |
 | 11 | Nombre nuevo y colores del quetzal | Hecha | 22 nov 2026 |
 | 12 | Guatemala al día: bancos, fechas y noticias generales | Lista, falta publicar | 30 dic 2026 |
+| 13 | Más visual: dibujos, calendario y gráficas | Lista, falta publicar | 30 dic 2026 |
 
 ## Publicación
 - **La app está publicada:** https://hoy.compoundclub.fyi (también https://quetzal-hoy.academi-q1.workers.dev).
@@ -65,6 +66,9 @@
   "abc123XYZ_-"`). La lección lo mostrará arriba del texto. Mientras no haya video, se ve el texto completo.
 
 ## Decisiones
+- 30 dic 2026 (fase 13): Raúl pidió "más visual que solo texto". Dibujos propios por tema en vez de fotos
+  (los medios no permiten usarlas), calendario por meses, fachadas de banco y gráficas en indicadores.
+  Los resúmenes de las noticias secundarias se abren al tocar.
 - 30 dic 2026 (fase 12): Raúl pidió que la app no fuera solo financiera. Lema nuevo: "Guatemala, al día".
   Pestaña Fechas con datos editoriales en `data/calendario.json`. Si un asueto cae entre semana y no hay
   aviso oficial para bancos, la app dice "Posible cierre", no "Cerrado".

@@ -109,13 +109,19 @@ en texto secundario. El rojo de marca vive solo en el logo; como color de signif
 - **Ícono en columna** (`.con-icono`): ícono de línea de 20 px, sin fondo, en su propia columna a la
   izquierda (indicadores en `--texto-2`, cursos en acento). En noticias va en línea con el tema y el sello.
 - **Punto de riesgo** (`.punto--bajo|medio|alto`): 8 px en jade, dorado o rojo junto a "Riesgo …".
-  Los bancos usan el mismo punto: jade = horario normal, dorado = mediodía o posible cierre, rojo =
-  cerrado, `--neutro` (gris) = fin de semana. Siempre con el estado escrito al lado.
+- **Dibujos por tema** (`public/escenas.svg`, función `escena`): 16 escenas propias y planas en jade,
+  dorado, rojo y papel, para las noticias (los medios no permiten usar sus fotos). Grande en la primera
+  noticia de cada sección y miniatura de 96×84 en las demás. Colores en `--i0`…`--i4`.
+- **Fachada** (`fachada`): banco con la puerta abierta, a medias o con la persiana abajo. Es la firma de
+  los horarios: grande para hoy y chica en la semana (`.semana`), siempre con el estado escrito.
+- **Hoja de calendario** (`.hoja`): mes arriba, día en grande. Banda roja = bancos, dorada = asueto,
+  jade = pago, verde claro = clases. Los mismos colores marcan los meses (`.meses`), con forma distinta.
+- **Barras y medidor** (`barrasH`, `.medidor`): comparaciones de los indicadores y del salario mínimo.
 - **Agenda** (`#card-agenda`): tarjeta normal en Hoy con el estado de los bancos y las 4 fechas que
-  siguen. Fecha en columna de 88 px (`.agenda__dia`). Siempre dice el día ("mié 30 dic"), nunca solo
+  siguen en hojas de calendario. Siempre dice el día ("mié 30 dic"), nunca solo
   "hoy", porque la página puede verse sin internet otro día.
-- **Fila con fecha** (`.fecha` dentro de `.fila`): fecha a la izquierda, título y detalle a la derecha.
-- **Titular** (`.titular`): titular con su ícono de tema y su sello, en filas dentro de Hoy.
+- **Fila con fecha** (`.fecha` dentro de `.fila`): hoja a la izquierda, título y detalle a la derecha.
+- **Titular** (`.titular`): titular con su dibujo y su sello, en tarjetas dentro de Hoy.
 - **Botón principal** (`.btn-principal`): fondo acento, 48 px de alto, radio 8, peso 500. Uno por
   pantalla o por bloque.
 - **Botón secundario** (`.btn-secundario`): transparente con borde `--linea-fuerte`. Para Compartir,
@@ -150,7 +156,8 @@ quetzal y la punta dorada de la pluma. Los íconos y la imagen para redes se gen
 
 Sí:
 - Fuente y fecha de cada dato en un sello.
-- Un solo bloque de color fuerte en Hoy: la tarjeta del dólar.
+- Un solo bloque de color fuerte en Hoy: la tarjeta del dólar. Desde el 30 dic 2026 los dibujos por tema
+  también llevan color, porque Raúl pidió que fuera más visual.
 - El HTML de Hoy, Noticias, Fechas e Invertir sale de `public/render.js`: lo usa el Worker para mandar la
   portada ya llena (SEO) y el navegador para actualizar. No dupliques ese HTML en otro lado.
 - Frases en tipo oración, sin punto final en títulos, botones y etiquetas.

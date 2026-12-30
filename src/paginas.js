@@ -1,5 +1,5 @@
 import { textoCambio } from './compartir.js';
-import { bancosHtml, especialesHtml, pagosHtml, asuetosHtml, clasesHtml, salarioHtml, fechaDia } from '../public/render.js';
+import { bancosHtml, especialesHtml, pagosHtml, asuetosHtml, clasesHtml, mesesHtml, salarioHtml, fechaDia } from '../public/render.js';
 
 // Páginas HTML servidas por el Worker (indexables): indicadores, cursos, comparador, novedades
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -202,7 +202,7 @@ export function paginaFechas(clave, cal, config) {
   const titulo = seo.titulo + anio;
   const texto = {
     bancos: [`Hoy, ${fechaDia(hoy.fecha)}: ${hoy.titulo.toLowerCase()}. ${hoy.detalle}`, `<h2>Próximos 7 días</h2>${bancosHtml(cal)}${especialesHtml(cal)}`],
-    asuetos: ['Los días de descanso con goce de salario que vienen, con los que se corren a lunes.', asuetosHtml(cal)],
+    asuetos: ['Los días de descanso con goce de salario que vienen, con los que se corren a lunes.', mesesHtml(cal) + `<h2>Lista de asuetos</h2>${asuetosHtml(cal)}`],
     pagos: ['Hasta cuándo te pueden pagar tus prestaciones, cuándo vencen los impuestos más comunes y cuándo empiezan las clases.', `${pagosHtml(cal)}<h2>Clases</h2>${clasesHtml(cal)}`],
     salario: [`Lo mínimo que se paga al mes en ${cal.salario.anio}, por actividad y lugar de trabajo.`, salarioHtml(cal)]
   }[clave];

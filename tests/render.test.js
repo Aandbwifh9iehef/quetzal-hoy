@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { escalaGrafica, cambioPeriodo, graficaSvg, temaNoticia, tarjetaNoticia, contenidoPortada, noticiasHtml, principales, hoyGuatemala, RANGO_MINIMO } from '../public/render.js';
+import { escalaGrafica, cambioPeriodo, graficaSvg, temaNoticia, tarjetaNoticia, contenidoPortada, noticiasHtml, mesesHtml, TEMAS, escena, principales, hoyGuatemala, RANGO_MINIMO } from '../public/render.js';
 import { anotarAntiguedad } from '../src/indicadores.js';
 import { construirRespuesta } from '../src/tipo-cambio.js';
 import { construirCalendario } from '../src/calendario.js';
@@ -86,4 +86,22 @@ test('las noticias salen por sección, y los días viejos (solo guatemala y mund
 test('hoy en Guatemala no cambia a las 6 de la tarde', () => {
   assert.equal(hoyGuatemala(new Date('2026-12-31T02:00:00Z')), '2026-12-30');
   assert.equal(hoyGuatemala(new Date('2026-12-31T06:00:00Z')), '2026-12-31');
+});
+
+test('cada tema de noticia tiene un dibujo que existe', () => {
+  const svg = readFileSync(new URL('../public/escenas.svg', import.meta.url), 'utf8');
+  for (const tema of [...TEMAS.map((t) => t[0]), 'Mundo', 'Guatemala']) {
+    const id = /#(\w+)"/.exec(escena(tema))[1];
+    assert.ok(svg.includes(`id="${id}"`), `${tema}: ${id}`);
+    if (tema !== 'Guatemala' && tema !== 'Vivienda') assert.notEqual(id, 'guatemala', `${tema} sin dibujo propio`);
+  }
+});
+
+test('el calendario por meses empieza cada mes en su día y marca las fechas', () => {
+  const h = mesesHtml(construirCalendario(leer('data/calendario.json'), '2026-12-30'));
+  assert.equal((h.match(/class="mes"/g) ?? []).length, 13, 'de diciembre 2026 a diciembre 2027');
+  const enero = h.split('Enero 2027')[1].split('</section>')[0];
+  assert.equal((enero.match(/<i><\/i>/g) ?? []).length, 4, 'el 1 de enero de 2027 cae viernes');
+  assert.match(enero, /class="dia--banco"[^>]*>1</);
+  assert.match(h, /dia--pago dia--hoy"[^>]*>30</);
 });

@@ -28,6 +28,8 @@
   --crema: #f7f4ec;          /* texto sobre verde */
   --rojo: #c62d3a;           /* pecho del quetzal: punto del logo y gráficos */
   --oro: #e9a81b;
+  /* Dibujos: cielo, fondo, jade, sombra y papel */
+  --i0: #e3ecdf; --i1: #b5d1c0; --i2: #0b7552; --i3: #06422f; --i4: #fffaf0;
 
   --fuente: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -78,6 +80,7 @@
     --tarjeta-dolar: #0d3a2a;
     --rojo: #ff6b72;
     --oro: #f4bf45;
+    --i0: #1d3329; --i1: #335a4a; --i2: #2f9f76; --i3: #0a211a; --i4: #efe8d6;
     color-scheme: dark;
   }
 }
@@ -363,27 +366,95 @@ body.con-barra-instalar #app { padding-bottom: calc(var(--barra) + var(--alto-in
 .vacio__texto { margin: var(--s2) auto 0; max-width: 36ch; color: var(--texto-2); }
 .vacio .acciones { justify-content: center; }
 
-/* ─── Titulares y agenda (Hoy) ─── */
-.titular { font-weight: 500; line-height: 1.35; }
+/* ─── Dibujos por tema (escenas.svg usa estas variables) ─── */
+.escena { width: 100%; background: var(--i0); border-radius: var(--r-control); }
+.noticia--grande { padding-top: 0; overflow: hidden; }
+.noticia--grande > .escena { width: calc(100% + 2 * var(--s4)); margin: 0 calc(var(--s4) * -1) var(--s4); height: 160px; border-radius: 0; }
+.noticia__fila { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--s3); align-items: start; }
+.noticia__fila .escena { height: 84px; }
+.noticia--chica { padding: var(--s4) var(--s4) var(--s1); }
+.noticia--chica .noticia__tema { display: block; color: var(--texto-2); }
+.titular { font-size: var(--t-cuerpo); font-weight: 500; line-height: 1.35; }
 .titular a { color: var(--texto); text-decoration: none; }
 .titular a:hover { text-decoration: underline; }
-.agenda__estado { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s2); font-size: var(--t-seccion); font-weight: 500; line-height: 1.25; }
-.agenda__estado + .texto-2 { margin-top: var(--s1); }
+.titulares { display: grid; gap: var(--s3); }
+.titulares__uno { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--s3); padding: var(--s3); }
+.titulares__uno .escena { height: 84px; }
+.titulares__uno .sello-linea { margin-top: var(--s2); }
+.titulares__uno--grande { display: block; padding: 0 0 var(--s4); overflow: hidden; }
+.titulares__uno--grande .escena { height: 160px; border-radius: 0; }
+.titulares__uno--grande .titulares__texto { padding: var(--s3) var(--s4) 0; }
+.titulares__uno--grande .titular { font-size: var(--t-tarjeta); }
+
+/* ─── Bancos: fachada, semana y hojas de calendario ─── */
+.fachada { width: 32px; height: 31px; fill: var(--i2); }
+.fachada .f-puerta { fill: var(--oro); }
+.fachada .f-persiana { fill: var(--i3); }
+.fachada .f-raya { fill: none; stroke: var(--i1); stroke-width: 1.5; }
+.fachada--cerrado { fill: var(--mal); }
+.fachada--finde { fill: var(--i1); }
+.fachada--finde .f-puerta { fill: var(--superficie); }
+.agenda__hoy { display: flex; align-items: center; gap: var(--s4); }
+.agenda__hoy .fachada { width: 72px; height: 69px; flex: none; }
+.agenda__estado { font-size: var(--t-seccion); font-weight: 500; line-height: 1.25; }
+.semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); list-style: none; margin: var(--s4) calc(var(--s2) * -1) 0; padding: 0; }
+.semana__dia { display: flex; flex-direction: column; align-items: center; padding: var(--s2) 0; font-size: var(--t-meta); color: var(--texto-2); border-radius: var(--r-control); }
+.semana__dia:first-child { background: var(--superficie-2); }
+.semana__num { font-size: var(--t-tarjeta); font-weight: 500; color: var(--texto); line-height: 1.3; }
+.semana__dia .fachada { margin: var(--s1) 0; }
+.semana__estado { white-space: nowrap; }
+.tarjeta > .semana:first-child { margin-top: 0; }
+.semana__dia--cerrado .semana__estado { color: var(--mal); font-weight: 500; }
+.banco__aviso { margin-top: var(--s4); padding-top: var(--s4); border-top: 1px solid var(--linea); }
+.banco__aviso strong { font-weight: 500; }
 .agenda__sub { margin-top: var(--s4); padding-top: var(--s4); border-top: 1px solid var(--linea); }
-.agenda { list-style: none; margin: var(--s2) 0; padding: 0; }
-.agenda li { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: var(--s3); padding: var(--s1) 0; }
-.agenda__dia { color: var(--texto-2); }
+.agenda { list-style: none; margin: var(--s3) 0 var(--s2); padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4) var(--s3); }
+.agenda li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s3); align-items: center; font-size: var(--t-2); line-height: 1.35; }
+.agenda__detalle { display: block; }
+.tarjeta > .agenda:only-child { margin: 0; }
+.hoja { --banda: var(--i2); --sobre-banda: var(--acento-texto); display: flex; flex-direction: column; align-items: center; width: 48px; align-self: start; overflow: hidden; background: var(--superficie); border: 1px solid var(--linea-fuerte); border-radius: var(--r-control); line-height: 1.2; }
+.hoja__mes { width: 100%; padding: 2px 0; text-align: center; font-size: var(--t-meta); font-weight: 500; background: var(--banda); color: var(--sobre-banda); }
+.hoja__num { margin-top: var(--s1); font-size: var(--t-seccion); font-weight: 500; line-height: 1.05; }
+.hoja__dia { padding-bottom: 3px; font-size: var(--t-meta); color: var(--texto-3); }
+.hoja--banco { --banda: var(--mal); }
+.hoja--asueto { --banda: var(--oro); --sobre-banda: #14211b; }
+.hoja--clases { --banda: var(--i1); --sobre-banda: var(--texto); }
 
 /* ─── Fechas ─── */
-.banco__estado { display: inline-flex; align-items: center; gap: var(--s2); color: var(--texto-2); font-size: var(--t-2); text-align: right; }
-.fecha { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: var(--s3); }
-.fecha__dia { color: var(--texto-2); }
+.fecha { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s4); }
+.meses { display: grid; grid-auto-flow: column; grid-auto-columns: min(300px, 84%); gap: var(--s3); margin: var(--s4) calc(var(--s4) * -1) 0; padding: 0 var(--s4) var(--s2); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: var(--s4); }
+.mes { scroll-snap-align: start; padding: var(--s4); background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-tarjeta); }
+.mes__dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--s1) 0; margin-top: var(--s3); justify-items: center; font-size: var(--t-2); }
+.mes__dias > b { font-size: var(--t-meta); font-weight: 400; color: var(--texto-3); }
+.mes__dias > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
+.dia--pasado { color: var(--texto-3); }
+.dia--banco { background: var(--mal); color: var(--acento-texto); }
+.dia--asueto { background: var(--oro); color: #14211b; }
+.dia--pago { background: var(--acento); color: var(--acento-texto); }
+.dia--clases { background: var(--i1); color: var(--texto); }
+.mes__dias > .dia--pago { border-radius: var(--r-control); }
+.mes__dias > .dia--clases { border-radius: var(--r-sello); }
+.mes__dias > .dia--hoy { box-shadow: 0 0 0 2px var(--superficie), 0 0 0 4px var(--texto); }
+.mes__notas { list-style: none; margin: var(--s3) 0 0; padding: var(--s3) 0 0; border-top: 1px solid var(--linea); font-size: var(--t-2); color: var(--texto-2); }
+.mes__notas li { display: grid; grid-template-columns: 24px 1fr; }
+.mes__notas b { font-weight: 500; color: var(--texto); }
+.leyenda .marca-dia { width: 14px; height: 14px; border-radius: 50%; }
+.leyenda .marca-dia.dia--pago { border-radius: 4px; }
+.leyenda .marca-dia.dia--clases { border-radius: 1px; }
+.barrash { display: grid; gap: var(--s2); margin-top: var(--s3); }
+.barrash__fila { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s3); font-size: var(--t-2); color: var(--texto-2); }
+.barrash__riel { grid-column: 1 / -1; grid-row: 2; height: 10px; background: var(--superficie-2); border-radius: var(--r-sello); overflow: hidden; }
+.barrash__riel i { display: block; height: 100%; border-radius: var(--r-sello); }
+.barrash__valor { color: var(--texto); font-weight: 500; }
+.salario__act { font-weight: 500; }
+.barrash + .salario__act { margin-top: var(--s5); }
+.medidor { position: relative; height: 14px; margin-top: var(--s4); background: var(--superficie-2); border-radius: var(--r-sello); }
+.medidor__meta { position: absolute; top: 0; bottom: 0; background: var(--i1); }
+.medidor__aguja { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; background: var(--texto); border-radius: 2px; box-shadow: 0 0 0 2px var(--superficie); }
+.medidor__eje { display: flex; justify-content: space-between; margin-top: var(--s2); font-size: var(--t-meta); color: var(--texto-3); }
 #fechas-contenido .col:first-child > .titulo-seccion:first-child, #noticias-contenido > .subnav + .titulo-seccion { margin-top: var(--s4); }
 .puntos { margin: var(--s2) 0 0; padding-left: var(--s5); color: var(--texto-2); }
 .puntos li + li { margin-top: var(--s1); }
-.tabla.tabla--montos { margin-top: 0; }
-.tabla--montos td:not(:first-child), .tabla--montos th:not(:first-child) { text-align: right; padding-right: 0; padding-left: var(--s3); }
-.tabla--montos td:not(:first-child) { white-space: nowrap; }
 .telefonos .fila { color: var(--texto); text-decoration: none; }
 .telefonos .fila:hover { background: var(--superficie-2); }
 
@@ -402,7 +473,6 @@ body.con-barra-instalar #app { padding-bottom: calc(var(--barra) + var(--alto-in
 .punto--bajo { background: var(--acento); }
 .punto--medio { background: var(--oro); }
 .punto--alto { background: var(--mal); }
-.punto--neutro { background: var(--texto-3); }
 .opcion__que { margin-top: var(--s2); color: var(--texto-2); }
 .datos { display: grid; grid-template-columns: minmax(96px, auto) 1fr; gap: var(--s2) var(--s4); margin-top: var(--s4); font-size: var(--t-2); }
 .datos dt { color: var(--texto-3); }
@@ -591,6 +661,11 @@ body.con-barra-instalar #app { padding-bottom: calc(var(--barra) + var(--alto-in
   .tarjeta { padding: var(--s5); }
   .tarjeta--tc { padding: var(--s6); }
   .fila { padding: var(--s4) var(--s5); }
+  .noticia--grande { padding-top: 0; }
+  .noticia--grande > .escena { width: calc(100% + 2 * var(--s5)); margin: 0 calc(var(--s5) * -1) var(--s5); height: 240px; }
+  .titulares__uno { padding: var(--s3); }
+  .titulares__uno--grande { padding: 0 0 var(--s4); }
+  .titulares__uno--grande .escena { height: 220px; }
   #tab-noticias, #tab-aprende { max-width: 760px; }
   .titulo-pagina { font-size: 32px; }
 }
