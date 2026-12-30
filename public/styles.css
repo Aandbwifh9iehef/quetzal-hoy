@@ -169,21 +169,21 @@ a.sello::after { content: ''; position: absolute; inset: -12px -4px; }
 
 /* ─── Escena: la foto llena la parte de arriba y se funde con la página, que toma su color ─── */
 .escena { --velo: #10302a; --claro: #eef8f3; --oscuro: #0d1512; }
-.escena { --tono: var(--claro); position: relative; display: grid; align-items: end; min-height: 296px; margin: 0 calc(50% - 50vw) var(--s5); padding: 104px max(var(--margen), calc((100vw - var(--ancho-max)) / 2 + var(--margen))) 76px; color: #fff; }
+.escena { --tono: var(--claro); position: relative; display: grid; align-items: end; min-height: 296px; margin: 0 calc(50% - 50vw) var(--s5); padding: 104px max(var(--margen), calc((100vw - var(--ancho-max)) / 2 + var(--margen))) 92px; color: #fff; }
 /* El color de la foto sigue debajo y se apaga hasta el fondo */
 .escena::before { content: ''; position: absolute; z-index: -2; inset: 0 0 -480px; background: linear-gradient(var(--tono) 40%, var(--fondo)); }
-.escena__foto { position: absolute; z-index: -1; inset: 0; background: var(--velo); -webkit-mask-image: linear-gradient(#000 58%, rgb(0 0 0 / .82) 70%, rgb(0 0 0 / .42) 84%, rgb(0 0 0 / .12) 94%, transparent); mask-image: linear-gradient(#000 58%, rgb(0 0 0 / .82) 70%, rgb(0 0 0 / .42) 84%, rgb(0 0 0 / .12) 94%, transparent); }
+.escena__foto { position: absolute; z-index: -1; inset: 0; background: var(--velo); -webkit-mask-image: linear-gradient(#000 66%, rgb(0 0 0 / .82) 76%, rgb(0 0 0 / .42) 87%, rgb(0 0 0 / .12) 94%, transparent); mask-image: linear-gradient(#000 66%, rgb(0 0 0 / .82) 76%, rgb(0 0 0 / .42) 87%, rgb(0 0 0 / .12) 94%, transparent); }
 .escena__foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
 #tab-hoy .escena__foto img { animation: asentar 1100ms var(--curva); }
 @keyframes asentar { from { transform: scale(1.06); } }
 /* Velo: el mismo color de la foto, más hondo donde va el texto */
-.escena__foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--velo) 78%, transparent), color-mix(in srgb, var(--velo) 56%, transparent) 70%, transparent); }
+.escena__foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--velo) 80%, transparent), color-mix(in srgb, var(--velo) 72%, transparent) 66%, transparent); }
 .escena__texto { position: relative; max-width: 560px; }
 .escena .titulo-pagina { margin-bottom: var(--s1); }
 .escena .volver { color: #fff; margin-top: calc(var(--s8) * -1); }
 .escena--alta { min-height: 552px; align-items: start; margin-bottom: 0; padding-top: 84px; padding-bottom: 200px; }
 .escena--alta .escena__foto img { object-position: 50% 100%; }
-.escena--alta .escena__foto::after { background: linear-gradient(color-mix(in srgb, var(--velo) 80%, transparent), color-mix(in srgb, var(--velo) 58%, transparent) 38%, transparent 66%); }
+.escena--alta .escena__foto::after { background: linear-gradient(color-mix(in srgb, var(--velo) 80%, transparent), color-mix(in srgb, var(--velo) 64%, transparent) 40%, transparent 68%); }
 .frase { font-size: 32px; font-weight: 500; line-height: 1.16; letter-spacing: -0.025em; text-wrap: balance; }
 .escena__aviso { display: inline-flex; align-items: flex-start; gap: var(--s2); margin-top: var(--s3); line-height: 1.35; }
 .escena__aviso:empty { display: none; }
