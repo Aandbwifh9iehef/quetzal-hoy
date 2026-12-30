@@ -22,10 +22,11 @@ export function fechaDia(iso) {
 export function hoyGuatemala(ahora = new Date()) {
   return new Date(ahora.getTime() - 6 * 3600_000).toISOString().slice(0, 10);
 }
+// Con espacio fijo: la Q nunca queda sola al final de un renglón
 export function q(n, dec = 2) {
   const p = n.toFixed(dec).split('.');
   p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return 'Q ' + p.join('.');
+  return 'Q\u00a0' + p.join('.');
 }
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -572,9 +573,34 @@ export function salarioHtml(cal) {
   const max = Math.max(...s.filas.flatMap((f) => [f.guatemala, f.resto]));
   return (
     '<div class="tarjeta">' +
-    s.filas.map((f) => `<h3 class="salario__act">${esc(f.actividad)}</h3>` + barrasH([{ nombre: 'Depto. de Guatemala', valor: f.guatemala, texto: q(f.guatemala) }, { nombre: 'Resto del país', valor: f.resto, texto: q(f.resto), neutra: true }], max)).join('') +
-    `<p class="texto-2 mt-md">${esc(s.nota)} ${cal.hoy < s.desde ? 'Rige' : 'Vigente'} desde el ${fechaCorta(s.desde)}.</p><div class="sello-linea">${selloDe(s)}</div></div>`
+    s.filas.map((f) => `<h3 class="salario__act">${esc(f.actividad)}</h3>` + barrasH([{ nombre: 'Depto. de Guatemala', valor: f.guatemala, texto: q(f.guatemala) }, { nombre: 'Resto del país', valor: f.resto, texto: q(f.resto), neutra: true }], max) + (f.antes ? `<p class="texto-2 mt-sm">Subió ${q(f.guatemala - f.antes.guatemala)} al mes en Guatemala y ${q(f.resto - f.antes.resto)} en el resto del país.</p>` : '')).join('') +
+    `<p class="texto-2 mt-md">${esc(s.nota)} ${cal.hoy < s.desde ? 'Rige' : 'Vigente'} desde el ${fechaCorta(s.desde)}.</p><div class="sello-linea">${selloDe(s)}${s.antes ? selloDe(s.antes) : ''}</div></div>` + revisorSalario(s)
   );
+}
+
+// ¿Te pagan el mínimo? El cálculo lo hace public/salario.js
+function revisorSalario(s) {
+  return (
+    '<div class="tarjeta calc mt-md" id="revisor-salario"><h3 class="titulo-tarjeta">¿Te pagan el mínimo?</h3><div class="calc__campos calc__campos--tres">' +
+    `<label class="campo"><span>Tu trabajo</span><select id="s-actividad">${s.filas.map((f) => `<option value="${f.guatemala}|${f.resto}">${esc(f.actividad)}</option>`).join('')}</select></label>` +
+    '<label class="campo"><span>Trabajas en</span><select id="s-lugar"><option value="guatemala">Depto. de Guatemala</option><option value="resto">Otro departamento</option></select></label>' +
+    '<label class="campo"><span>Te pagan al mes (Q)</span><input type="text" inputmode="decimal" autocomplete="off" id="s-pago"></label></div>' +
+    `<div class="calc__resultado" id="s-resultado" aria-live="polite">${resultadoSalario(null)}</div></div>`
+  );
+}
+export function resultadoSalario(pago, minimo) {
+  if (!pago) return '<p class="calc__texto">Escribe lo que te pagan por jornada completa, con la bonificación y antes del IGSS.</p>';
+  const falta = Math.round((minimo - pago) * 100) / 100;
+  if (falta <= 0) return `<div class="calc__grande">Sí llega al mínimo</div><p class="calc__texto">${falta < 0 ? `Ganas ${q(-falta)} más que` : 'Es justo'} el mínimo de ${q(minimo)}.</p>`;
+  return `<div class="calc__grande calc__grande--mal">Faltan ${q(falta)}</div><p class="calc__texto">El mínimo por jornada completa es ${q(minimo)} al mes. Si ya rige y te pagan menos, puedes denunciarlo en la Inspección General de Trabajo: <a href="tel:1511">llama al 1511</a>.</p><div class="sello-linea">${sello('AGN', fechaCorta('2025-07-01'), 'https://agn.gt/multas-de-hasta-18-salarios-minimos-a-patronos-que-incumplan-pago-del-bono-14/')}</div>`;
+}
+
+// En Hoy, solo mientras es novedad (hasta `destacarHasta`)
+export function salarioHoyHtml(cal) {
+  const s = cal?.salario;
+  if (!s?.destacarHasta || cal.hoy > s.destacarHasta) return '';
+  const f = s.filas[0];
+  return `<a class="tarjeta destacado" href="/salario-minimo-guatemala"><span class="destacado__texto"><b>Salario mínimo ${s.anio}</b><span>${q(f.guatemala)} en el depto. de Guatemala, ${q(f.resto)} en los demás. Revisa si te lo pagan.</span></span>${ico('adelante')}</a>`;
 }
 
 export function telefonosHtml(cal) {
@@ -726,6 +752,7 @@ export function contenidoPortada({ tipoCambio, indicadores, dato, noticias, inve
   const piezas = { 'escena-hoy': escenaHoy(calendario, hoy, hora), 'credito-hoy': creditoFoto(fotoDelDia(hoy, hora)), 'escena-fechas': escenaFechas(calendario), 'escena-invertir': escenaInvertir(), 'escena-noticias': escenaNoticias() };
   if (calendario) {
     piezas['card-agenda'] = agendaHtml(calendario);
+    piezas['card-salario'] = salarioHoyHtml(calendario);
     piezas['card-proximos'] = proximosHtml(calendario);
     piezas['fechas-contenido'] = fechasHtml(calendario);
   }

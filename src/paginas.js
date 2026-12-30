@@ -205,7 +205,7 @@ export function paginaFechas(clave, cal, config) {
     bancos: [`Hoy, ${fechaDia(hoy.fecha)}: ${hoy.titulo.toLowerCase()}. ${hoy.detalle}`, `<h2>Próximos 7 días</h2>${bancosHtml(cal)}${especialesHtml(cal)}`],
     asuetos: ['Los días de descanso con goce de salario que vienen, con los que se corren a lunes.', mesesHtml(cal) + `<h2>Lista de asuetos</h2>${asuetosHtml(cal)}`],
     pagos: ['Hasta cuándo te pueden pagar tus prestaciones, cuándo vencen los impuestos más comunes y cuándo empiezan las clases.', `${pagosHtml(cal)}<h2>Clases</h2>${clasesHtml(cal)}`],
-    salario: [`Lo mínimo que se paga al mes en ${cal.salario.anio}, por actividad y lugar de trabajo.`, salarioHtml(cal)]
+    salario: [`Lo mínimo que se paga al mes en ${cal.salario.anio}, por actividad y lugar de trabajo.`, salarioHtml(cal) + `<p class="mt-md"><a class="btn-secundario" href="https://wa.me/?text=${encodeURIComponent(`Salario mínimo ${cal.salario.anio} en Guatemala. Revisa si te lo pagan:\nhttps://${config.dominio}/salario`)}" target="_blank" rel="noopener">Enviar por WhatsApp</a></p><script type="module" src="/salario.js"></script>`]
   }[clave];
   const otras = Object.entries(FECHAS_SEO).filter(([k]) => k !== clave).map(([, o]) => `<li><a href="${o.ruta}">${esc(o.titulo)}</a></li>`).join('');
   const cuerpo = `<h1>${esc(titulo)}</h1>

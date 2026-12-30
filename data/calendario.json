@@ -70,10 +70,12 @@
     "anio": 2027, "desde": "2027-01-01",
     "nota": "Montos al mes, ya con la bonificación de Q250.",
     "filas": [
-      { "actividad": "No agrícola", "guatemala": 4572.46, "resto": 4372.25 },
-      { "actividad": "Agrícola", "guatemala": 4268.67, "resto": 4093.44 },
-      { "actividad": "Exportación y maquila", "guatemala": 3864.31, "resto": 3664.37 }
+      { "actividad": "No agrícola", "guatemala": 4572.46, "resto": 4372.25, "antes": { "guatemala": 4252.28, "resto": 4066.90 } },
+      { "actividad": "Agrícola", "guatemala": 4268.67, "resto": 4093.44, "antes": { "guatemala": 4041.20, "resto": 3875.89 } },
+      { "actividad": "Exportación y maquila", "guatemala": 3864.31, "resto": 3664.37, "antes": { "guatemala": 3659.73, "resto": 3471.10 } }
     ],
+    "antes": { "anio": 2026, "fuente": "Montos 2026: Vesco Consultores", "fechaFuente": "2026-12-30", "url": "https://vescco.tax/blog/salario-minimo-2027-en-guatemala-tabla-oficial-acuerdo-244-2026/" },
+    "destacarHasta": "2027-01-31",
     "fuente": "Acuerdo Gubernativo 244-2026 (vía Emisoras Unidas)", "fechaFuente": "2026-12-22", "url": "https://emisorasunidas.com/nacional/2026/12/22/gobierno-acuerdo-aumento-salario-minimo-2027/"
   },
   "telefonos": {

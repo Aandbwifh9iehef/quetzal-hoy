@@ -19,10 +19,10 @@ test('la gráfica nunca muestra un rango menor al mínimo', () => {
 });
 
 test('cambio del período en texto', () => {
-  assert.equal(cambioPeriodo(serie([7.640, 7.647]), '7d'), '+Q 0.007 en 7 días');
-  assert.equal(cambioPeriodo(serie([7.70, 7.64]), '1m'), '−Q 0.060 en 1 mes');
+  assert.equal(cambioPeriodo(serie([7.640, 7.647]), '7d'), '+Q\u00a00.007 en 7 días');
+  assert.equal(cambioPeriodo(serie([7.70, 7.64]), '1m'), '−Q\u00a00.060 en 1 mes');
   assert.equal(cambioPeriodo(serie([7.6478, 7.6479]), '1a'), 'Sin cambio en 1 año');
-  assert.match(graficaSvg(serie([7.640, 7.647]), '7d'), /<p class="grafica__cambio">\+Q 0\.007 en 7 días<\/p>/);
+  assert.match(graficaSvg(serie([7.640, 7.647]), '7d'), /<p class="grafica__cambio">\+Q\s0\.007 en 7 días<\/p>/);
 });
 
 test('categoría de noticias por puntos: café y exportaciones es Comercio, no Bancos', () => {

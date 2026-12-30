@@ -335,4 +335,4 @@ Criterios de terminado:
 - [x] `npm test` pasa.
 - [x] Cada tasa tiene fuente y fecha; ningún aviso se queda después de vencer.
 - [x] Capturas a 390 y 1280 px en claro y oscuro, sin errores en consola.
-- [ ] Publicado y comprobado en la URL en vivo.
+- [x] Publicado y comprobado en la URL en vivo.
