@@ -1,6 +1,7 @@
 // Al cambio — lógica del navegador. El HTML de Hoy, Noticias, Fechas e Invertir sale de /render.js, el mismo
 // módulo que usa el Worker para mandar la página ya llena (los elementos llegan con data-ssr).
-import { portadaFoto, fotoDelDia, fotoHtml, esc, q, pct, fechaCorta, ico, graficaSvg, tarjetaTipoCambio, notaConvertidor, textoCambio, indicadoresHtml, datoDelDiaHtml, noticiasHtml, titularesHtml, agendaHtml, fechasHtml, hoyGuatemala, opcionesHtml, tasasHtml, bonosHtml, estafasHtml, verificarHtml } from '/render.js';
+import { colores, escena, escenaHoy, escenaNoticias, escenaFechas, escenaInvertir, creditoFoto, fotoDelDia, horaLocal, momento, esc, q, pct, fechaCorta, fechaDia, ico, graficaSvg, escalaGrafica, tarjetaTipoCambio, convertidorHtml, textoCambio, indicadoresHtml, datoDelDiaHtml, noticiasHtml, titularesHtml, agendaHtml, proximos, proximosHtml, avisoHoy, fechasHtml, hoyGuatemala, opcionesHtml, tasasHtml, bonosHtml, estafasHtml, verificarHtml } from '/render.js';
+import { proximoPago, enlacesRecordatorio } from '/pagos.js';
 
 (function () {
   'use strict';
@@ -66,7 +67,7 @@ import { portadaFoto, fotoDelDia, fotoHtml, esc, q, pct, fechaCorta, ico, grafic
   }
 
   // ─── Tipo de cambio y convertidor ───
-  var tc = null;
+  var tc = null, rangoTc = '1m';
   var cardTc = $('card-tipo-cambio');
   cardTc.addEventListener('click', function (e) {
     var rango = e.target.closest('.rango');
@@ -76,7 +77,9 @@ import { portadaFoto, fotoDelDia, fotoHtml, esc, q, pct, fechaCorta, ico, grafic
       rango.classList.add('activo');
       rango.setAttribute('aria-pressed', 'true');
       var r = rango.getAttribute('data-r');
+      rangoTc = r;
       $('grafica-tc').innerHTML = graficaSvg(tc.series[r], r);
+      leerPunto(null);
       return;
     }
     if (e.target.closest('#btn-compartir-tc') && tc) {
@@ -85,27 +88,56 @@ import { portadaFoto, fotoDelDia, fotoHtml, esc, q, pct, fechaCorta, ico, grafic
     }
   });
 
+  // Deslizar el dedo por la gráfica muestra el valor de cada día
+  function leerPunto(k) {
+    var serie = tc && tc.series[rangoTc], punto = cardTc.querySelector('.grafica__punto');
+    if (!serie || !punto || !$('lectura-tc')) return;
+    var fin = serie.length - 1, i = k === null ? fin : k, e = escalaGrafica(serie);
+    punto.style.left = i / fin * 100 + '%';
+    punto.style.top = (1 - (serie[i].valor - e.min) / (e.max - e.min)) * 100 + '%';
+    punto.classList.toggle('grafica__punto--guia', k !== null);
+    $('lectura-tc').innerHTML = '<b>' + q(serie[i].valor, 4) + '</b> <span>' + (rangoTc === '1a' ? fechaCorta(serie[i].fecha) : fechaDia(serie[i].fecha)) + '</span>';
+  }
+  function seguirDedo(e) {
+    var plano = e.target.closest && e.target.closest('.grafica__plano');
+    if (!plano || !tc) return;
+    var c = plano.getBoundingClientRect(), n = tc.series[rangoTc].length - 1;
+    leerPunto(Math.round(Math.min(1, Math.max(0, (e.clientX - c.left) / c.width)) * n));
+  }
+  cardTc.addEventListener('pointerdown', seguirDedo);
+  cardTc.addEventListener('pointermove', seguirDedo);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { cardTc.addEventListener(t, function () { leerPunto(null); }); });
+
   function iniciarConvertidor(d) {
     var usd = $('usd'), gtq = $('gtq'), tasa = d.valor;
-    $('convertidor-nota').textContent = notaConvertidor(d);
-    function limpiar(v) { var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) && n >= 0 ? n : null; }
-    usd.addEventListener('input', function () { var n = limpiar(usd.value); gtq.value = n == null ? '' : (n * tasa).toFixed(2); });
-    gtq.addEventListener('input', function () { var n = limpiar(gtq.value); usd.value = n == null ? '' : (n / tasa).toFixed(2); });
-    $('btn-swap').addEventListener('click', function () {
-      var a = usd.value; usd.value = gtq.value; gtq.value = a;
-      usd.dispatchEvent(new Event('input'));
+    if (!usd) return;
+    function limpiar(v) { var n = parseFloat(String(v).replace(/,/g, '')); return isFinite(n) && n >= 0 ? n : null; }
+    function ajustar() { [usd, gtq].forEach(function (c) { c.classList.toggle('conv--chica', c.value.length > 6); c.classList.toggle('conv--mini', c.value.length > 9); }); }
+    function pasar(de, a, f) { var n = limpiar(de.value); a.value = n === null ? '' : f(n).toFixed(2); ajustar(); }
+    usd.addEventListener('input', function () { pasar(usd, gtq, function (n) { return n * tasa; }); });
+    gtq.addEventListener('input', function () { pasar(gtq, usd, function (n) { return n / tasa; }); });
+    [usd, gtq].forEach(function (c) { c.addEventListener('focus', function () { c.select(); }); });
+    $('card-convertidor').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-usd]');
+      if (b) { usd.value = b.getAttribute('data-usd'); usd.dispatchEvent(new Event('input')); }
     });
-    usd.value = '100';
-    usd.dispatchEvent(new Event('input'));
   }
 
-  if (!yaVino('foto-del-dia')) $('foto-del-dia').innerHTML = portadaFoto(fotoDelDia(hoyGuatemala()), true);
-  if (!yaVino('foto-fechas')) $('foto-fechas').innerHTML = portadaFoto('alfombra');
-  if (!yaVino('foto-invertir')) $('foto-invertir').innerHTML = portadaFoto('cafe');
+  // La foto sigue la hora. Si la página guardada es de otro momento u otro día, se vuelve a armar
+  var escenaActual = $('escena-hoy').firstElementChild, hora = horaLocal(), hoy = hoyGuatemala();
+  var esVieja = !escenaActual || escenaActual.getAttribute('data-dia') !== hoy || escenaActual.getAttribute('data-momento') !== momento(hora);
+  if (!yaVino('escena-invertir')) $('escena-invertir').innerHTML = escenaInvertir();
+  function colorBarra() {
+    var e = document.querySelector('.seccion.activa .escena'), v = e && e.style.getPropertyValue('--velo');
+    if (v) document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = v; });
+  }
+  document.addEventListener('pestana', colorBarra);
+  colorBarra();
 
   json('/api/tipo-cambio').then(function (d) {
     tc = d && d.disponible ? d : null;
-    if (!yaVino('card-tipo-cambio')) { cardTc.innerHTML = tarjetaTipoCambio(d, hoyGuatemala()); cardTc.removeAttribute('aria-busy'); }
+    if (!yaVino('card-tipo-cambio')) { cardTc.innerHTML = tarjetaTipoCambio(d); cardTc.removeAttribute('aria-busy'); }
+    if (!yaVino('card-convertidor')) $('card-convertidor').innerHTML = convertidorHtml(d, hoy);
     if (tc) iniciarConvertidor(tc);
   }).catch(function () {
     if (!yaVino('card-tipo-cambio')) { cardTc.innerHTML = tarjetaTipoCambio(null); cardTc.removeAttribute('aria-busy'); }
@@ -122,7 +154,7 @@ import { portadaFoto, fotoDelDia, fotoHtml, esc, q, pct, fechaCorta, ico, grafic
   });
   function pintarNoticias(resp) {
     var n = noticiasHtml(resp);
-    $('noticias-fecha').textContent = n.fecha;
+    if (yaVino('escena-noticias')) $('noticias-fecha').textContent = n.fecha; else $('escena-noticias').innerHTML = escenaNoticias(n.fecha);
     $('noticias-contenido').innerHTML = n.contenido;
   }
   if ($('titulares-hoy') && !yaVino('titulares-hoy')) json('/api/noticias').then(function (r) { $('titulares-hoy').innerHTML = titularesHtml(r); }).catch(function () {});
@@ -146,14 +178,90 @@ import { portadaFoto, fotoDelDia, fotoHtml, esc, q, pct, fechaCorta, ico, grafic
   if (!yaVino('noticias-contenido')) cargarNoticias();
   json('/api/noticias/archivo').then(pintarArchivo).catch(function () {});
 
-  // ─── Fechas (la tarjeta de Hoy y la pestaña) ───
-  // Una página guardada de antes puede no traer estos elementos
-  if ($('fechas-contenido') && !yaVino('fechas-contenido')) {
-    json('/api/calendario').catch(function () { return null; }).then(function (cal) {
-      $('fechas-contenido').innerHTML = fechasHtml(cal);
-      if ($('card-agenda')) $('card-agenda').innerHTML = agendaHtml(cal, !cal || cal.hoy === hoyGuatemala());
-    });
+  // ─── Fechas, lo que viene y mis pagos ───
+  var CLAVE_PAGOS = 'quetzal-hoy:pagos', calendario = null, editando = null;
+  function leerPagos() { try { var l = JSON.parse(localStorage.getItem(CLAVE_PAGOS) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function guardarPagos(l) { try { localStorage.setItem(CLAVE_PAGOS, JSON.stringify(l)); return true; } catch (e) { return false; } }
+  function propios() {
+    return leerPagos().map(function (p) { return { id: p.id, titulo: p.nombre, monto: p.monto, dia: p.dia, fecha: proximoPago(p, hoy), tipo: 'Pago' }; });
   }
+  function pintarProximos() {
+    if (!calendario) return;
+    var mios = propios();
+    $('card-proximos').innerHTML = proximosHtml(calendario, mios);
+    if ($('aviso-hoy')) $('aviso-hoy').innerHTML = avisoHoy(proximos(calendario, mios), hoy);
+  }
+  json('/api/calendario').catch(function () { return null; }).then(function (cal) {
+    // Sin conexión puede llegar un calendario guardado de otro día: sus "hoy" y "mañana" ya no valen
+    calendario = cal && cal.hoy === hoy ? cal : null;
+    if (esVieja || !yaVino('escena-hoy')) { $('escena-hoy').innerHTML = escenaHoy(calendario, hoy, hora); $('credito-hoy').innerHTML = creditoFoto(fotoDelDia(hoy, hora)); colorBarra(); }
+    if (cal && !yaVino('fechas-contenido')) { $('escena-fechas').innerHTML = escenaFechas(cal); $('fechas-contenido').innerHTML = fechasHtml(cal); }
+    if (!yaVino('card-agenda') || !calendario) { $('card-agenda').innerHTML = agendaHtml(calendario); $('card-proximos').innerHTML = proximosHtml(calendario); }
+    if (leerPagos().length || !yaVino('card-proximos')) pintarProximos();
+  });
+
+  var hojaPago = $('hoja-pago'), hojaRecordar = $('hoja-recordar'), avisoTiempo;
+  function recado(texto) {
+    var r = $('recado');
+    r.textContent = texto; r.classList.add('recado--ver');
+    clearTimeout(avisoTiempo);
+    avisoTiempo = setTimeout(function () { r.classList.remove('recado--ver'); }, 3200);
+  }
+  function abrirPago(id) {
+    var p = leerPagos().filter(function (x) { return x.id === id; })[0];
+    editando = p ? id : null;
+    $('hoja-pago-titulo').textContent = p ? 'Cambiar pago' : 'Anota un pago';
+    $('pago-nombre').value = p ? p.nombre : '';
+    $('pago-dia').value = p ? p.dia : '';
+    $('pago-monto').value = p && p.monto ? p.monto : '';
+    $('pago-borrar').hidden = !p;
+    $('pago-ideas').hidden = Boolean(p);
+    hojaPago.showModal();
+  }
+  function abrirRecordar(b) {
+    var x = { titulo: b.getAttribute('data-titulo'), fecha: b.getAttribute('data-recordar'), dia: Number(b.getAttribute('data-dia')) || null };
+    var e = enlacesRecordatorio(x), apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+    var g = { url: e.google, texto: 'Google Calendar', fuera: true }, i = { url: e.archivo, texto: 'Calendario del iPhone', fuera: false };
+    if (!apple) i.texto = 'Otro calendario';
+    $('recordar-titulo').textContent = x.titulo;
+    $('recordar-texto').textContent = (x.dia ? 'Cada mes, desde el ' : 'El ') + fechaCorta(x.fecha) + '. ¿En qué calendario lo guardas?';
+    [apple ? i : g, apple ? g : i].forEach(function (o, n) {
+      var a = $('recordar-' + (n + 1));
+      a.textContent = o.texto; a.href = o.url; a.target = o.fuera ? '_blank' : ''; a.rel = 'noopener';
+    });
+    hojaRecordar.showModal();
+  }
+  document.addEventListener('click', function (e) {
+    var c = function (s) { return e.target.closest && e.target.closest(s); }, b;
+    if ((b = c('[data-recordar]'))) return abrirRecordar(b);
+    if (c('#btn-agregar-pago')) return abrirPago(null);
+    if ((b = c('[data-editar]'))) return abrirPago(b.getAttribute('data-editar'));
+    if ((b = c('[data-pagado]'))) {
+      var lista = leerPagos(), nombre = '';
+      lista.forEach(function (p) { if (p.id === b.getAttribute('data-pagado')) { p.pagado = proximoPago(p, hoy).slice(0, 7); nombre = p.nombre; } });
+      guardarPagos(lista); pintarProximos(); evento('pago_marcado');
+      return recado('Pagado: ' + nombre + '. Vuelve a salir el próximo mes');
+    }
+    if (c('[data-cerrar]') || e.target === hojaPago || e.target === hojaRecordar) { if (hojaPago.open) hojaPago.close(); if (hojaRecordar.open) hojaRecordar.close(); }
+  });
+  hojaRecordar.addEventListener('click', function (e) { if (e.target.closest('a')) { evento('recordatorio'); setTimeout(function () { hojaRecordar.close(); }, 300); } });
+  $('pago-ideas').addEventListener('click', function (e) {
+    if (e.target.tagName === 'BUTTON') { $('pago-nombre').value = e.target.textContent; $('pago-dia').focus(); }
+  });
+  $('form-pago').addEventListener('submit', function () {
+    var lista = leerPagos(), nuevo = { id: editando || Date.now().toString(36), nombre: $('pago-nombre').value.trim(), dia: Number($('pago-dia').value), monto: Number($('pago-monto').value) || null, desde: hoy };
+    if (!nuevo.nombre) return;
+    var antes = lista.filter(function (p) { return p.id === editando; })[0];
+    if (antes) { if (antes.dia === nuevo.dia) { nuevo.desde = antes.desde; nuevo.pagado = antes.pagado; } lista[lista.indexOf(antes)] = nuevo; } else lista.push(nuevo);
+    var ok = guardarPagos(lista);
+    pintarProximos();
+    if (!antes) evento('pago_anotado');
+    recado(ok ? 'Guardado: ' + nuevo.nombre + ', ' + fechaDia(proximoPago(nuevo, hoy)) : 'Este navegador no deja guardar. Revisa si estás en modo privado');
+  });
+  $('pago-borrar').addEventListener('click', function () {
+    guardarPagos(leerPagos().filter(function (p) { return p.id !== editando; }));
+    hojaPago.close(); pintarProximos(); recado('Pago borrado');
+  });
 
   // ─── Invertir ───
   if (!yaVino('lista-opciones')) {
@@ -292,9 +400,9 @@ import { portadaFoto, fotoDelDia, fotoHtml, esc, q, pct, fechaCorta, ico, grafic
 
   function barra(a) { return '<div class="progreso" role="progressbar" aria-label="Avance" aria-valuenow="' + a.pct + '" aria-valuemin="0" aria-valuemax="100"><div class="progreso__relleno" style="width:' + a.pct + '%"></div></div>'; }
 
-  var FOTO_CURSO = { presupuesto: 'cuaderno', deudas: 'tarjeta', invertir: 'ahorro' };
+  var FOTO_CURSO = { presupuesto: 'frutas', deudas: 'camino', invertir: 'cafe' };
   function vistaCursos() {
-    var p = leerProgreso(), html = '<h1 class="titulo-pagina">Aprende</h1><p class="texto-2 mb-md">Cursos cortos y gratuitos. Tu avance se guarda en este celular.</p>';
+    var p = leerProgreso(), html = escena('xela', '<h1 class="titulo-pagina">Aprende</h1><p>Cursos cortos y gratuitos para tu dinero</p>');
     var cont = null;
     for (var i = 0; i < cursosCache.length; i++) {
       var c = cursosCache[i], a = avance(c, p), tocado = p[c.id] && p[c.id].ultima;
@@ -306,11 +414,11 @@ import { portadaFoto, fotoDelDia, fotoHtml, esc, q, pct, fechaCorta, ico, grafic
     }
     for (var j = 0; j < cursosCache.length; j++) {
       var cu = cursosCache[j], av = avance(cu, p);
-      html += '<button class="tarjeta curso" data-curso="' + cu.id + '">' + (FOTO_CURSO[cu.id] ? fotoHtml(FOTO_CURSO[cu.id], { pie: false }) : '') + '<span class="curso__cuerpo">' +
+      html += '<button class="curso" data-curso="' + cu.id + '"><span class="lamina" style="' + colores(FOTO_CURSO[cu.id] || 'techos') + '"><img src="/fotos/' + (FOTO_CURSO[cu.id] || 'techos') + '.webp" alt="" loading="lazy"><span class="lamina__texto">' +
         '<span class="curso__titulo">' + esc(cu.titulo) + '</span>' +
-        '<span class="curso__meta">' + cu.lecciones.length + ' lecciones · ' + esc(cu.nivel.toLowerCase()) + (cu.premium ? ' · premium' : '') + '</span>' +
+        '<span class="curso__meta">' + cu.lecciones.length + ' lecciones · ' + esc(cu.nivel.toLowerCase()) + (cu.premium ? ' · premium' : '') + '</span></span></span>' +
         '<span class="curso__desc">' + esc(cu.descripcion) + '</span>' + etiquetaPatrocinio(cu.patrocinio) +
-        barra(av) + '<span class="curso__avance">' + (av.hechas === av.total ? 'Curso terminado' : av.hechas + ' de ' + av.total + ' lecciones') + '</span></span></button>';
+        barra(av) + '<span class="curso__avance">' + (av.hechas === av.total ? 'Curso terminado' : av.hechas + ' de ' + av.total + ' lecciones') + '</span></button>';
     }
     html += '<p class="texto-2 mt-lg">Por ' + esc(autorCursos) + '. Información educativa, no asesoría financiera.</p>';
     pintarAprende(html);
@@ -321,10 +429,13 @@ import { portadaFoto, fotoDelDia, fotoHtml, esc, q, pct, fechaCorta, ico, grafic
     });
   }
 
+  function escenaCurso(id, volver, titulo, meta) {
+    return escena('xela', '<button class="volver" id="' + id + '">' + ico('atras') + esc(volver) + '</button>' + (meta ? '<p>' + meta + '</p>' : '') + '<h1 class="titulo-pagina">' + esc(titulo) + '</h1>');
+  }
+
   function vistaCurso(cid) {
     var c = cursoPorId(cid), p = leerProgreso(), a = avance(c, p);
-    var html = '<button class="volver" id="volver-cursos">' + ico('atras') + 'Todos los cursos</button>' +
-      '<h1 class="titulo-pagina">' + esc(c.titulo) + '</h1><p class="texto-2">' + esc(c.descripcion) + '</p>' + etiquetaPatrocinio(c.patrocinio) +
+    var html = escenaCurso('volver-cursos', 'Todos los cursos', c.titulo) + '<p>' + esc(c.descripcion) + '</p>' + etiquetaPatrocinio(c.patrocinio) +
       '<div class="mt-md">' + barra(a) + '<div class="curso__avance">' + a.hechas + ' de ' + a.total + ' lecciones terminadas</div></div>' +
       '<div class="filas lecciones mt-md">';
     for (var i = 0; i < c.lecciones.length; i++) {
@@ -340,8 +451,7 @@ import { portadaFoto, fotoDelDia, fotoHtml, esc, q, pct, fechaCorta, ico, grafic
   }
 
   function vistaBloqueo(c) {
-    pintarAprende('<button class="volver" id="volver-curso">' + ico('atras') + esc(c.titulo) + '</button>' +
-      '<h1 class="titulo-pagina">' + esc(c.titulo) + '</h1><p class="meta mb-md">Curso premium</p>' +
+    pintarAprende(escenaCurso('volver-curso', c.titulo, c.titulo, 'Curso premium') +
       '<div class="tarjeta"><p>Este curso es de pago. Incluye las ' + c.lecciones.length + ' lecciones completas, el repaso y tu avance guardado.</p>' +
       (premiumCfg.precio ? '<div class="calc__grande mt-sm">' + esc(premiumCfg.precio) + '</div>' : '') +
       (premiumCfg.urlPago ? '<a class="btn-principal mt-md" href="' + esc(premiumCfg.urlPago) + '" target="_blank" rel="noopener">Pagar y recibir mi código</a>' : '') +
@@ -374,9 +484,7 @@ import { portadaFoto, fotoDelDia, fotoHtml, esc, q, pct, fechaCorta, ico, grafic
       quiz += '<p class="quiz__exp" hidden></p></fieldset>';
     }
     quiz += '<button class="btn-principal" id="btn-revisar">Revisar respuestas</button><div id="quiz-resultado" class="mt-sm"></div></div>';
-    var html = '<button class="volver" id="volver-curso">' + ico('atras') + esc(c.titulo) + '</button>' +
-      '<p class="meta">Lección ' + l.id + ' de ' + c.lecciones.length + ' · ' + l.duracion + ' min de lectura</p>' +
-      '<h1 class="titulo-pagina mt-sm">' + esc(l.titulo) + '</h1>' + video +
+    var html = escenaCurso('volver-curso', c.titulo, l.titulo, 'Lección ' + l.id + ' de ' + c.lecciones.length + ' · ' + l.duracion + ' min') + video +
       '<div class="leccion">' + renderTexto(l.texto) + '</div>' + quiz +
       '<div class="leccion__nav mt-lg">' + (sig ? '<button class="btn-secundario" id="btn-siguiente"><span>Siguiente: ' + esc(sig.titulo) + '</span>' + ico('adelante') + '</button>' : '<button class="btn-secundario" id="btn-siguiente">Volver al curso</button>') + '</div>';
     pintarAprende(html);
@@ -406,7 +514,7 @@ import { portadaFoto, fotoDelDia, fotoHtml, esc, q, pct, fechaCorta, ico, grafic
   var autorCursos = 'Leo Marín';
   function pintarAprende(html) { document.getElementById('aprende-vista').innerHTML = html; }
   fetch('/api/cursos').then(function (r) { return r.json(); }).then(function (d) { cursosCache = d.cursos; premiumCfg = d.premium || premiumCfg; autorCursos = d.autor || autorCursos; vistaCursos(); })
-    .catch(function (err) { console.error('Aprende:', err); pintarAprende('<h1 class="titulo-pagina">Aprende</h1><p class="texto-2">No pudimos cargar los cursos. Inténtalo de nuevo con conexión.</p>'); });
+    .catch(function (err) { console.error('Aprende:', err); pintarAprende(escena('xela', '<h1 class="titulo-pagina">Aprende</h1>') + '<p class="texto-2">No pudimos cargar los cursos. Inténtalo de nuevo con conexión.</p>'); });
 
   // ─── Instalar: barra pequeña sobre las pestañas, desde la segunda visita ───
   // Nunca tapa el contenido: mientras se ve, la página suma su alto abajo para poder ver todo.

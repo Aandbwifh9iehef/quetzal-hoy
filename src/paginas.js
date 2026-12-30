@@ -113,11 +113,11 @@ export function plantilla({ titulo, descripcion, ruta, cuerpo, jsonLd = [], noin
     <a href="/anunciate">Anúnciate</a>
   </nav>
   <nav class="nav-inferior" aria-label="Navegación principal">
-    <a class="nav-btn" href="/#hoy">Hoy</a>
-    <a class="nav-btn" href="/#noticias">Noticias</a>
-    <a class="nav-btn" href="/#fechas">Fechas</a>
-    <a class="nav-btn" href="/#invertir">Invertir</a>
-    <a class="nav-btn" href="/#aprende">Aprende</a>
+    <a class="nav-btn" href="/#hoy"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Hoy</a>
+    <a class="nav-btn" href="/#noticias"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>Noticias</a>
+    <a class="nav-btn" href="/#fechas"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>Fechas</a>
+    <a class="nav-btn" href="/#invertir"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></svg>Invertir</a>
+    <a class="nav-btn" href="/#aprende"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Aprende</a>
   </nav>
 </div>
 ${config.analytics ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${esc(config.analytics)}"}'></script>` : ''}
@@ -210,7 +210,7 @@ export function paginaFechas(clave, cal, config) {
   const otras = Object.entries(FECHAS_SEO).filter(([k]) => k !== clave).map(([, o]) => `<li><a href="${o.ruta}">${esc(o.titulo)}</a></li>`).join('');
   const cuerpo = `<h1>${esc(titulo)}</h1>
 <p class="lede mb-md">${esc(texto[0])}</p>
-${{ asuetos: portadaFoto('bandera'), pagos: portadaFoto('sexta'), bancos: portadaFoto('ciudad'), salario: portadaFoto('cafe') }[clave]}
+${{ asuetos: portadaFoto('alfombra'), pagos: portadaFoto('sexta'), bancos: portadaFoto('ciudad'), salario: portadaFoto('cafe') }[clave]}
 ${texto[1]}
 <h2>También te puede servir</h2>
 <ul>${otras}</ul>`;

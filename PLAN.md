@@ -308,3 +308,17 @@ Criterios de terminado:
 - [x] `npm test` pasa.
 - [x] Capturas a 390 y 1280 px en claro y oscuro, sin errores en consola.
 - [x] Publicado y comprobado en la URL en vivo.
+
+## Fase 14 — Más bonita y más útil
+**Objetivo:** que las fotos sean el ambiente de la pantalla y que al abrir la app resuelva algo. Pedido de Raúl el 30 dic 2026.
+
+Tareas:
+- Fotos de Guatemala fundidas con cada pantalla, que cambian con la hora; el fondo toma el color de la foto.
+- Portada con una frase del día y el convertidor de dólares.
+- Mis pagos y recordatorios para el calendario del celular.
+- Gráfica del dólar que se lee con el dedo, noticias en láminas e íconos en el menú.
+
+Criterios de terminado:
+- [x] `npm test` pasa.
+- [x] Capturas a 390 y 1280 px en claro y oscuro, sin errores en consola.
+- [ ] Publicado y comprobado en la URL en vivo.

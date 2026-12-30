@@ -2,6 +2,7 @@
 // Google la lea) y el navegador (para actualizar sin recargar). Mismas funciones = mismo resultado.
 
 import { FOTOS } from './fotos.js';
+import { cuando, diasEntre } from './pagos.js';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -34,9 +35,8 @@ const conSigno = (n, dec) => (n < 0 ? '−' : '') + Math.abs(n).toFixed(dec);
 
 // Íconos de línea (Lucide, trazo 1.5)
 export const ICONOS = {
-  sube: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
-  baja: '<path d="m7 7 10 10"/><path d="M17 7v10H7"/>',
-  igual: '<path d="M5 12h14"/>',
+  campana: '<path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/>',
+  mas: '<path d="M5 12h14"/><path d="M12 5v14"/>',
   compartir: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>',
   externo: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   atras: '<path d="m15 18-6-6 6-6"/>',
@@ -46,35 +46,7 @@ export const ICONOS = {
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   alerta: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
   compartirIos: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>',
-  menu: '<circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>',
-  tendencia: '<path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/>',
-  banco: '<path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/>',
-  enviar: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
-  gasolina: '<path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.83a2 2 0 0 0-.59-1.42L18 5"/>',
-  canasta: '<path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>',
-  billete: '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
-  carrito: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
-  maletin: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
-  recibo: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
-  barco: '<path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/>',
-  fabrica: '<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/>',
-  mercado: '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>',
-  chip: '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>',
-  casa: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-  salud: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
-  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
-  mundo: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
-  billetera: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
-  tijeras: '<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
-  calendario: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
-  clima: '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>',
-  carro: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
-  documento: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
-  justicia: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
-  escuela: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
-  voto: '<path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z"/><path d="M22 19H2"/>',
-  brote: '<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
-  campo: '<path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/>'
+  menu: '<circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>'
 };
 export const ico = (n) => `<svg class="icono" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[n]}</svg>`;
 
@@ -147,27 +119,31 @@ export function textoCambio(d) {
   return q(Math.abs(d.cambio), 4) + (d.cambio > 0 ? ' más' : ' menos') + ' que ' + contra;
 }
 
-export function tarjetaTipoCambio(d, hoy) {
+export function tarjetaTipoCambio(d) {
   if (!d || !d.disponible) {
-    return '<h2 class="etiqueta">Un dólar vale</h2><p class="texto-2 mt-sm">No pudimos cargar el dato. Consúltalo en <a href="https://www.banguat.gob.gt" target="_blank" rel="noopener">banguat.gob.gt</a>.</p>';
+    return '<h2 class="titulo-seccion">Cómo va el dólar</h2><p class="texto-2 mt-sm">No pudimos cargar el dato. Consúltalo en <a href="https://www.banguat.gob.gt" target="_blank" rel="noopener">banguat.gob.gt</a>.</p>';
   }
-  const cambio = textoCambio(d);
-  const aviso = d.fecha === hoy ? '' : `<p class="tc__aviso">Último dato disponible: ${fechaCorta(d.fecha)}. Aún no hay dato de hoy.</p>`;
   const rango = (id, texto) => `<button class="rango${id === '1m' ? ' activo' : ''}" data-r="${id}" aria-pressed="${id === '1m'}">${texto}</button>`;
   return (
-    '<h2 class="etiqueta">Un dólar vale</h2>' +
-    `<div class="tc__valor">Q${d.valor.toFixed(2)}</div>` +
-    (cambio ? `<p class="tc__cambio">${esc(cambio)}</p>` : '') +
-    aviso +
+    '<h2 class="titulo-seccion">Cómo va el dólar</h2>' +
+    `<p class="lectura" id="lectura-tc"><b>${q(d.valor, 4)}</b> <span>${fechaDia(d.fecha)}</span></p>` +
     `<div id="grafica-tc">${graficaSvg(d.series?.['1m'], '1m')}</div>` +
     '<div class="tc__controles"><div class="segmentos" role="group" aria-label="Periodo de la gráfica">' + rango('7d', '7 días') + rango('1m', '1 mes') + rango('1a', '1 año') + '</div>' +
     `<button class="btn-redondo" id="btn-compartir-tc" aria-label="Compartir el precio del dólar">${ico('compartir')}</button></div>` +
-    `<div class="sello-linea">${sello(d.fuente, fechaCorta(d.fecha), d.fuenteUrl)}<span class="meta">Referencia: ${q(d.valor, 4)}. El oficial está en <a href="${esc(d.fuenteUrl)}" target="_blank" rel="noopener">banguat.gob.gt</a></span></div>`
+    `<div class="sello-linea">${sello(d.fuente, fechaCorta(d.fecha), d.fuenteUrl)}<span class="meta">Dato de referencia: los bancos y las remesadoras usan su propia tasa. El oficial está en <a href="${esc(d.fuenteUrl)}" target="_blank" rel="noopener">banguat.gob.gt</a></span></div>`
   );
 }
 
-export function notaConvertidor(d) {
-  return `Con el tipo de cambio de referencia del ${fechaCorta(d.fecha)} (${q(d.valor, 4)}). Los bancos y las remesadoras usan su propia tasa.`;
+// El precio del dólar es el mismo convertidor: llega en US$1 y se escribe encima
+export function convertidorHtml(d, hoy) {
+  if (!d || !d.disponible) return '<p class="texto-2">No pudimos cargar el dólar. Consúltalo en <a href="https://www.banguat.gob.gt" target="_blank" rel="noopener">banguat.gob.gt</a>.</p>';
+  const cambio = textoCambio(d);
+  const campo = (id, nombre, valor) => `<label class="conv__lado"><span>${nombre}</span><input type="text" inputmode="decimal" autocomplete="off" id="${id}" value="${valor}"></label>`;
+  return (
+    `<div class="conv">${campo('usd', 'Dólares', '1')}<span class="conv__igual" aria-hidden="true">=</span>${campo('gtq', 'Quetzales', d.valor.toFixed(2))}</div>` +
+    '<div class="conv__rapidos" role="group" aria-label="Montos rápidos en dólares">' + [1, 20, 50, 100, 500].map((n) => `<button data-usd="${n}">$${n}</button>`).join('') + '</div>' +
+    `<div class="sello-linea">${sello(d.fuente, fechaCorta(d.fecha), d.fuenteUrl)}<span class="meta">${d.fecha === hoy ? esc(cambio) : 'Último dato, aún no sale el de hoy'}</span></div>`
+  );
 }
 
 // ─── Indicadores y dato del día ───
@@ -238,27 +214,27 @@ export function datoDelDiaHtml(resp) {
 // Antes ganaba el primer tema de la lista que coincidiera y, por ejemplo, "café ... Banguat explica"
 // salía como Bancos. Mencionar al Banguat como fuente ya no cuenta como tema de bancos.
 export const TEMAS = [
-  ['Comercio', 'barco', ['exportaci', 'importaci', 'arancel', 'comercio exterior', 'puerto', 'aduana', 'tratado', 'café', 'cafe', 'azúcar', 'banano', 'cardamomo', 'vestuario', 'maquila']],
-  ['Combustibles', 'gasolina', ['gasolin', 'diésel', 'diesel', 'combustible', 'petróleo', 'petrolera', 'crudo', 'gas propano']],
-  ['Energía', 'gasolina', ['energía', 'electricidad', 'tarifa eléctrica', 'hidroeléctrica']],
-  ['Dólar', 'billete', ['dólar', 'dolar', 'tipo de cambio', 'divisa', 'cambiari']],
-  ['Remesas', 'enviar', ['remesa', 'migrante', 'deportad']],
-  ['Bancos y crédito', 'banco', ['banco', 'bancari', 'superintendencia de bancos', ' sib', 'crédito', 'credito', 'préstamo', 'prestamo', 'tarjeta de crédito', 'tasa de interés', 'tasa líder', 'junta monetaria', 'intendente']],
-  ['Precios', 'carrito', ['inflaci', 'precio', 'canasta', 'ipc', 'costo de vida', 'tortilla', 'maíz']],
-  ['Empleo', 'maletin', ['empleo', 'trabajo', 'trabajar', 'salario', 'sueldo', 'desempleo', 'igss', 'pensión', 'pensiones', 'jornada', 'laboral']],
-  ['Impuestos y gobierno', 'recibo', ['impuesto', ' sat ', 'tributar', 'política fiscal', 'déficit', 'evasión', 'presupuesto', 'deuda pública', 'minfin', 'mineco']],
-  ['Empresas', 'fabrica', ['empresa', 'microempresa', 'emprend', 'planta', 'fábrica', 'industria', 'negocio', 'pyme', 'productiv']],
-  ['Mercados', 'mercado', ['wall street', 'bolsa', 'acciones', 'reserva federal', ' fed ', ' bce ', 'inversor', 'mercados']],
-  ['Tecnología', 'chip', ['inteligencia artificial', ' ia ', 'tecnolog', 'digital', 'cripto', 'bitcoin']],
-  ['Vivienda', 'casa', ['vivienda', 'alquiler', 'hipotec', 'inmobiliari', 'ladrillo']],
-  ['Agro', 'campo', ['agrícola', 'agricult', 'cosecha', 'productores', 'ganader']],
-  ['Salud', 'salud', ['salud', 'vacuna', 'farmac', 'hospital', 'médic']],
-  ['Clima', 'clima', ['lluvia', 'clima', 'insivumeh', 'frente frío', 'bajas temperaturas', 'tormenta', 'huracán', 'sismo', 'temblor', 'terremoto', 'volcán', 'conred', 'helada']],
-  ['Tránsito', 'carro', ['tránsito', 'carretera', 'ruta al', 'ruta inter', 'kilómetro', 'bloqueo', 'carril', 'vehículo', 'provial', 'transmetro', 'accidente', 'choque', 'motorista']],
-  ['Trámites y servicios', 'documento', ['renap', ' dpi', 'pasaporte', 'licencia de conducir', 'boleto de ornato', 'trámite', 'irtra', 'horario', 'asueto', 'feriado', 'reservacion', 'impuesto de circulación']],
-  ['Educación', 'escuela', ['mineduc', 'escuela', 'colegio', 'clases', 'maestro', 'magisterio', 'estudiante', 'universidad', 'usac']],
-  ['Justicia y seguridad', 'justicia', [' mp ', 'fiscal ', 'juez', 'jueza', 'juicio', 'condena', 'tribunal', 'corte suprema', 'corte de constitucionalidad', 'ministerio público', 'pnc', 'captura', 'atentado', 'extorsi', 'inmunidad', 'sentencia']],
-  ['Política', 'voto', [' tse', 'elecci', 'partido', 'candidat', 'congreso', 'diputad', 'arévalo', 'presidente', 'gobierno', 'alcalde']]
+  ['Comercio', ['exportaci', 'importaci', 'arancel', 'comercio exterior', 'puerto', 'aduana', 'tratado', 'café', 'cafe', 'azúcar', 'banano', 'cardamomo', 'vestuario', 'maquila']],
+  ['Combustibles', ['gasolin', 'diésel', 'diesel', 'combustible', 'petróleo', 'petrolera', 'crudo', 'gas propano']],
+  ['Energía', ['energía', 'electricidad', 'tarifa eléctrica', 'hidroeléctrica']],
+  ['Dólar', ['dólar', 'dolar', 'tipo de cambio', 'divisa', 'cambiari']],
+  ['Remesas', ['remesa', 'migrante', 'deportad']],
+  ['Bancos y crédito', ['banco', 'bancari', 'superintendencia de bancos', ' sib', 'crédito', 'credito', 'préstamo', 'prestamo', 'tarjeta de crédito', 'tasa de interés', 'tasa líder', 'junta monetaria', 'intendente']],
+  ['Precios', ['inflaci', 'precio', 'canasta', 'ipc', 'costo de vida', 'tortilla', 'maíz']],
+  ['Empleo', ['empleo', 'trabajo', 'trabajar', 'salario', 'sueldo', 'desempleo', 'igss', 'pensión', 'pensiones', 'jornada', 'laboral']],
+  ['Impuestos y gobierno', ['impuesto', ' sat ', 'tributar', 'política fiscal', 'déficit', 'evasión', 'presupuesto', 'deuda pública', 'minfin', 'mineco']],
+  ['Empresas', ['empresa', 'microempresa', 'emprend', 'planta', 'fábrica', 'industria', 'negocio', 'pyme', 'productiv']],
+  ['Mercados', ['wall street', 'bolsa', 'acciones', 'reserva federal', ' fed ', ' bce ', 'inversor', 'mercados']],
+  ['Tecnología', ['inteligencia artificial', ' ia ', 'tecnolog', 'digital', 'cripto', 'bitcoin']],
+  ['Vivienda', ['vivienda', 'alquiler', 'hipotec', 'inmobiliari', 'ladrillo']],
+  ['Agro', ['agrícola', 'agricult', 'cosecha', 'productores', 'ganader']],
+  ['Salud', ['salud', 'vacuna', 'farmac', 'hospital', 'médic']],
+  ['Clima', ['lluvia', 'clima', 'insivumeh', 'frente frío', 'bajas temperaturas', 'tormenta', 'huracán', 'sismo', 'temblor', 'terremoto', 'volcán', 'conred', 'helada']],
+  ['Tránsito', ['tránsito', 'carretera', 'ruta al', 'ruta inter', 'kilómetro', 'bloqueo', 'carril', 'vehículo', 'provial', 'transmetro', 'accidente', 'choque', 'motorista']],
+  ['Trámites y servicios', ['renap', ' dpi', 'pasaporte', 'licencia de conducir', 'boleto de ornato', 'trámite', 'irtra', 'horario', 'asueto', 'feriado', 'reservacion', 'impuesto de circulación']],
+  ['Educación', ['mineduc', 'escuela', 'colegio', 'clases', 'maestro', 'magisterio', 'estudiante', 'universidad', 'usac']],
+  ['Justicia y seguridad', [' mp ', 'fiscal ', 'juez', 'jueza', 'juicio', 'condena', 'tribunal', 'corte suprema', 'corte de constitucionalidad', 'ministerio público', 'pnc', 'captura', 'atentado', 'extorsi', 'inmunidad', 'sentencia']],
+  ['Política', [' tse', 'elecci', 'partido', 'candidat', 'congreso', 'diputad', 'arévalo', 'presidente', 'gobierno', 'alcalde']]
 ];
 export function temaNoticia(n, seccion = n.seccion) {
   const titulo = ` ${n.titulo} `.toLowerCase();
@@ -266,44 +242,48 @@ export function temaNoticia(n, seccion = n.seccion) {
   let mejor = null, puntos = 0;
   for (const tema of TEMAS) {
     let p = 0;
-    for (const k of tema[2]) { if (titulo.includes(k)) p += 2; if (resumen.includes(k)) p += 1; }
+    for (const k of tema[1]) { if (titulo.includes(k)) p += 2; if (resumen.includes(k)) p += 1; }
     if (p > puntos) { mejor = tema; puntos = p; }
   }
-  if (mejor) return { nombre: mejor[0], icono: mejor[1] };
-  return seccion === 'mundo' || ['El País', 'DW', 'BBC Mundo'].includes(n.medio) ? { nombre: 'Mundo', icono: 'mundo' } : { nombre: 'Guatemala', icono: 'pin' };
+  if (mejor) return { nombre: mejor[0] };
+  return seccion === 'mundo' || ['El País', 'DW', 'BBC Mundo'].includes(n.medio) ? { nombre: 'Mundo' } : { nombre: 'Guatemala' };
 }
 
 // ─── Fotos ───
-// Son del tema, no del hecho: en las noticias siempre dicen "Foto ilustrativa". Cada foto sale una sola vez
-// por lista, y las noticias de muertes o violencia van sin foto.
+// Se funden con la pantalla: sin marco, con el color de la foto alrededor (velo, claro y oscuro en fotos.js).
+// En las noticias son del tema, no del hecho, y las de muertes o violencia van sin foto.
 const FOTOS_TEMA = {
-  Comercio: ['puerto', 'cafe'], Combustibles: ['gasolinera'], Energía: ['energia'], Dólar: ['dolares', 'billetes'], Remesas: ['billetes', 'dolares'],
-  'Bancos y crédito': ['tarjeta', 'ahorro'], Precios: ['mercado'], Empleo: ['sexta'], 'Impuestos y gobierno': ['calculadora', 'papeles'], Empresas: ['ciudad', 'sexta'],
-  Mercados: ['bolsa'], Tecnología: ['redes'], Vivienda: ['techos'], Agro: ['campo', 'cafe'], Salud: ['salud'], Clima: ['nubes'], Tránsito: ['carretera'],
-  'Trámites y servicios': ['papeles'], Educación: ['aula', 'cuaderno'], 'Justicia y seguridad': ['justicia'], Política: ['bandera'], Mundo: ['tierra', 'redes'], Guatemala: ['volcanes', 'ciudad']
+  Comercio: ['cafe', 'cafeto'], Combustibles: ['camionetas'], Energía: ['calle-noche'], Remesas: ['techos', 'casas'], 'Bancos y crédito': ['ciudad'],
+  Precios: ['frutas', 'mercado'], Empleo: ['sexta'], 'Impuestos y gobierno': ['ciudad'], Empresas: ['ciudad', 'sexta'], Vivienda: ['casas', 'techos'], Agro: ['cafeto', 'cafe'],
+  Clima: ['nubes', 'volcanes'], Tránsito: ['carretera', 'camioneta', 'camino'], Política: ['bandera'], Mundo: ['tierra'], Guatemala: ['volcanes', 'antigua']
 };
+const FOTOS_SECCION = { avisos: ['volcanes', 'techos', 'camino'], guatemala: ['antigua', 'sexta', 'techos'], dinero: ['mercado', 'ciudad', 'calle-noche'], mundo: ['tierra'] };
 const SIN_FOTO = /muert|muere|murió|falleci|asesin|homicid|femicid|cadáver|víctima|tragedia|masacre|herid|atentado|secuestr|violaci|desaparecid|guerra|bombarde/i;
-export function fotoNoticia(n, seccion, usadas = new Set()) {
+// grande: si el tema no tiene foto propia, usa una de la sección
+export function fotoNoticia(n, seccion, usadas = new Set(), grande = false) {
   if (SIN_FOTO.test(n.titulo)) return null;
-  const id = (FOTOS_TEMA[temaNoticia(n, seccion).nombre] ?? []).find((f) => !usadas.has(f));
+  const id = [...(FOTOS_TEMA[temaNoticia(n, seccion).nombre] ?? []), ...((grande && FOTOS_SECCION[seccion]) || [])].find((f) => !usadas.has(f));
   if (id) usadas.add(id);
   return id ?? null;
 }
-const creditoFoto = (f) => `<a href="https://unsplash.com/photos/${f.pagina}" target="_blank" rel="noopener">${esc(f.autor)}</a>, Unsplash`;
+export const colores = (id) => `--velo:${FOTOS[id].velo};--claro:${FOTOS[id].claro};--oscuro:${FOTOS[id].oscuro}`;
+export const creditoFoto = (id) => { const f = FOTOS[id]; return `<p class="credito">${f.lugar ? esc(f.lugar) + '. ' : ''}<a href="https://unsplash.com/photos/${f.pagina}" target="_blank" rel="noopener">Foto: ${esc(f.autor)}, Unsplash</a></p>`; };
 export const miniatura = (id) => `<img class="foto-mini" src="/fotos/${id}-c.webp" width="240" height="240" alt="" loading="lazy" decoding="async">`;
-export function fotoHtml(id, { pie = true, ilustrativa = false } = {}) {
-  const f = FOTOS[id];
-  return `<figure class="foto"><img src="/fotos/${id}.webp" width="880" height="587" alt="${esc(f.alt)}" loading="lazy" decoding="async">` +
-    (pie ? `<figcaption>${ilustrativa ? 'Foto ilustrativa: ' : f.lugar ? `<span>${esc(f.lugar)}</span> Foto: ` : 'Foto: '}${creditoFoto(f)}</figcaption>` : '') + '</figure>';
+const fondoFoto = (id, primera) => `<picture class="escena__foto"><source media="(min-width: 900px)" srcset="/fotos/${id}-g.webp"><img src="/fotos/${id}-v.webp" alt="" ${primera ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture>`;
+// Escena: la foto llena la parte de arriba, el texto va sobre su cielo y abajo se vuelve el fondo de la página
+export function escena(id, contenido, { alta = false, extra = '' } = {}) {
+  return `<div class="escena${alta ? ' escena--alta' : ''}" style="${colores(id)}"${extra}>${fondoFoto(id, alta)}<div class="escena__texto">${contenido}</div></div>`;
 }
-// Foto ancha: en el celular va la normal y en pantallas grandes una más panorámica
-export function portadaFoto(id, primera = false) {
-  const f = FOTOS[id];
-  return `<figure class="foto foto--ancha"><picture><source media="(min-width: 900px)" srcset="/fotos/${id}-g.webp" width="1600" height="640"><img src="/fotos/${id}.webp" width="880" height="587" alt="${esc(f.alt)}" ${primera ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture>` +
-    `<figcaption>${f.lugar ? `<span>${esc(f.lugar)}</span> ` : ''}Foto: ${creditoFoto(f)}</figcaption></figure>`;
+export const portadaFoto = (id) => `<div class="escena escena--suelta" style="${colores(id)}" role="img" aria-label="${esc(FOTOS[id].alt)}">${fondoFoto(id)}</div>${creditoFoto(id)}`;
+
+// La foto de Hoy sigue la hora de Guatemala: amanecer, día, tarde y noche. Dentro de cada una cambia por día
+export const ESCENAS = { amanecer: ['tikal-amanecer', 'atitlan-sol'], dia: ['volcanes', 'muelle', 'atitlan'], tarde: ['antigua-tarde', 'nubes'], noche: ['ciudad-noche', 'antigua-noche', 'fuego'] };
+export const horaLocal = (ahora = new Date()) => new Date(ahora.getTime() - 6 * 3600_000).getUTCHours();
+export const momento = (hora) => (hora >= 5 && hora < 8 ? 'amanecer' : hora >= 8 && hora < 17 ? 'dia' : hora >= 17 && hora < 19 ? 'tarde' : 'noche');
+export function fotoDelDia(hoy, hora) {
+  const lista = ESCENAS[momento(hora)];
+  return lista[diasEntre('2026-01-01', hoy) % lista.length];
 }
-export const FOTOS_DEL_DIA = ['atitlan', 'antigua', 'tikal', 'volcanes', 'muelle', 'fuego', 'antigua-noche', 'atitlan-sol', 'tikal-amanecer'];
-export const fotoDelDia = (hoy) => FOTOS_DEL_DIA[Math.floor(Date.parse(hoy + 'T12:00:00Z') / 86400_000) % FOTOS_DEL_DIA.length];
 
 // La cifra del titular, si trae una clara (porcentaje, dinero o miles). Se enseña en grande a la izquierda.
 // Los años, las edades y las fechas no cuentan. Si el titular empieza con la cifra, el resto sigue la frase.
@@ -330,7 +310,13 @@ function titular(n) {
   return { cifra: c ? `<span class="dato" aria-hidden="true">${esc(c.cifra)}</span>` : '', enlace };
 }
 
-// La primera de cada sección trae el resumen a la vista; las demás lo abren al tocar
+// Lámina: la noticia sobre la foto, que se funde con el color de abajo. Sin foto, color liso
+function lamina(n, seccion, usadas) {
+  const t = titular(n), id = fotoNoticia(n, seccion, usadas, true);
+  return `<div class="lamina"${id ? ` style="${colores(id)}"` : ''}>${id ? `<img src="/fotos/${id}.webp" alt="" loading="lazy" decoding="async">` : ''}<div class="lamina__texto">${t.cifra}<h3 class="titular">${t.enlace}</h3><div class="sello-linea">${sello(n.medio, n.fecha ? fechaCorta(n.fecha.slice(0, 10)) : '')}<span class="meta">${temaNoticia(n, seccion).nombre}</span></div></div></div>`;
+}
+
+// La primera de cada sección va en lámina con el resumen a la vista; las demás lo abren al tocar
 export function tarjetaNoticia(n, seccion, grande = true, usadas = new Set()) {
   const t = titular(n);
   const cuerpo =
@@ -340,13 +326,11 @@ export function tarjetaNoticia(n, seccion, grande = true, usadas = new Set()) {
     '<div class="noticia__acciones">' +
     `<a class="btn-texto" href="${esc(n.enlace)}" target="_blank" rel="noopener">Leer en ${esc(n.medio)}</a>` +
     `<button class="btn-texto" data-compartir="1" data-titulo="${esc(n.titulo)}" data-medio="${esc(n.medio)}" data-enlace="${esc(n.enlace)}">Compartir</button></div>`;
-  const cab =
-    `${t.cifra}<div><h3 class="titular">${t.enlace}</h3><div class="sello-linea">${sello(n.medio, n.fecha ? fechaCorta(n.fecha.slice(0, 10)) : '')}<span class="meta">${temaNoticia(n, seccion).nombre}</span></div></div>`;
-  const foto = grande || !t.cifra ? fotoNoticia(n, seccion, usadas) : null;
+  if (grande) return `<article class="noticia noticia--grande">${lamina(n, seccion, usadas)}${cuerpo}</article>`;
+  const foto = t.cifra ? null : fotoNoticia(n, seccion, usadas);
   return (
-    `<article class="noticia${grande ? ' noticia--grande' : ''}">${foto && grande ? fotoHtml(foto, { ilustrativa: true }) : ''}<div class="${t.cifra ? 'con-dato' : foto && !grande ? 'con-foto' : ''}">${cab}${foto && !grande ? miniatura(foto) : ''}</div>` +
-    (grande ? cuerpo : `<details class="desplegable"><summary>${n.resumen ? 'Ver resumen' : 'Leer o compartir'} ${ico('abajo')}</summary><div>${cuerpo}</div></details>`) +
-    '</article>'
+    `<article class="noticia${foto ? ' noticia--foto' : ''}"><div class="noticia__cab${t.cifra ? ' con-dato' : ''}">${foto ? `<img src="/fotos/${foto}.webp" alt="" loading="lazy" decoding="async">` : ''}${t.cifra}<div><h3 class="titular">${t.enlace}</h3><div class="sello-linea">${sello(n.medio, n.fecha ? fechaCorta(n.fecha.slice(0, 10)) : '')}<span class="meta">${temaNoticia(n, seccion).nombre}</span></div></div></div>` +
+    `<details class="desplegable"><summary>${n.resumen ? 'Ver resumen' : 'Leer o compartir'} ${ico('abajo')}</summary><div>${cuerpo}</div></details></article>`
   );
 }
 
@@ -371,7 +355,7 @@ export function noticiasHtml(resp) {
   const usadas = new Set();
   const cuerpo = hay.map(([id, nombre]) => `<h2 class="titulo-seccion" id="n-${id}">${nombre}</h2>` + resp[id].map((n, i) => tarjetaNoticia(n, id, i === 0, usadas)).join('')).join('');
   const hora = resp.generado ? horaGuatemala(resp.generado) : '';
-  return { fecha: 'Actualizado el ' + fechaCorta(resp.fecha) + (hora ? ` a las ${hora}` : ''), contenido: cuerpo ? nav + cuerpo : '<p class="texto-2">Hoy no encontramos noticias.</p>' };
+  return { fecha: 'Actualizado el ' + fechaCorta(resp.fecha) + (hora ? ` a las ${hora}` : ''), contenido: cuerpo ? nav + cuerpo + '<p class="meta mt-md">Las fotos son ilustrativas: muestran el tema, no el hecho.</p>' : '<p class="texto-2">Hoy no encontramos noticias.</p>' };
 }
 
 // Una de cada sección primero y luego las que siguen; los días viejos solo traen guatemala y mundo
@@ -383,17 +367,13 @@ export function principales(resp, n = 4) {
 }
 
 export function titularesHtml(resp) {
-  const lista = resp?.disponible ? principales(resp) : [];
+  const lista = resp?.disponible ? principales(resp, 6) : [];
   if (!lista.length) return '';
   const usadas = new Set();
   return (
-    '<h2 class="titulo-seccion">Noticias</h2><div class="titulares">' +
-    lista.map((n, i) => {
-      const t = titular(n), grande = i === 0;
-      const foto = grande || !t.cifra ? fotoNoticia(n, n.seccion, usadas) : null;
-      return `<article class="noticia${grande ? ' noticia--grande' : ''}">${foto && grande ? fotoHtml(foto, { ilustrativa: true }) : ''}<div class="${t.cifra ? 'con-dato' : foto && !grande ? 'con-foto' : ''}">${t.cifra}<div><h3 class="titular">${t.enlace}</h3><div class="sello-linea">${sello(n.medio, n.fecha ? fechaCorta(n.fecha.slice(0, 10)) : '')}</div></div>${foto && !grande ? miniatura(foto) : ''}</div></article>`;
-    }).join('') +
-    `</div><a class="btn-texto" href="#noticias">Ver todas con resumen${ico('adelante')}</a>`
+    '<h2 class="titulo-seccion">Noticias</h2><div class="riel" tabindex="0" role="region" aria-label="Noticias, se deslizan de lado">' +
+    lista.map((n) => `<article>${lamina(n, n.seccion, usadas)}</article>`).join('') +
+    `</div><div class="entre"><a class="btn-texto" href="#noticias">Ver todas con resumen${ico('adelante')}</a><span class="meta">Fotos ilustrativas</span></div>`
   );
 }
 
@@ -411,7 +391,6 @@ const MARCAS = {
   cerrado: '<circle class="b-no" cx="21" cy="21" r="19"/><path class="b-equis" d="m15 15 12 12M27 15 15 27"/>',
   finde: '<circle class="b-finde" cx="21" cy="21" r="19"/>'
 };
-const TITULO_BANCO = { normal: 'Bancos abiertos hoy', mediodia: 'Hoy cierran a mediodía', posible: 'Hoy podrían cerrar', cerrado: 'Bancos cerrados hoy', finde: 'Horario de fin de semana' };
 const AVISO_BANCO = { mediodia: 'medio día', posible: 'podrían cerrar', cerrado: 'cerrados' };
 const LEYENDA_BANCO = { normal: 'horario normal', mediodia: 'cierran a mediodía', posible: 'podrían cerrar', cerrado: 'cerrados', finde: 'fin de semana' };
 export const semanaHtml = (cal) =>
@@ -426,20 +405,56 @@ function avisoSemana(cal) {
 
 const fechaDato = (x) => { const [, num, mes] = fechaDia(x.fecha).split(' '); return `<span class="dato">${num} ${mes}</span>`; };
 
-// esHoy: una página guardada puede verse otro día; entonces el título lleva la fecha en vez de "hoy"
-export function agendaHtml(cal, esHoy = true) {
-  if (!cal) return '<h2 class="titulo-seccion">Bancos</h2><p class="texto-2 mt-sm">No pudimos cargar las fechas.</p>';
-  const hoy = cal.semana[0];
-  const otras = cal.proximas.filter((x) => x.tipo !== 'banco');
+// La portada contesta lo primero que uno necesita saber. Desde las 6 de la tarde habla de mañana
+const BANCOS_ABREN = { normal: 'abren normal', mediodia: 'cierran a mediodía', posible: 'podrían cerrar', cerrado: 'no abren', finde: 'abren con horario de fin de semana' };
+export function fraseBancos(cal, hora) {
+  const i = hora >= 18 ? 1 : 0, dias = cal.semana, dia = dias[i];
+  const nombre = (d) => (d === dias[1] ? 'mañana' : 'el ' + diaLargo(d.fecha));
+  const otro = dias.slice(i + 1).find((d) => AVISO_BANCO[d.estado]);
+  const sigue = !otro ? '' : ` ${nombre(otro).replace(/^./, (c) => c.toUpperCase())} ${BANCOS_ABREN[otro.estado]}.`;
+  return `${i ? 'Mañana' : 'Hoy'} los bancos ${BANCOS_ABREN[dia.estado]}.${sigue}`;
+}
+
+// Lo que viene: fechas de todos (con fuente en Fechas) y los pagos que anotó la persona, en una sola lista
+export function proximos(cal, propios = [], n = 5) {
+  const deTodos = [...cal.pagos.map((x) => ({ ...x, tipo: 'Pago' })), ...cal.asuetos.dias.map((x) => ({ ...x, titulo: 'Asueto: ' + x.titulo, tipo: 'Asueto' })), ...cal.clases.map((x) => ({ ...x, tipo: 'Clases' }))].filter((x) => x.fecha >= cal.hoy);
+  const orden = (a, b) => a.fecha.localeCompare(b.fecha);
+  return [...deTodos.sort(orden).slice(0, n), ...propios].sort(orden);
+}
+export const avisoHoy = (lista, hoy) => {
+  const cerca = lista.filter((y) => diasEntre(hoy, y.fecha) <= 3 && y.tipo !== 'Asueto');
+  const x = cerca.find((y) => y.fecha >= hoy) ?? cerca[0];
+  return x ? `${ico('campana')}<span>${x.fecha < hoy ? 'Se te pasó' : cuando(x.fecha, hoy)}: ${esc(x.titulo.replace(/^Vence /, 'vence '))}</span>` : '';
+};
+export const escenaHoy = (cal, hoy, hora) => {
+  const id = fotoDelDia(hoy, hora);
+  return escena(id, `<h1 class="frase">${cal ? fraseBancos(cal, hora) : 'Guatemala, al día'}</h1><p class="escena__aviso" id="aviso-hoy">${cal ? avisoHoy(proximos(cal), hoy) : ''}</p>`, { alta: true, extra: ` data-dia="${hoy}" data-momento="${momento(hora)}"` });
+};
+
+const botonRecordar = (x) => `<button class="btn-campana" data-recordar="${x.fecha}" data-titulo="${esc(x.titulo)}"${x.dia ? ` data-dia="${x.dia}"` : ''} aria-label="Recordarme: ${esc(x.titulo)}">${ico('campana')}</button>`;
+const faltan = (fecha, hoy) => {
+  const n = diasEntre(hoy, fecha);
+  return n > 1 || n < -1 ? `<span class="prox__n"><b>${Math.abs(n)}</b> ${n < 0 ? 'días tarde' : 'días'}</span>` : `<span class="prox__n prox__n--ya"><b>${cuando(fecha, hoy)}</b></span>`;
+};
+export function proximosHtml(cal, propios = []) {
+  if (!cal) return '<h2 class="titulo-seccion">Lo que viene</h2><p class="texto-2 mt-sm">No pudimos cargar las fechas.</p>';
   return (
-    `<h2 class="titulo-seccion">${esHoy ? TITULO_BANCO[hoy.estado] : `Bancos desde el ${fechaDia(hoy.fecha)}`}</h2>` +
-    `<p class="texto-2">${avisoSemana(cal)}</p>` +
-    semanaHtml(cal) +
-    (otras.length
-      ? '<h2 class="titulo-seccion">Fechas que vienen</h2><ul class="agenda">' + otras.map((x) => `<li class="con-dato">${fechaDato(x)}<span>${esc(x.titulo)}</span></li>`).join('') + '</ul>'
-      : '') +
+    `<div class="entre"><h2 class="titulo-seccion">Lo que viene</h2><button class="btn-suave" id="btn-agregar-pago">${ico('mas')}Mi pago</button></div>` +
+    '<ul class="prox">' + proximos(cal, propios).map((x) =>
+      `<li${diasEntre(cal.hoy, x.fecha) < 0 ? ' class="prox--tarde"' : ''}>${faltan(x.fecha, cal.hoy)}` +
+      (x.id
+        ? `<button class="prox__que" data-editar="${esc(x.id)}">${esc(x.titulo)}<span>${fechaDia(x.fecha)}${x.monto ? ' · ' + q(x.monto) : ' · tu pago'}</span></button><button class="btn-campana btn-pagado" data-pagado="${esc(x.id)}" aria-label="Ya pagué ${esc(x.titulo)}">${ico('check')}</button>`
+        : `<div class="prox__que">${esc(x.titulo)}<span>${fechaDia(x.fecha)}</span></div>`) +
+      (x.fecha > cal.hoy ? botonRecordar(x) : '<i></i>') + '</li>'
+    ).join('') + '</ul>' +
+    (propios.length ? '' : '<p class="texto-2 mt-md">Anota tu luz, tu agua o tu tarjeta y aquí verás cuántos días faltan. Se guarda solo en este celular.</p>') +
     `<a class="btn-texto" href="#fechas">Ver calendario y fuentes${ico('adelante')}</a>`
   );
+}
+
+export function agendaHtml(cal) {
+  if (!cal) return '<h2 class="titulo-seccion">Bancos</h2><p class="texto-2 mt-sm">No pudimos cargar las fechas.</p>';
+  return `<h2 class="titulo-seccion">Bancos esta semana</h2>${semanaHtml(cal)}<p class="texto-2 mt-md">${avisoSemana(cal)}</p>`;
 }
 
 export function bancosHtml(cal) {
@@ -495,18 +510,14 @@ export function especialesHtml(cal) {
   ).join('');
 }
 
-const FOTO_ASUETO = {
-  'Año Nuevo': 'cohetes', 'Jueves Santo': 'alfombra', 'Viernes Santo': 'aserrin', 'Día del Trabajo': 'cafe', 'Día de la Independencia': 'bandera',
-  'Día de la Revolución': 'ciudad', 'Día de Todos los Santos': 'flores', Nochebuena: 'luces', Navidad: 'navidad'
-};
-const filasFecha = (lista, conSello, fotos) => '<div class="filas">' + lista.map((x) =>
-  `<div class="fila con-dato${fotos ? ' con-dato--foto' : ''}">${fechaDato(x)}<div><div class="fila__nombre">${esc(x.titulo)}</div><p class="fila__detalle">${[x.hasta ? rango(x) : x.titulo.toLowerCase().startsWith(diaLargo(x.fecha)) ? '' : diaLargo(x.fecha).replace(/^./, (c) => c.toUpperCase()), esc(x.detalle ?? '')].filter(Boolean).join('. ')}</p>${conSello ? `<div class="sello-linea">${selloDe(x)}</div>` : ''}</div>${fotos?.[x.titulo] ? miniatura(fotos[x.titulo]) : ''}</div>`
+const filasFecha = (lista, conSello, hoy) => '<div class="filas">' + lista.map((x) =>
+  `<div class="fila con-dato con-dato--campana">${fechaDato(x)}<div><div class="fila__nombre">${esc(x.titulo)}</div><p class="fila__detalle">${[x.hasta ? rango(x) : x.titulo.toLowerCase().startsWith(diaLargo(x.fecha)) ? '' : diaLargo(x.fecha).replace(/^./, (c) => c.toUpperCase()), esc(x.detalle ?? '')].filter(Boolean).join('. ')}</p>${conSello ? `<div class="sello-linea">${selloDe(x)}</div>` : ''}</div>${x.fecha > hoy ? botonRecordar(x) : ''}</div>`
 ).join('') + '</div>';
 
 const sinFechas = '<p class="texto-2">Todavía no tenemos las próximas fechas.</p>';
-export const pagosHtml = (cal) => (cal.pagos.length ? filasFecha(cal.pagos, true) : sinFechas);
-export const asuetosHtml = (cal) => (cal.asuetos.dias.length ? filasFecha(cal.asuetos.dias, false, FOTO_ASUETO) + `<div class="sello-linea">${selloDe(cal.asuetos)}</div><p class="texto-2 mt-sm">${esc(cal.asuetos.nota)}</p>` : sinFechas);
-export const clasesHtml = (cal) => (cal.clases.length ? filasFecha(cal.clases) + `<div class="sello-linea">${selloDe(cal.clasesFuente)}</div>` : sinFechas);
+export const pagosHtml = (cal) => (cal.pagos.length ? filasFecha(cal.pagos, true, cal.hoy) : sinFechas);
+export const asuetosHtml = (cal) => (cal.asuetos.dias.length ? filasFecha(cal.asuetos.dias, false, cal.hoy) + `<div class="sello-linea">${selloDe(cal.asuetos)}</div><p class="texto-2 mt-sm">${esc(cal.asuetos.nota)}</p>` : sinFechas);
+export const clasesHtml = (cal) => (cal.clases.length ? filasFecha(cal.clases, false, cal.hoy) + `<div class="sello-linea">${selloDe(cal.clasesFuente)}</div>` : sinFechas);
 
 // Barras horizontales con su cifra al lado. La primera va en acento y las demás en neutro
 export function barrasH(filas, max = Math.max(...filas.map((f) => f.valor))) {
@@ -547,6 +558,14 @@ export function fechasHtml(cal) {
     '</div></div>'
   );
 }
+
+// ─── La escena de cada pestaña ───
+export const escenaNoticias = (fecha = '') => escena('bandera', `<h1 class="titulo-pagina">Noticias</h1><p id="noticias-fecha">${esc(fecha)}</p>`);
+export function escenaFechas(cal) {
+  const a = cal?.asuetos.dias[0];
+  return escena('antigua', `<h1 class="titulo-pagina">Fechas y horarios</h1><p>${a ? `Próximo asueto: ${esc(a.titulo)}, ${cuando(a.fecha, cal.hoy).toLowerCase()}` : 'Bancos, pagos, asuetos y clases'}</p>`);
+}
+export const escenaInvertir = () => escena('cafeto', '<h1 class="titulo-pagina">Invertir en Guatemala</h1><p>Opciones, tasas y riesgos para comparar</p>');
 
 // ─── Invertir ───
 export function opcionesHtml(tipos) {
@@ -615,22 +634,22 @@ export function verificarHtml(n) {
 }
 
 // Todo lo que el Worker mete en index.html, por id del elemento
-export function contenidoPortada({ tipoCambio, indicadores, dato, noticias, inversiones, calendario, hoy }) {
-  // la foto del día va primero; el resto de fotos se carga al bajar
-  const piezas = { 'foto-del-dia': portadaFoto(fotoDelDia(hoy), true), 'foto-fechas': portadaFoto('alfombra'), 'foto-invertir': portadaFoto('cafe') };
+export function contenidoPortada({ tipoCambio, indicadores, dato, noticias, inversiones, calendario, hoy, hora = 12 }) {
+  const piezas = { 'escena-hoy': escenaHoy(calendario, hoy, hora), 'credito-hoy': creditoFoto(fotoDelDia(hoy, hora)), 'escena-fechas': escenaFechas(calendario), 'escena-invertir': escenaInvertir(), 'escena-noticias': escenaNoticias() };
   if (calendario) {
     piezas['card-agenda'] = agendaHtml(calendario);
+    piezas['card-proximos'] = proximosHtml(calendario);
     piezas['fechas-contenido'] = fechasHtml(calendario);
   }
   if (tipoCambio?.disponible) {
-    piezas['card-tipo-cambio'] = tarjetaTipoCambio(tipoCambio, hoy);
-    piezas['convertidor-nota'] = esc(notaConvertidor(tipoCambio));
+    piezas['card-tipo-cambio'] = tarjetaTipoCambio(tipoCambio);
+    piezas['card-convertidor'] = convertidorHtml(tipoCambio, hoy);
   }
   if (indicadores) piezas['lista-indicadores'] = indicadoresHtml(indicadores);
   if (dato) piezas['card-dato-del-dia'] = datoDelDiaHtml(dato);
   if (noticias) {
     const n = noticiasHtml(noticias);
-    piezas['noticias-fecha'] = esc(n.fecha);
+    piezas['escena-noticias'] = escenaNoticias(n.fecha);
     piezas['noticias-contenido'] = n.contenido;
     piezas['titulares-hoy'] = titularesHtml(noticias);
   }

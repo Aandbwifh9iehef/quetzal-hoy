@@ -20,7 +20,8 @@ import { assetLinks } from './android.js';
 
 const INVERSIONES_PUB = aplicarAfiliados(INVERSIONES, CONFIG.afiliados);
 import { actualizarNoticias, CUOTA, CLAVE_ULTIMO, CLAVE_INDICE, CLAVE_USO } from './noticias.js';
-import { contenidoPortada } from '../public/render.js';
+import { contenidoPortada, horaLocal } from '../public/render.js';
+import { icsRecordatorio } from './recordatorio.js';
 
 const CRON_NOTICIAS = '0 0,12,18 * * *'; // igual que en wrangler.jsonc
 
@@ -29,6 +30,12 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/')) return handleApi(url.pathname, env, ctx, url, request);
     if (url.pathname === '/' && request.method === 'GET') return portada(request, env, ctx);
+    if (url.pathname === '/recordatorio.ics') {
+      const ics = icsRecordatorio(url.searchParams);
+      return ics
+        ? new Response(ics, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="recordatorio.ics"', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } })
+        : new Response('Falta el nombre o la fecha del recordatorio', { status: 400, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    }
     const pagina = await paginaSeo(url.pathname, env, ctx);
     if (pagina) return pagina;
     return env.ASSETS.fetch(request);
@@ -127,7 +134,7 @@ async function datosPortada(env, ctx) {
   const indicadores = { indicadores: anotarAntiguedad(INDICADORES.indicadores, hoy) };
   const dato = { fecha: hoy, dato: datoDelDia(construirContexto({ indicadores: INDICADORES, tipoCambio: tipoCambio?.disponible ? tipoCambio : null, hoyIso: hoy }), hoy) };
   const { errores, ...publico } = noticias ?? {};
-  return { hoy, tipoCambio, indicadores, dato, noticias: noticias ? { disponible: true, ...publico } : null, inversiones: INVERSIONES_PUB, calendario: construirCalendario(CALENDARIO, hoy) };
+  return { hoy, hora: horaLocal(), tipoCambio, indicadores, dato, noticias: noticias ? { disponible: true, ...publico } : null, inversiones: INVERSIONES_PUB, calendario: construirCalendario(CALENDARIO, hoy) };
 }
 
 async function portada(request, env, ctx) {
@@ -158,7 +165,7 @@ async function portada(request, env, ctx) {
   return new Response(rw.transform(base).body, { status: 200, headers });
 }
 
-const EVENTOS_VALIDOS = new Set(['instalacion', 'curso_iniciado', 'curso_terminado', 'clic_afiliado', 'compartir', 'copiar_resumen']);
+const EVENTOS_VALIDOS = new Set(['instalacion', 'curso_iniciado', 'curso_terminado', 'clic_afiliado', 'compartir', 'copiar_resumen', 'recordatorio', 'pago_anotado', 'pago_marcado']);
 
 async function apiEvento(env, request) {
   if (request.method !== 'POST') return Response.json({ error: 'POST' }, { status: 405, headers: CABECERAS });
