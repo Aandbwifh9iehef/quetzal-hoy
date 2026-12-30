@@ -19,6 +19,9 @@ const clic = (sel) => `new Promise((r) => { const t = setInterval(() => { const 
 const PANTALLAS = [
   { nombre: '01-hoy', ruta: '/' },
   { nombre: '02-noticias', ruta: '/#noticias' },
+  { nombre: '18-fechas', ruta: '/#fechas' },
+  { nombre: '19-bancos-hoy', ruta: '/bancos-abiertos-hoy' },
+  { nombre: '20-salario', ruta: '/salario-minimo-guatemala' },
   { nombre: '03-invertir', ruta: '/#invertir' },
   { nombre: '04-aprende', ruta: '/#aprende' },
   { nombre: '05-curso', ruta: '/#aprende', pasos: [clic('.curso[data-curso="deudas"]')] },
@@ -117,7 +120,7 @@ if (PLAY) {
 
 for (const tema of PLAY ? [] : ['light', 'dark']) {
   for (const p of PANTALLAS) if (!solo || solo.includes(p.nombre)) await capturar(p, 390, 844, tema, `${p.nombre}-390-${tema === 'light' ? 'claro' : 'oscuro'}.jpg`);
-  if (!solo || solo.includes('1280')) await capturar(PANTALLAS[0], 1280, 900, tema, `01-hoy-1280-${tema === 'light' ? 'claro' : 'oscuro'}.jpg`);
+  if (!solo || solo.includes('1280')) for (const p of PANTALLAS.filter((x) => ['01-hoy', '02-noticias', '18-fechas'].includes(x.nombre))) await capturar(p, 1280, 900, tema, `${p.nombre}-1280-${tema === 'light' ? 'claro' : 'oscuro'}.jpg`);
 }
 if (!PLAY && (!solo || solo.includes('17'))) await capturar({ nombre: 'imagen-dia', ruta: '/api/imagen-dia.svg?formato=1080x1350' }, 1080, 1350, 'light', '17-imagen-del-dia-1080x1350.jpg');
 

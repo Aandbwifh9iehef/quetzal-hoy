@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { paginaTipoCambio, paginaIndicador, paginaCursos, paginaCurso, paginaLeccion, paginaInvertir, paginaNovedades, rutasSitemap, sitemapXml, renderTexto, INDICADORES_SEO } from '../src/paginas.js';
+import { paginaTipoCambio, paginaIndicador, paginaCursos, paginaCurso, paginaLeccion, paginaInvertir, paginaNovedades, paginaFechas, FECHAS_SEO, rutasSitemap, sitemapXml, renderTexto, INDICADORES_SEO } from '../src/paginas.js';
 import { anotarAntiguedad } from '../src/indicadores.js';
 import { construirRespuesta } from '../src/tipo-cambio.js';
+import { construirCalendario } from '../src/calendario.js';
 
 const leer = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
 const config = leer('site.config.json');
@@ -64,6 +65,14 @@ test('cursos, lecciones, comparador y novedades', () => {
   revisar(paginaNovedades(novedades, config), '/novedades');
 });
 
+test('las páginas de fechas salen completas hoy y también cuando ya no queden fechas', () => {
+  const cal = leer('data/calendario.json');
+  for (const hoy of ['2026-12-30', '2027-03-20', '2028-02-01']) {
+    for (const clave of Object.keys(FECHAS_SEO)) revisar(paginaFechas(clave, construirCalendario(cal, hoy), config), FECHAS_SEO[clave].ruta);
+  }
+  assert.match(paginaFechas('bancos', construirCalendario(cal, '2026-12-31'), config), /Hoy, jue 31 dic: bancos cierran a mediodía/);
+});
+
 test('renderTexto convierte el mini-markdown y escapa HTML', () => {
   const h = renderTexto('## Título\n\nHola **mundo** <b>x</b>\n\n- uno\n- dos\n\n1. a\n2. b');
   assert.match(h, /<h2>Título<\/h2>/);
@@ -75,7 +84,7 @@ test('renderTexto convierte el mini-markdown y escapa HTML', () => {
 test('el sitemap incluye portada, indicadores, comparador, cursos y las 15 lecciones', () => {
   const rutas = rutasSitemap(cursos);
   const xml = sitemapXml(rutas, config.dominio, '2026-11-03');
-  assert.equal(rutas.length, 15 + 3 + 15, 'portada + 6 indicadores + comparador + cursos + novedades + 4 legales + 3 cursos + 15 lecciones');
+  assert.equal(rutas.length, 15 + 4 + 3 + 15, 'portada + 6 indicadores + 4 de fechas + comparador + cursos + novedades + 4 legales + 3 cursos + 15 lecciones');
   for (const r of ['/', '/tipo-cambio-hoy', '/inflacion-guatemala', '/invertir-en-guatemala', '/cursos', '/cursos/deudas/5', '/novedades']) {
     assert.match(xml, new RegExp(`<loc>https://${config.dominio}${r.replace(/\//g, '\\/')}</loc>`), r);
   }

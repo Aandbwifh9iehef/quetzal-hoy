@@ -44,9 +44,9 @@ test('todas las páginas HTML están en español y enlazan los estilos', () => {
   }
 });
 
-test('index tiene las 4 pestañas, el service worker y Open Graph', () => {
+test('index tiene las 5 pestañas, el service worker y Open Graph', () => {
   const html = readFileSync(join(publico, 'index.html'), 'utf8');
-  for (const t of ['Hoy', 'Noticias', 'Invertir', 'Aprende']) {
+  for (const t of ['Hoy', 'Noticias', 'Fechas', 'Invertir', 'Aprende']) {
     assert.match(html, new RegExp(`id="tab-${t.toLowerCase()}"`), `falta pestaña ${t}`);
   }
   assert.match(html, /<script type="module" src="\/app\.js">/);
@@ -60,6 +60,13 @@ test('la página principal pesa menos de 150 KB sin imágenes', () => {
   const peso = ['index.html', 'styles.css', 'sw.js', 'manifest.webmanifest', 'app.js', 'render.js']
     .reduce((s, f) => s + readFileSync(join(publico, f)).length, 0);
   assert.ok(peso < 150 * 1024, `pesa ${peso} bytes`);
+});
+
+test('el cron de noticias de wrangler.jsonc es el mismo que reconoce el Worker', () => {
+  const cron = /CRON_NOTICIAS = '([^']+)'/.exec(readFileSync(join(raiz, 'src/worker.js'), 'utf8'))[1];
+  const crons = JSON.parse(/"crons": (\[[^\]]+\])/.exec(readFileSync(join(raiz, 'wrangler.jsonc'), 'utf8'))[1]);
+  assert.ok(crons.includes(cron));
+  assert.equal(crons.length, 3);
 });
 
 test('robots apunta al sitemap del dominio configurado', () => {
@@ -81,7 +88,7 @@ test('las pestañas no dependen de app.js y el código no se sirve viejo desde l
   const html = readFileSync(join(publico, 'index.html'), 'utf8');
   const inline = /<script>\s*\/\/ Pestañas[\s\S]*?<\/script>/.exec(html);
   assert.ok(inline, 'las pestañas van en un script dentro de index.html');
-  for (const t of ['hoy', 'noticias', 'invertir', 'aprende']) assert.match(html, new RegExp(`id="nav-${t}"`));
+  for (const t of ['hoy', 'noticias', 'fechas', 'invertir', 'aprende']) assert.match(html, new RegExp(`id="nav-${t}"`));
   assert.ok(html.indexOf(inline[0]) < html.indexOf('src="/app.js"'), 'el script de pestañas va antes de app.js');
   const sw = readFileSync(join(publico, 'sw.js'), 'utf8');
   assert.match(sw, /\\\.\(js\|css\)\$/, 'js y css: red primero');

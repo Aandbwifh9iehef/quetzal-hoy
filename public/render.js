@@ -1,4 +1,4 @@
-// HTML de Hoy, Noticias e Invertir. Lo usan el Worker (para que la página llegue con contenido y
+// HTML de Hoy, Noticias, Fechas e Invertir. Lo usan el Worker (para que la página llegue con contenido y
 // Google la lea) y el navegador (para actualizar sin recargar). Mismas funciones = mismo resultado.
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -10,6 +10,14 @@ export function fechaCorta(iso) {
 export function fechaMini(iso) {
   const p = String(iso).slice(0, 10).split('-');
   return `${parseInt(p[2], 10)} ${MESES[parseInt(p[1], 10) - 1]}`;
+}
+const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+export function fechaDia(iso) {
+  return `${DIAS[new Date(iso + 'T12:00:00Z').getUTCDay()]} ${fechaMini(iso)}`;
+}
+// Guatemala está siempre en UTC-6: así "hoy" no cambia a las 6 de la tarde
+export function hoyGuatemala(ahora = new Date()) {
+  return new Date(ahora.getTime() - 6 * 3600_000).toISOString().slice(0, 10);
 }
 export function q(n, dec = 2) {
   const p = n.toFixed(dec).split('.');
@@ -56,6 +64,13 @@ export const ICONOS = {
   mundo: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
   billetera: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
   tijeras: '<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
+  calendario: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  clima: '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>',
+  carro: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+  documento: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  justicia: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+  escuela: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  voto: '<path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z"/><path d="M22 19H2"/>',
   brote: '<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
   campo: '<path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/>'
 };
@@ -220,15 +235,21 @@ export const TEMAS = [
   ['Bancos y crédito', 'banco', ['banco', 'bancari', 'superintendencia de bancos', ' sib', 'crédito', 'credito', 'préstamo', 'prestamo', 'tarjeta de crédito', 'tasa de interés', 'tasa líder', 'junta monetaria', 'intendente']],
   ['Precios', 'carrito', ['inflaci', 'precio', 'canasta', 'ipc', 'costo de vida', 'tortilla', 'maíz']],
   ['Empleo', 'maletin', ['empleo', 'trabajo', 'trabajar', 'salario', 'sueldo', 'desempleo', 'igss', 'pensión', 'pensiones', 'jornada', 'laboral']],
-  ['Impuestos y gobierno', 'recibo', ['impuesto', ' sat ', 'tributar', 'fiscal', 'presupuesto', 'deuda pública', 'congreso', 'minfin']],
+  ['Impuestos y gobierno', 'recibo', ['impuesto', ' sat ', 'tributar', 'política fiscal', 'déficit', 'evasión', 'presupuesto', 'deuda pública', 'minfin', 'mineco']],
   ['Empresas', 'fabrica', ['empresa', 'microempresa', 'emprend', 'planta', 'fábrica', 'industria', 'negocio', 'pyme', 'productiv']],
   ['Mercados', 'mercado', ['wall street', 'bolsa', 'acciones', 'reserva federal', ' fed ', ' bce ', 'inversor', 'mercados']],
   ['Tecnología', 'chip', ['inteligencia artificial', ' ia ', 'tecnolog', 'digital', 'cripto', 'bitcoin']],
   ['Vivienda', 'casa', ['vivienda', 'alquiler', 'hipotec', 'inmobiliari', 'ladrillo']],
   ['Agro', 'campo', ['agrícola', 'agricult', 'cosecha', 'productores', 'ganader']],
-  ['Salud', 'salud', ['salud', 'vacuna', 'farmac', 'hospital', 'médic']]
+  ['Salud', 'salud', ['salud', 'vacuna', 'farmac', 'hospital', 'médic']],
+  ['Clima', 'clima', ['lluvia', 'clima', 'insivumeh', 'frente frío', 'bajas temperaturas', 'tormenta', 'huracán', 'sismo', 'temblor', 'terremoto', 'volcán', 'conred', 'helada']],
+  ['Tránsito', 'carro', ['tránsito', 'carretera', 'ruta al', 'ruta inter', 'kilómetro', 'bloqueo', 'carril', 'vehículo', 'provial', 'transmetro', 'accidente', 'choque', 'motorista']],
+  ['Trámites y servicios', 'documento', ['renap', ' dpi', 'pasaporte', 'licencia de conducir', 'boleto de ornato', 'trámite', 'irtra', 'horario', 'asueto', 'feriado', 'reservacion', 'impuesto de circulación']],
+  ['Educación', 'escuela', ['mineduc', 'escuela', 'colegio', 'clases', 'maestro', 'magisterio', 'estudiante', 'universidad', 'usac']],
+  ['Justicia y seguridad', 'justicia', [' mp ', 'fiscal ', 'juez', 'jueza', 'juicio', 'condena', 'tribunal', 'corte suprema', 'corte de constitucionalidad', 'ministerio público', 'pnc', 'captura', 'atentado', 'extorsi', 'inmunidad', 'sentencia']],
+  ['Política', 'voto', [' tse', 'elecci', 'partido', 'candidat', 'congreso', 'diputad', 'arévalo', 'presidente', 'gobierno', 'alcalde']]
 ];
-export function temaNoticia(n) {
+export function temaNoticia(n, seccion = n.seccion) {
   const titulo = ` ${n.titulo} `.toLowerCase();
   const resumen = ` ${n.resumen ?? ''} ${n.afecta ?? ''} `.toLowerCase();
   let mejor = null, puntos = 0;
@@ -238,11 +259,11 @@ export function temaNoticia(n) {
     if (p > puntos) { mejor = tema; puntos = p; }
   }
   if (mejor) return { nombre: mejor[0], icono: mejor[1] };
-  return n.medio === 'El País' || n.medio === 'DW' ? { nombre: 'Mundo', icono: 'mundo' } : { nombre: 'Guatemala', icono: 'pin' };
+  return seccion === 'mundo' || ['El País', 'DW', 'BBC Mundo'].includes(n.medio) ? { nombre: 'Mundo', icono: 'mundo' } : { nombre: 'Guatemala', icono: 'pin' };
 }
 
-export function tarjetaNoticia(n) {
-  const tema = temaNoticia(n);
+export function tarjetaNoticia(n, seccion) {
+  const tema = temaNoticia(n, seccion);
   return (
     '<article class="tarjeta noticia">' +
     `<div class="noticia__cab">${ico(tema.icono)}<span class="noticia__tema">${tema.nombre}</span>${sello(n.medio, n.fecha ? fechaCorta(n.fecha.slice(0, 10)) : '')}</div>` +
@@ -256,14 +277,129 @@ export function tarjetaNoticia(n) {
   );
 }
 
+export const SECCIONES_NOTICIAS = [
+  ['avisos', 'Avisos para tu día', 'Avisos'],
+  ['guatemala', 'Guatemala', 'Guatemala'],
+  ['dinero', 'Dinero y economía', 'Dinero'],
+  ['mundo', 'Mundo', 'Mundo']
+];
+
+function horaGuatemala(iso) {
+  const d = new Date(Date.parse(iso) - 6 * 3600_000);
+  return Number.isNaN(d.getTime()) ? '' : `${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+}
+
 export function noticiasHtml(resp) {
   if (!resp || !resp.disponible) {
-    return { fecha: '', contenido: '<div class="vacio"><h2 class="vacio__titulo">Aún no hay noticias de hoy</h2><p class="vacio__texto">Las noticias se preparan cada mañana a las 6:00. Vuelve en un rato.</p></div>' };
+    return { fecha: '', contenido: '<div class="vacio"><h2 class="vacio__titulo">Aún no hay noticias de hoy</h2><p class="vacio__texto">Se actualizan a las 6:00, a las 12:00 y a las 18:00. Vuelve en un rato.</p></div>' };
   }
-  let html = '';
-  if (resp.guatemala?.length) html += '<h2 class="titulo-seccion">Guatemala</h2>' + resp.guatemala.map(tarjetaNoticia).join('');
-  if (resp.mundo?.length) html += '<h2 class="titulo-seccion">Mundo</h2>' + resp.mundo.map(tarjetaNoticia).join('');
-  return { fecha: 'Resumen del ' + fechaCorta(resp.fecha), contenido: html || '<p class="texto-2">Hoy no encontramos noticias económicas.</p>' };
+  const hay = SECCIONES_NOTICIAS.filter(([id]) => resp[id]?.length);
+  const nav = hay.length > 1 ? '<nav class="subnav" aria-label="Temas de Noticias">' + hay.map(([id, , corto]) => `<a href="#n-${id}">${corto}</a>`).join('') + '</nav>' : '';
+  const cuerpo = hay.map(([id, nombre]) => `<h2 class="titulo-seccion" id="n-${id}">${nombre}</h2>` + resp[id].map((n) => tarjetaNoticia(n, id)).join('')).join('');
+  const hora = resp.generado ? horaGuatemala(resp.generado) : '';
+  return { fecha: 'Actualizado el ' + fechaCorta(resp.fecha) + (hora ? ` a las ${hora}` : ''), contenido: cuerpo ? nav + cuerpo : '<p class="texto-2">Hoy no encontramos noticias.</p>' };
+}
+
+// Una de cada sección primero y luego las que siguen; los días viejos solo traen guatemala y mundo
+export function principales(resp, n = 4) {
+  const orden = ['guatemala', 'avisos', 'dinero', 'mundo'].map((s) => (resp?.[s] ?? []).map((x) => ({ ...x, seccion: s })));
+  const lista = [];
+  for (let i = 0; lista.length < n && orden.some((s) => s[i]); i++) for (const s of orden) if (s[i]) lista.push(s[i]);
+  return lista.slice(0, n);
+}
+
+export function titularesHtml(resp) {
+  const lista = resp?.disponible ? principales(resp) : [];
+  if (!lista.length) return '';
+  return (
+    '<h2 class="titulo-seccion">Noticias importantes</h2><div class="filas">' +
+    lista.map((n) => {
+      const tema = temaNoticia(n);
+      return `<div class="fila con-icono">${ico(tema.icono)}<div><p class="titular"><a href="${esc(n.enlace)}" target="_blank" rel="noopener">${esc(n.titulo)}</a></p><div class="sello-linea">${sello(n.medio, n.fecha ? fechaCorta(n.fecha) : '')}</div></div></div>`;
+    }).join('') +
+    `</div><a class="btn-texto" href="#noticias">Ver todas, con resumen${ico('adelante')}</a>`
+  );
+}
+
+// ─── Fechas: bancos, pagos, asuetos, clases, salario y teléfonos ───
+const PUNTO_BANCO = { normal: 'bajo', mediodia: 'medio', posible: 'medio', cerrado: 'alto', finde: 'neutro' };
+const punto = (estado) => `<i class="punto punto--${PUNTO_BANCO[estado]}"></i>`;
+const selloDe = (x) => sello(x.fuente, fechaCorta(x.fechaFuente), x.url);
+const rango = (x) => (x.hasta ? `${fechaMini(x.fecha)} al ${fechaMini(x.hasta)}` : fechaDia(x.fecha));
+
+export function agendaHtml(cal) {
+  if (!cal) return '<h2 class="etiqueta">Bancos hoy</h2><p class="texto-2 mt-sm">No pudimos cargar las fechas.</p>';
+  const hoy = cal.semana[0];
+  return (
+    `<h2 class="etiqueta">Bancos hoy, ${fechaDia(hoy.fecha)}</h2>` +
+    `<p class="agenda__estado">${punto(hoy.estado)}${esc(hoy.titulo)}</p>` +
+    `<p class="texto-2">${esc(hoy.detalle)}</p>` +
+    (hoy.fuente ? `<div class="sello-linea">${selloDe(hoy)}</div>` : '') +
+    (cal.proximas.length
+      ? '<h3 class="etiqueta agenda__sub">Lo que viene</h3><ul class="agenda">' + cal.proximas.map((x) => `<li><span class="agenda__dia">${fechaDia(x.fecha)}</span><span>${esc(x.titulo)}</span></li>`).join('') + '</ul>'
+      : '') +
+    `<a class="btn-texto" href="#fechas">Ver horarios, fechas y fuentes${ico('adelante')}</a>`
+  );
+}
+
+export function bancosHtml(cal) {
+  return (
+    '<div class="filas">' + cal.semana.map((d) =>
+      `<div class="fila"><div class="fila__cab"><span class="fila__nombre">${fechaDia(d.fecha)}</span><span class="banco__estado">${punto(d.estado)}${esc(d.titulo)}</span></div>` +
+      (d.estado === 'normal' || d.estado === 'finde' ? '' : `<p class="fila__detalle">${esc(d.detalle)}</p>`) +
+      (d.fuente ? `<div class="sello-linea">${selloDe(d)}</div>` : '') + '</div>'
+    ).join('') + '</div>' +
+    '<p class="texto-2 mt-md">La hora de apertura cambia según la agencia. Confirma con tu banco antes de ir.' + (cal.bancosNota ? ' ' + esc(cal.bancosNota) : '') + '</p>'
+  );
+}
+
+export function especialesHtml(cal) {
+  return cal.especiales.map((e) =>
+    `<div class="tarjeta mt-md"><h3 class="titulo-tarjeta">${esc(e.titulo)}</h3><ul class="puntos">${e.puntos.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` +
+    `<div class="sello-linea">${selloDe(e)}<span class="meta">${esc(e.meta)}</span></div></div>`
+  ).join('');
+}
+
+const filasFecha = (lista, conSello) => '<div class="filas">' + lista.map((x) =>
+  `<div class="fila"><div class="fecha"><span class="fecha__dia">${rango(x)}</span><div><div class="fila__nombre">${esc(x.titulo)}</div>${x.detalle ? `<p class="fila__detalle">${esc(x.detalle)}</p>` : ''}${conSello ? `<div class="sello-linea">${selloDe(x)}</div>` : ''}</div></div></div>`
+).join('') + '</div>';
+
+const sinFechas = '<p class="texto-2">Todavía no tenemos las próximas fechas.</p>';
+export const pagosHtml = (cal) => (cal.pagos.length ? filasFecha(cal.pagos, true) : sinFechas);
+export const asuetosHtml = (cal) => (cal.asuetos.dias.length ? filasFecha(cal.asuetos.dias) + `<div class="sello-linea">${selloDe(cal.asuetos)}</div><p class="texto-2 mt-sm">${esc(cal.asuetos.nota)}</p>` : sinFechas);
+export const clasesHtml = (cal) => (cal.clases.length ? filasFecha(cal.clases) + `<div class="sello-linea">${selloDe(cal.clasesFuente)}</div>` : sinFechas);
+
+export function salarioHtml(cal) {
+  const s = cal.salario;
+  return (
+    '<div class="tarjeta"><table class="tabla tabla--montos"><thead><tr><th>Actividad</th><th>Depto. de Guatemala</th><th>Resto del país</th></tr></thead><tbody>' +
+    s.filas.map((f) => `<tr><td>${esc(f.actividad)}</td><td>${q(f.guatemala)}</td><td>${q(f.resto)}</td></tr>`).join('') +
+    `</tbody></table><p class="texto-2 mt-md">${esc(s.nota)} ${cal.hoy < s.desde ? 'Rige' : 'Vigente'} desde el ${fechaCorta(s.desde)}.</p><div class="sello-linea">${selloDe(s)}</div></div>`
+  );
+}
+
+export function telefonosHtml(cal) {
+  const t = cal.telefonos;
+  return (
+    '<div class="filas telefonos">' + t.lista.map((x) => `<a class="fila fila__cab" href="tel:${esc(x.numero)}"><span class="fila__nombre">${esc(x.nombre)}</span><span class="fila__valor">${esc(x.numero)}</span></a>`).join('') +
+    `</div><div class="sello-linea">${selloDe(t)}<span class="meta">Toca un número para llamar</span></div>`
+  );
+}
+
+export function fechasHtml(cal) {
+  if (!cal) return '<p class="texto-2">No pudimos cargar las fechas. Inténtalo de nuevo con conexión.</p>';
+  const h = (id, texto) => `<h2 class="titulo-seccion" id="${id}">${texto}</h2>`;
+  return (
+    '<div class="columnas"><div class="col">' +
+    h('f-bancos', 'Bancos en los próximos 7 días') + bancosHtml(cal) + especialesHtml(cal) +
+    h('f-pagos', 'Pagos e impuestos') + pagosHtml(cal) +
+    '</div><div class="col">' +
+    h('f-asuetos', `Asuetos ${cal.asuetos.anio}`) + asuetosHtml(cal) +
+    h('f-clases', 'Clases') + clasesHtml(cal) +
+    h('f-salario', `Salario mínimo ${cal.salario.anio}`) + salarioHtml(cal) +
+    h('f-telefonos', 'Teléfonos de emergencia') + telefonosHtml(cal) +
+    '</div></div>'
+  );
 }
 
 // ─── Invertir ───
@@ -333,8 +469,12 @@ export function verificarHtml(n) {
 }
 
 // Todo lo que el Worker mete en index.html, por id del elemento
-export function contenidoPortada({ tipoCambio, indicadores, dato, noticias, inversiones, hoy }) {
+export function contenidoPortada({ tipoCambio, indicadores, dato, noticias, inversiones, calendario, hoy }) {
   const piezas = {};
+  if (calendario) {
+    piezas['card-agenda'] = agendaHtml(calendario);
+    piezas['fechas-contenido'] = fechasHtml(calendario);
+  }
   if (tipoCambio?.disponible) {
     piezas['card-tipo-cambio'] = tarjetaTipoCambio(tipoCambio, hoy);
     piezas['convertidor-nota'] = esc(notaConvertidor(tipoCambio));
@@ -345,6 +485,7 @@ export function contenidoPortada({ tipoCambio, indicadores, dato, noticias, inve
     const n = noticiasHtml(noticias);
     piezas['noticias-fecha'] = esc(n.fecha);
     piezas['noticias-contenido'] = n.contenido;
+    piezas['titulares-hoy'] = titularesHtml(noticias);
   }
   if (inversiones) {
     const t = tasasHtml(inversiones);

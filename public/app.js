@@ -1,6 +1,6 @@
-// Al cambio — lógica del navegador. El HTML de Hoy, Noticias e Invertir sale de /render.js, el mismo
+// Al cambio — lógica del navegador. El HTML de Hoy, Noticias, Fechas e Invertir sale de /render.js, el mismo
 // módulo que usa el Worker para mandar la página ya llena (los elementos llegan con data-ssr).
-import { esc, q, pct, fechaCorta, ico, graficaSvg, tarjetaTipoCambio, notaConvertidor, textoCambio, indicadoresHtml, datoDelDiaHtml, noticiasHtml, opcionesHtml, tasasHtml, bonosHtml, estafasHtml, verificarHtml } from '/render.js';
+import { esc, q, pct, fechaCorta, ico, graficaSvg, tarjetaTipoCambio, notaConvertidor, textoCambio, indicadoresHtml, datoDelDiaHtml, noticiasHtml, titularesHtml, agendaHtml, fechasHtml, hoyGuatemala, opcionesHtml, tasasHtml, bonosHtml, estafasHtml, verificarHtml } from '/render.js';
 
 (function () {
   'use strict';
@@ -48,7 +48,7 @@ import { esc, q, pct, fechaCorta, ico, graficaSvg, tarjetaTipoCambio, notaConver
   // tenga guardada una versión vieja de este archivo. Si la página es vieja y no lo trae,
   // este respaldo las conecta igual.
   if (typeof window.cambiarTab !== 'function') {
-    var PESTANAS = ['hoy', 'noticias', 'invertir', 'aprende'];
+    var PESTANAS = ['hoy', 'noticias', 'fechas', 'invertir', 'aprende'];
     var irA = function (tab) {
       PESTANAS.forEach(function (t) {
         var s = $('tab-' + t), b = $('nav-' + t);
@@ -101,7 +101,7 @@ import { esc, q, pct, fechaCorta, ico, graficaSvg, tarjetaTipoCambio, notaConver
 
   json('/api/tipo-cambio').then(function (d) {
     tc = d && d.disponible ? d : null;
-    if (!yaVino('card-tipo-cambio')) { cardTc.innerHTML = tarjetaTipoCambio(d, new Date().toISOString().slice(0, 10)); cardTc.removeAttribute('aria-busy'); }
+    if (!yaVino('card-tipo-cambio')) { cardTc.innerHTML = tarjetaTipoCambio(d, hoyGuatemala()); cardTc.removeAttribute('aria-busy'); }
     if (tc) iniciarConvertidor(tc);
   }).catch(function () {
     if (!yaVino('card-tipo-cambio')) { cardTc.innerHTML = tarjetaTipoCambio(null); cardTc.removeAttribute('aria-busy'); }
@@ -121,6 +121,7 @@ import { esc, q, pct, fechaCorta, ico, graficaSvg, tarjetaTipoCambio, notaConver
     $('noticias-fecha').textContent = n.fecha;
     $('noticias-contenido').innerHTML = n.contenido;
   }
+  if ($('titulares-hoy') && !yaVino('titulares-hoy')) json('/api/noticias').then(function (r) { $('titulares-hoy').innerHTML = titularesHtml(r); }).catch(function () {});
   function cargarNoticias(fecha) {
     $('noticias-contenido').innerHTML = '<div class="cargando">Cargando noticias…</div>';
     json('/api/noticias' + (fecha ? '?fecha=' + fecha : '')).then(pintarNoticias).catch(function () { pintarNoticias(null); });
@@ -140,6 +141,15 @@ import { esc, q, pct, fechaCorta, ico, graficaSvg, tarjetaTipoCambio, notaConver
   }
   if (!yaVino('noticias-contenido')) cargarNoticias();
   json('/api/noticias/archivo').then(pintarArchivo).catch(function () {});
+
+  // ─── Fechas (la tarjeta de Hoy y la pestaña) ───
+  // Una página guardada de antes puede no traer estos elementos
+  if ($('fechas-contenido') && !yaVino('fechas-contenido')) {
+    json('/api/calendario').catch(function () { return null; }).then(function (cal) {
+      $('fechas-contenido').innerHTML = fechasHtml(cal);
+      if ($('card-agenda')) $('card-agenda').innerHTML = agendaHtml(cal);
+    });
+  }
 
   // ─── Invertir ───
   if (!yaVino('lista-opciones')) {

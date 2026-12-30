@@ -1,0 +1,95 @@
+{
+  "actualizado": "2026-12-30",
+  "nota": "Fechas útiles para la vida diaria. Cada una lleva fuente. En 'bancos' solo van cierres autorizados o publicados; si un asueto cae entre semana y aún no hay aviso para bancos, la app dice 'Posible cierre'. 'fechaFuente' es la fecha de publicación o, si la página no la trae, la de consulta. Agregar aquí los avisos de la SIB cuando salgan (normalmente unos días antes de cada asueto).",
+  "bancos": [
+    { "fecha": "2026-12-31", "estado": "mediodia", "titulo": "Bancos cierran a mediodía", "detalle": "Cierre del ejercicio financiero. Algunas agencias en centros comerciales atienden más tarde.", "fuente": "Superintendencia de Bancos (vía TV Azteca Guate)", "fechaFuente": "2026-12-29", "url": "https://tvaztecaguate.com/servicios-y-tramites/2026/12/29/hasta-que-hora-atenderan-los-bancos-el-31-de-diciembre-en-guatemala/" },
+    { "fecha": "2027-01-01", "estado": "cerrado", "titulo": "Bancos cerrados", "detalle": "Asueto de Año Nuevo. Cada banco decide si deja alguna agencia de turno.", "fuente": "Superintendencia de Bancos (vía TV Azteca Guate)", "fechaFuente": "2026-12-29", "url": "https://tvaztecaguate.com/servicios-y-tramites/2026/12/29/hasta-que-hora-atenderan-los-bancos-el-31-de-diciembre-en-guatemala/" }
+  ],
+  "bancosNota": "La SIB aún no publica el calendario bancario de 2027. En 2026 los bancos también cerraron dos días que no son asueto nacional: el viernes 26 de junio, por el Día del Empleado Bancario, y el 12 de octubre.",
+  "especiales": [
+    {
+      "titulo": "Transferencias por Año Nuevo",
+      "desde": "2026-12-30", "hasta": "2027-01-04",
+      "puntos": [
+        "Las inmediatas (Guate ACH Inmediato) funcionan todos los días de 7:00 a 21:00, también en asueto.",
+        "Una transferencia normal enviada después de las 15:30 del miércoles 30 llega el lunes 4 de enero.",
+        "Los cheques de otros bancos depositados del 30 de diciembre al 3 de enero se liberan el lunes 4, después de las 17:00."
+      ],
+      "meta": "Horarios de BAC. Tu banco puede tener otros cortes",
+      "fuente": "BAC", "fechaFuente": "2026-12-29", "url": "https://www.baccredomatic.com/es-gt/personas/landing/horarios-especiales-transferencias-guateach"
+    },
+    {
+      "titulo": "Agencias BAC el 31 de diciembre",
+      "desde": "2026-12-30", "hasta": "2026-12-31",
+      "puntos": [
+        "La mayoría abre de 9:00 a 13:00 o de 10:00 a 14:00.",
+        "Las cajas de Cayalá abren de 10:00 a 18:00 y las de Pradera Zona 10, de 10:00 a 16:00.",
+        "AVIA y Montserrat no abren."
+      ],
+      "meta": "El viernes 1 de enero no abre ninguna",
+      "fuente": "BAC", "fechaFuente": "2026-12-29", "url": "https://www.baccredomatic.com/es-gt/personas/landing/horarios-especiales-bac"
+    }
+  ],
+  "asuetos": {
+    "anio": 2027,
+    "nota": "Asuetos del Código de Trabajo. La fiesta de tu municipio también es asueto local; en la Ciudad de Guatemala es el 15 de agosto, que en 2027 cae domingo.",
+    "fuente": "Emisoras Unidas", "fechaFuente": "2026-12-26",
+    "url": "https://emisorasunidas.com/nacional/2026/12/26/asuetos-feriados-guatemala-2027/",
+    "dias": [
+      { "fecha": "2027-01-01", "titulo": "Año Nuevo" },
+      { "fecha": "2027-03-25", "titulo": "Jueves Santo" },
+      { "fecha": "2027-03-26", "titulo": "Viernes Santo" },
+      { "fecha": "2027-03-27", "titulo": "Sábado Santo" },
+      { "fecha": "2027-05-01", "titulo": "Día del Trabajo" },
+      { "fecha": "2027-06-28", "titulo": "Día del Ejército", "detalle": "Se corre del miércoles 30 al lunes. Algunos calendarios todavía muestran el 30." },
+      { "fecha": "2027-09-15", "titulo": "Día de la Independencia" },
+      { "fecha": "2027-10-20", "titulo": "Día de la Revolución" },
+      { "fecha": "2027-11-01", "titulo": "Día de Todos los Santos" },
+      { "fecha": "2027-12-24", "titulo": "Nochebuena", "medio": true, "detalle": "Desde el mediodía" },
+      { "fecha": "2027-12-25", "titulo": "Navidad" },
+      { "fecha": "2027-12-31", "titulo": "Fin de año", "medio": true, "detalle": "Desde el mediodía" }
+    ]
+  },
+  "pagos": [
+    { "fecha": "2026-12-30", "titulo": "Vence el impuesto de circulación 2026", "detalle": "Último día de la prórroga. La SAT dijo que no habrá otra.", "fuente": "SAT (vía Informe Quetzal)", "fechaFuente": "2026-12-30", "url": "https://informequetzal.com/impuesto-circulacion-vence-30-diciembre/" },
+    { "fecha": "2027-01-31", "titulo": "Segunda parte del aguinaldo", "detalle": "Si te pagaron la mitad en diciembre, el resto toca en la segunda quincena de enero.", "fuente": "Decreto 76-78 (vía Haricode)", "fechaFuente": "2026-11-08", "url": "https://www.haricode.tech/herramientas/calendario-laboral-fiscal-guatemala-2027.html" },
+    { "fecha": "2027-02-28", "titulo": "Boleto de ornato sin multa", "detalle": "Cuesta de Q4 a Q150 según lo que ganas. Después se paga el doble, salvo que tu municipalidad dé prórroga, que puede llegar al 31 de marzo.", "fuente": "CRN Noticias", "fechaFuente": "2026-12-30", "url": "https://crnnoticias.com/boleto-de-ornato-2027-guatemala/" },
+    { "fecha": "2027-03-31", "titulo": "Declaración anual del ISR 2026", "detalle": "Para quienes están obligados a presentarla ante la SAT.", "fuente": "Banrural", "fechaFuente": "2026-12-30", "url": "https://www.banrural.com.gt/crezco/expertos-banrural/calendario-tributario-guatemala-2027" },
+    { "fecha": "2027-07-15", "titulo": "Bono 14", "detalle": "Último día para que te lo paguen.", "fuente": "Decreto 42-92 (vía Haricode)", "fechaFuente": "2026-11-08", "url": "https://www.haricode.tech/herramientas/calendario-laboral-fiscal-guatemala-2027.html" },
+    { "fecha": "2027-07-31", "titulo": "Impuesto de circulación 2027", "detalle": "Se puede pagar desde el 1 de enero. Cae sábado, así que no lo dejes para el último día.", "fuente": "Guate365", "fechaFuente": "2026-12-30", "url": "https://guate365.org/tramites-guatemala/tabla-iva-impuesto-circulacion-vehiculos/" },
+    { "fecha": "2027-12-15", "titulo": "Aguinaldo", "detalle": "Último día para que te paguen todo o al menos la mitad.", "fuente": "Decreto 76-78 (vía Haricode)", "fechaFuente": "2026-11-08", "url": "https://www.haricode.tech/herramientas/calendario-laboral-fiscal-guatemala-2027.html" }
+  ],
+  "clases": [
+    { "fecha": "2027-01-11", "titulo": "Empiezan clases en colegios privados", "detalle": "Plan diario" },
+    { "fecha": "2027-02-01", "titulo": "Empiezan clases en escuelas públicas", "detalle": "Plan diario" },
+    { "fecha": "2027-06-25", "hasta": "2027-07-01", "titulo": "Vacaciones de medio año", "detalle": "Sector público y privado" },
+    { "fecha": "2027-10-29", "titulo": "Terminan clases en escuelas públicas", "detalle": "Plan diario" }
+  ],
+  "clasesFuente": { "fuente": "Mineduc (vía Infobae)", "fechaFuente": "2026-12-24", "url": "https://www.infobae.com/guatemala/2026/12/24/calendario-escolar-2027-asi-quedaron-las-fechas-de-clases-en-guatemala/" },
+  "salario": {
+    "anio": 2027, "desde": "2027-01-01",
+    "nota": "Montos al mes, ya con la bonificación de Q250.",
+    "filas": [
+      { "actividad": "No agrícola", "guatemala": 4572.46, "resto": 4372.25 },
+      { "actividad": "Agrícola", "guatemala": 4268.67, "resto": 4093.44 },
+      { "actividad": "Exportación y maquila", "guatemala": 3864.31, "resto": 3664.37 }
+    ],
+    "fuente": "Acuerdo Gubernativo 244-2026 (vía Emisoras Unidas)", "fechaFuente": "2026-12-22", "url": "https://emisorasunidas.com/nacional/2026/12/22/gobierno-acuerdo-aumento-salario-minimo-2027/"
+  },
+  "telefonos": {
+    "fuente": "La Hora, con lista de Conred e Inguat", "fechaFuente": "2025-04-13",
+    "url": "https://lahora.gt/nacionales/kjordan/2025/04/13/estos-son-los-numeros-de-emergencia-disponibles-durante-semana-santa/",
+    "lista": [
+      { "nombre": "Policía Nacional Civil", "numero": "110" },
+      { "nombre": "Bomberos Voluntarios", "numero": "122" },
+      { "nombre": "Bomberos Municipales", "numero": "123" },
+      { "nombre": "Cruz Roja", "numero": "125" },
+      { "nombre": "Conred", "numero": "119" },
+      { "nombre": "Provial, ayuda en carretera", "numero": "1520" },
+      { "nombre": "Alerta Alba-Keneth", "numero": "1546" },
+      { "nombre": "Alerta Isabel-Claudina", "numero": "1572" },
+      { "nombre": "Asistencia al turista", "numero": "1500" },
+      { "nombre": "Diaco, quejas de consumidor", "numero": "1544" }
+    ]
+  }
+}

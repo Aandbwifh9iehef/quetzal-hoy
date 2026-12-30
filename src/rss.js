@@ -41,7 +41,9 @@ function enlaceDe(bloque, atom) {
 export function parsearRss(xml) {
   if (!xml) return [];
   const atom = /<feed[\s>]/i.test(xml) && !/<rss[\s>]/i.test(xml);
-  const bloques = [...xml.matchAll(atom ? /<entry[\s>][\s\S]*?<\/entry>/gi : /<item[\s>][\s\S]*?<\/item>/gi)].map((m) => m[0]);
+  const bloques = [...xml.matchAll(atom ? /<entry[\s>][\s\S]*?<\/entry>/gi : /<item[\s>][\s\S]*?<\/item>/gi)]
+    // El texto completo de la nota no se usa: quitarlo antes ahorra CPU
+    .map((m) => m[0].replace(/<content:encoded>[\s\S]*?<\/content:encoded>/i, ''));
   const salida = [];
   for (const b of bloques) {
     const titulo = limpiarTexto(etiqueta(b, 'title'), 300);
@@ -49,7 +51,8 @@ export function parsearRss(xml) {
     if (!titulo || !enlace || !/^https?:\/\//.test(enlace)) continue;
     const descripcion = limpiarTexto(etiqueta(b, 'description') ?? etiqueta(b, 'summary') ?? '', 400);
     const fecha = fechaIso(etiqueta(b, 'pubDate') ?? etiqueta(b, 'published') ?? etiqueta(b, 'updated') ?? etiqueta(b, 'dc:date'));
-    salida.push({ titulo, enlace, descripcion, fecha });
+    const categorias = [...b.matchAll(/<category(?:\s[^>]*)?>([\s\S]*?)<\/category>/gi)].slice(0, 12).map((m) => limpiarTexto(m[1], 60)).filter(Boolean);
+    salida.push({ titulo, enlace, descripcion, fecha, categorias });
   }
   return salida;
 }

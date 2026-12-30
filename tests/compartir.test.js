@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { textoResumen, svgImagen, envolver, fechaLarga, seleccionarNoticias, FORMATOS } from '../src/compartir.js';
+import { textoResumen, svgImagen, envolver, fechaLarga, seleccionarNoticias, avisoBancos, FORMATOS } from '../src/compartir.js';
 
 const config = JSON.parse(readFileSync(new URL('../site.config.json', import.meta.url), 'utf8'));
 const tipoCambio = { disponible: true, fecha: '2026-11-03', valor: 7.63621, ayer: { fecha: '2026-11-02', valor: 7.64187 }, cambio: -0.00566, tendencia: 'baja' };
@@ -88,4 +88,11 @@ test('la imagen SVG se genera en los dos tamaños y contiene los datos', () => {
   const conPatro = svgImagen({ ...datos, config: { ...config, patrocinador: 'Banco Ejemplo' } });
   assert.match(conPatro, /Te lo trae: Banco Ejemplo/);
   assert.match(svgImagen({ ...datos, noticias: { guatemala: [{ titulo: 'Tom & Jerry <b>', enlace: 'x', medio: 'M' }], mundo: [] } }), /Tom &amp; Jerry &lt;b&gt;/);
+});
+
+test('el resumen avisa de los bancos solo si hoy o mañana hay cierre', () => {
+  const dia = (fecha, estado, titulo) => ({ fecha, estado, titulo });
+  assert.equal(avisoBancos({ semana: [dia('2026-12-30', 'normal', 'Horario normal'), dia('2026-12-31', 'mediodia', 'Bancos cierran a mediodía')] }), 'cierran a mediodía el jueves 31 de diciembre');
+  assert.equal(avisoBancos({ semana: [dia('2027-01-05', 'normal', 'Horario normal'), dia('2027-01-06', 'normal', 'Horario normal')] }), '');
+  assert.equal(avisoBancos(undefined), '');
 });

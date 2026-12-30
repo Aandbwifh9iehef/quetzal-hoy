@@ -267,9 +267,12 @@ function diaDelAnio(iso) {
 
 export function construirContexto({ indicadores, tipoCambio, hoyIso }) {
   const serie1a = tipoCambio?.series?.['1a'] ?? [];
+  // El salario mínimo nuevo entra solo el día que empieza a regir
+  const siguiente = indicadores.referencias['salario-minimo-siguiente'];
+  const ref = siguiente && hoyIso >= siguiente.desde ? { ...indicadores.referencias, 'salario-minimo': siguiente } : indicadores.referencias;
   return {
     ind: indicadores.indicadores,
-    ref: indicadores.referencias,
+    ref,
     anio: Number(hoyIso.slice(0, 4)),
     tc: {
       valor: tipoCambio?.valor,

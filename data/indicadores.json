@@ -1,25 +1,25 @@
 {
-  "actualizado": "2026-11-22",
+  "actualizado": "2026-12-30",
   "indicadores": {
     "tasa-lider": {
       "nombre": "Tasa líder de política monetaria",
       "valor": 3.5,
       "unidad": "%",
-      "fecha": "2026-09-23",
-      "periodo": "Decisión del 23 de septiembre de 2026",
+      "fecha": "2026-11-25",
+      "periodo": "Decisión del 25 de noviembre de 2026",
       "fuente": "Banco de Guatemala",
-      "url": "https://banguat.gob.gt/destacado/boletin-de-prensa-la-junta-monetaria-decidio-por-unanimidad-mantener-el-nivel-de-la-tasa",
+      "url": "https://banguat.gob.gt/",
       "automatico": false,
       "significado": "Es la tasa de interés que fija el Banco de Guatemala y que sirve de guía para los bancos. Cuando sube, los préstamos se encarecen y ahorrar paga un poco más; cuando baja, pasa lo contrario."
     },
     "inflacion": {
       "nombre": "Inflación interanual",
-      "valor": 4.38,
+      "valor": 3.75,
       "unidad": "%",
-      "acumulada": 3.99,
-      "mensual": -0.18,
-      "fecha": "2026-11-09",
-      "periodo": "Octubre 2026",
+      "acumulada": 3.68,
+      "mensual": -0.3,
+      "fecha": "2026-12-30",
+      "periodo": "Noviembre 2026",
       "fuente": "INE (publicado por Banguat)",
       "url": "https://banguat.gob.gt/",
       "automatico": false,
@@ -27,14 +27,14 @@
     },
     "remesas": {
       "nombre": "Remesas familiares",
-      "valor": 2469.2,
+      "valor": 2116,
       "unidad": "millones de US$",
-      "acumuladoAnio": 22484.8,
-      "acumuladoAnioAnterior": 21358.4,
+      "acumuladoAnio": 24601.8,
+      "acumuladoAnioAnterior": 23288,
       "totalAnioAnterior": 25530.2,
-      "mesesAcumulados": 10,
-      "fecha": "2026-11-22",
-      "periodo": "Octubre 2026",
+      "mesesAcumulados": 11,
+      "fecha": "2026-12-08",
+      "periodo": "Noviembre 2026",
       "fuente": "Banco de Guatemala",
       "url": "https://www.banguat.gob.gt/sites/default/files/banguat/estaeco/remesas/remfam2002_2026.htm",
       "automatico": true,
@@ -42,13 +42,13 @@
     },
     "combustibles": {
       "nombre": "Combustibles (precio de referencia)",
-      "valor": 28.96,
+      "valor": 25.97,
       "unidad": "Q por galón (regular)",
-      "superior": 31.47,
-      "regular": 28.96,
-      "diesel": 40.06,
-      "fecha": "2026-11-16",
-      "periodo": "Semana del 16 de noviembre de 2026",
+      "superior": 28.48,
+      "regular": 25.97,
+      "diesel": 32.99,
+      "fecha": "2026-12-28",
+      "periodo": "Semana del 28 de diciembre de 2026",
       "fuente": "Ministerio de Energía y Minas",
       "url": "https://mem.gob.gt/que-hacemos/hidrocarburos/comercializacion-downstream/precios-combustible-nacionales/",
       "automatico": false,
@@ -56,12 +56,12 @@
     },
     "canasta-basica": {
       "nombre": "Canasta básica alimentaria",
-      "valor": 986.95,
+      "valor": 984.98,
       "unidad": "Q por persona al mes (urbana)",
-      "urbana": 986.95,
-      "rural": 767.51,
-      "fecha": "2026-11-09",
-      "periodo": "Octubre 2026",
+      "urbana": 984.98,
+      "rural": 764.67,
+      "fecha": "2026-12-30",
+      "periodo": "Noviembre 2026",
       "fuente": "Instituto Nacional de Estadística",
       "url": "https://www.ine.gob.gt/canasta-basica-alimentaria/",
       "automatico": false,
@@ -83,8 +83,30 @@
       "unidad": "%",
       "fuente": "INE, serie del IPC",
       "url": "https://www.ine.gob.gt/",
-      "valores": { "2019": 3.41, "2020": 4.82, "2021": 3.07, "2022": 9.24, "2023": 4.18, "2024": 1.7, "2025": 1.65 }
+      "valores": {
+        "2019": 3.41,
+        "2020": 4.82,
+        "2021": 3.07,
+        "2022": 9.24,
+        "2023": 4.18,
+        "2024": 1.7,
+        "2025": 1.65
+      }
     },
-    "meta-inflacion": { "valor": 4, "margen": 1, "fuente": "Banco de Guatemala" }
+    "meta-inflacion": {
+      "valor": 4,
+      "margen": 1,
+      "fuente": "Banco de Guatemala"
+    },
+    "salario-minimo-siguiente": {
+      "nombre": "Salario mínimo mensual 2027 (no agrícola, depto. de Guatemala)",
+      "desde": "2027-01-01",
+      "valor": 4322.46,
+      "bonificacion": 250,
+      "unidad": "Q",
+      "fecha": "2027-01-01",
+      "fuente": "Acuerdo Gubernativo 244-2026",
+      "url": "https://emisorasunidas.com/nacional/2026/12/22/gobierno-acuerdo-aumento-salario-minimo-2027/"
+    }
   }
 }

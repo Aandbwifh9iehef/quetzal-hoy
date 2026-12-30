@@ -1,6 +1,6 @@
 # Al cambio
 
-App web instalable en el celular con información financiera de Guatemala: tipo de cambio del día,
+App web instalable en el celular para estar al día en Guatemala: bancos, fechas, noticias, tipo de cambio del día,
 indicadores, noticias explicadas en sencillo, comparador de inversiones y cursos cortos.
 
 Vive en **https://hoy.compoundclub.fyi**.

@@ -3,6 +3,9 @@ import SEMILLA from '../data/tipo-cambio-historial.json';
 import { consultarDia } from './banguat.js';
 import { CLAVE_HISTORIAL, construirRespuesta, fusionarHistorial, actualizarTipoCambio } from './tipo-cambio.js';
 import INDICADORES from '../data/indicadores.json';
+import CALENDARIO from '../data/calendario.json';
+import { construirCalendario } from './calendario.js';
+import { fechaGuatemala } from './formato.js';
 import { anotarAntiguedad } from './indicadores.js';
 import { construirContexto, datoDelDia } from './dato-del-dia.js';
 import FUENTES from '../data/fuentes-noticias.json';
@@ -10,16 +13,16 @@ import INVERSIONES from '../data/inversiones.json';
 import CURSOS from '../data/cursos.json';
 import { textoResumen, svgImagen, FORMATOS } from './compartir.js';
 import NOVEDADES from '../data/novedades.json';
-import { INDICADORES_SEO, paginaTipoCambio, paginaIndicador, paginaCursos, paginaCurso, paginaLeccion, paginaInvertir, paginaNovedades, paginaAnunciate, paginaMediaKit, rutasSitemap, sitemapXml } from './paginas.js';
+import { INDICADORES_SEO, FECHAS_SEO, paginaFechas, paginaTipoCambio, paginaIndicador, paginaCursos, paginaCurso, paginaLeccion, paginaInvertir, paginaNovedades, paginaAnunciate, paginaMediaKit, rutasSitemap, sitemapXml } from './paginas.js';
 import { aplicarAfiliados, aplicarPatrocinioCursos } from './patrocinio.js';
 import { premiumPublico } from './premium.js';
 import { assetLinks } from './android.js';
 
 const INVERSIONES_PUB = aplicarAfiliados(INVERSIONES, CONFIG.afiliados);
-import { actualizarNoticias, CLAVE_ULTIMO, CLAVE_INDICE, CLAVE_USO } from './noticias.js';
+import { actualizarNoticias, CUOTA, CLAVE_ULTIMO, CLAVE_INDICE, CLAVE_USO } from './noticias.js';
 import { contenidoPortada } from '../public/render.js';
 
-const CRON_NOTICIAS = '0 12 * * *';
+const CRON_NOTICIAS = '0 0,12,18 * * *'; // igual que en wrangler.jsonc
 
 export default {
   async fetch(request, env, ctx) {
@@ -44,7 +47,8 @@ async function correrCron(cron, env) {
   }
   if (cron === CRON_NOTICIAS) {
     const r = await actualizarNoticias(env, { fuentes: FUENTES.fuentes, ai: env.AI });
-    console.log(`Noticias ${r.fecha}: ${r.guatemala.length} GT + ${r.mundo.length} mundo, ${r.uso.resumenes} resúmenes, ~${r.uso.neuronas} neuronas` + (r.errores.length ? `; errores: ${r.errores.join(' | ')}` : ''));
+    const porSeccion = Object.keys(CUOTA).map((s) => `${r[s]?.length ?? 0} ${s}`).join(', ');
+    console.log(`Noticias ${r.fecha}${r.conservado ? ' (se conserva lo anterior)' : ''}: ${porSeccion}; ${r.uso.resumenes} resúmenes, ~${r.uso.neuronas} neuronas` + (r.errores.length ? `; errores: ${r.errores.join(' | ')}` : ''));
     return;
   }
   const r = await actualizarTipoCambio(env);
@@ -92,6 +96,9 @@ async function paginaSeo(path, env, ctx) {
   for (const [clave, seo] of Object.entries(INDICADORES_SEO)) {
     if (clave !== 'tipo-cambio' && ruta === seo.ruta) return htmlRes(paginaIndicador(clave, anotarAntiguedad(INDICADORES.indicadores, hoyIso())[clave], CONFIG));
   }
+  for (const [clave, seo] of Object.entries(FECHAS_SEO)) {
+    if (ruta === seo.ruta) return htmlRes(paginaFechas(clave, construirCalendario(CALENDARIO, hoyIso()), CONFIG));
+  }
   if (ruta === '/invertir-en-guatemala') return htmlRes(paginaInvertir(INVERSIONES_PUB, CONFIG));
   if (ruta === '/novedades') return htmlRes(paginaNovedades(NOVEDADES, CONFIG));
   if (ruta === '/anunciate') return htmlRes(paginaAnunciate(CONFIG, await metricas(env)));
@@ -108,7 +115,7 @@ async function paginaSeo(path, env, ctx) {
   return null;
 }
 
-// Portada con el contenido del día ya escrito en el HTML: Hoy, Noticias e Invertir.
+// Portada con el contenido del día ya escrito en el HTML: Hoy, Noticias, Fechas e Invertir.
 // Los textos salen de public/render.js, el mismo módulo que usa el navegador.
 async function datosPortada(env, ctx) {
   const hoy = hoyIso();
@@ -119,7 +126,7 @@ async function datosPortada(env, ctx) {
   const indicadores = { indicadores: anotarAntiguedad(INDICADORES.indicadores, hoy) };
   const dato = { fecha: hoy, dato: datoDelDia(construirContexto({ indicadores: INDICADORES, tipoCambio: tipoCambio?.disponible ? tipoCambio : null, hoyIso: hoy }), hoy) };
   const { errores, ...publico } = noticias ?? {};
-  return { hoy, tipoCambio, indicadores, dato, noticias: noticias ? { disponible: true, ...publico } : null, inversiones: INVERSIONES_PUB };
+  return { hoy, tipoCambio, indicadores, dato, noticias: noticias ? { disponible: true, ...publico } : null, inversiones: INVERSIONES_PUB, calendario: construirCalendario(CALENDARIO, hoy) };
 }
 
 async function portada(request, env, ctx) {
@@ -170,16 +177,16 @@ async function metricas(env) {
   return {
     eventos: ev.totales,
     desde: hoyIso(),
-    contenido: { indicadores: Object.keys(INDICADORES.indicadores).length + 1, noticiasPorDia: 8, cursos: CURSOS.cursos.length, lecciones: CURSOS.cursos.reduce((s, c) => s + c.lecciones.length, 0), entidadesTasas: new Set(INVERSIONES.tasasPlazoFijo.filas.map((f) => f.entidad)).size }
+    contenido: { indicadores: Object.keys(INDICADORES.indicadores).length + 1, noticiasPorDia: Object.values(CUOTA).reduce((a, b) => a + b, 0), cursos: CURSOS.cursos.length, lecciones: CURSOS.cursos.reduce((s, c) => s + c.lecciones.length, 0), entidadesTasas: new Set(INVERSIONES.tasasPlazoFijo.filas.map((f) => f.entidad)).size }
   };
 }
 
 async function apiEventos(env) {
   const dias = {};
   if (env.DATA) {
-    const d = new Date();
+    const ahora = Date.now();
     for (let i = 0; i < 30; i++) {
-      const iso = new Date(d.getTime() - i * 86400_000).toISOString().slice(0, 10);
+      const iso = fechaGuatemala(new Date(ahora - i * 86400_000));
       const v = await env.DATA.get(`eventos:${iso}`, 'json');
       if (v) dias[iso] = v;
     }
@@ -196,6 +203,7 @@ async function handleApi(path, env, ctx, urlActual, request) {
   if (path === '/api/tipo-cambio') return apiTipoCambio(env, ctx);
   if (path === '/api/indicadores') return apiIndicadores();
   if (path === '/api/dato-del-dia') return apiDatoDelDia(env, ctx);
+  if (path === '/api/calendario') return Response.json(construirCalendario(CALENDARIO, hoyIso()), { headers: { ...CABECERAS, 'Cache-Control': 'public, max-age=900' } });
   if (path === '/api/noticias') return apiNoticias(env, urlActual);
   if (path === '/api/inversiones') return Response.json(INVERSIONES_PUB, { headers: { ...CABECERAS, 'Cache-Control': 'public, max-age=3600' } });
   if (path === '/api/cursos') return apiCursos();
@@ -219,7 +227,7 @@ async function datosDelDia(env, ctx) {
   const noticias = env.DATA ? await env.DATA.get(CLAVE_ULTIMO, 'json') : null;
   const hoy = hoyIso();
   const dato = datoDelDia(construirContexto({ indicadores: INDICADORES, tipoCambio: tipoCambio.disponible ? tipoCambio : null, hoyIso: hoy }), hoy);
-  return { fecha: hoy, tipoCambio, noticias, dato, config: CONFIG };
+  return { fecha: hoy, tipoCambio, noticias, dato, calendario: construirCalendario(CALENDARIO, hoy), config: CONFIG };
 }
 
 async function apiResumen(env, ctx) {
@@ -251,8 +259,9 @@ async function apiPremiumVerificar(request) {
   return Response.json({ ok }, { status: ok ? 200 : 403, headers: { ...CABECERAS, 'Cache-Control': 'no-store' } });
 }
 
+// El día de Guatemala, no el de UTC
 function hoyIso() {
-  return new Date().toISOString().slice(0, 10);
+  return fechaGuatemala(new Date());
 }
 
 function apiIndicadores() {
@@ -288,7 +297,7 @@ async function apiTipoCambio(env, ctx) {
   let historial = fusionarHistorial(SEMILLA.datos, guardado);
 
   // Sin KV o con KV vacío: intenta el dato de hoy en vivo para no mostrar uno viejo
-  const hoy = new Date().toISOString().slice(0, 10);
+  const hoy = hoyIso();
   if (historial.at(-1)?.fecha !== hoy && guardado.length === 0) {
     try {
       const dato = await consultarDia();

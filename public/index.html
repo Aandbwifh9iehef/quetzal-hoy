@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Al cambio — Tu dinero, explicado</title>
-  <meta name="description" content="Tipo de cambio del día, noticias económicas de Guatemala explicadas en sencillo, comparador de inversiones y cursos de finanzas personales.">
+  <title>Al cambio — Guatemala, al día</title>
+  <meta name="description" content="Bancos abiertos hoy, asuetos y fechas de pago, noticias importantes de Guatemala resumidas, el precio del dólar y cursos para tu dinero.">
   <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0c1411" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
@@ -15,8 +15,8 @@
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Al cambio">
-  <meta property="og:title" content="Al cambio — Tu dinero, explicado">
-  <meta property="og:description" content="Tipo de cambio del día, noticias económicas de Guatemala explicadas en sencillo, comparador de inversiones y cursos de finanzas personales.">
+  <meta property="og:title" content="Al cambio — Guatemala, al día">
+  <meta property="og:description" content="Bancos abiertos hoy, asuetos y fechas de pago, noticias importantes de Guatemala resumidas, el precio del dólar y cursos para tu dinero.">
   <meta property="og:image" content="/og-image.png">
   <meta property="og:url" content="https://hoy.compoundclub.fyi/">
   <meta name="twitter:card" content="summary_large_image">
@@ -61,6 +61,15 @@
             <div class="acciones" aria-hidden="true"><span class="btn-secundario esqueleto">Compartir</span></div>
           </div>
 
+          <div class="tarjeta" id="card-agenda">
+            <h2 class="etiqueta">Bancos hoy</h2>
+            <div class="cargando">Cargando…</div>
+          </div>
+
+          <div id="titulares-hoy"></div>
+        </div>
+
+        <div class="col">
           <div class="tarjeta" id="card-convertidor">
             <h2 class="titulo-tarjeta">Convertidor</h2>
             <div class="convertidor">
@@ -78,9 +87,7 @@
             </div>
             <p class="texto-2 mt-md" id="convertidor-nota">Se activa con el tipo de cambio de referencia del día. Los bancos y las remesadoras usan su propia tasa.</p>
           </div>
-        </div>
 
-        <div class="col">
           <div class="tarjeta" id="card-dato-del-dia">
             <h2 class="etiqueta">Dato del día</h2>
             <div class="cargando">Cargando…</div>
@@ -101,8 +108,8 @@
 
     <!-- Pestaña: Noticias -->
     <section id="tab-noticias" class="seccion" role="tabpanel" aria-labelledby="nav-noticias">
-      <h1 class="titulo-pagina">Noticias explicadas</h1>
-      <p class="noticias__intro">Cada mañana elegimos lo económico que importa, lo resumimos en dos frases y te decimos cómo te afecta. Siempre con enlace a la nota original.</p>
+      <h1 class="titulo-pagina">Noticias</h1>
+      <p class="noticias__intro">Lo importante de Guatemala y del mundo, resumido en dos frases y tres veces al día. Siempre con enlace a la nota original.</p>
       <p class="meta" id="noticias-fecha"></p>
       <div id="noticias-contenido"><div class="cargando">Cargando noticias…</div></div>
       <details class="desplegable archivo" id="archivo-noticias" hidden>
@@ -111,6 +118,23 @@
       </details>
       <div class="aviso-legal">
         Los resúmenes se generan automáticamente a partir del titular y la descripción de cada medio. El contenido completo pertenece a cada medio. <a href="/aviso-legal">Aviso legal</a>.
+      </div>
+    </section>
+
+    <!-- Pestaña: Fechas -->
+    <section id="tab-fechas" class="seccion" role="tabpanel" aria-labelledby="nav-fechas">
+      <h1 class="titulo-pagina">Fechas y horarios</h1>
+      <nav class="subnav" aria-label="Secciones de Fechas">
+        <a href="#f-bancos">Bancos</a>
+        <a href="#f-pagos">Pagos</a>
+        <a href="#f-asuetos">Asuetos</a>
+        <a href="#f-clases">Clases</a>
+        <a href="#f-salario">Salario</a>
+        <a href="#f-telefonos">Teléfonos</a>
+      </nav>
+      <div id="fechas-contenido"><div class="cargando">Cargando fechas…</div></div>
+      <div class="aviso-legal">
+        Información de referencia. Los horarios y las fechas pueden cambiar: confírmalos con tu banco o con la institución. <a href="/aviso-legal">Aviso legal</a>.
       </div>
     </section>
 
@@ -178,7 +202,7 @@
             <div class="calc__campos">
               <label class="campo"><span>Monto guardado (Q)</span><input type="number" inputmode="decimal" id="c3-monto" value="5000" min="0" step="any"></label>
               <label class="campo"><span>Años</span><input type="number" inputmode="numeric" id="c3-anios" value="3" min="1" step="1"></label>
-              <label class="campo"><span>Inflación anual (%)</span><input type="number" inputmode="decimal" id="c3-inflacion" value="4.38" min="0" step="any"></label>
+              <label class="campo"><span>Inflación anual (%)</span><input type="number" inputmode="decimal" id="c3-inflacion" value="3.75" min="0" step="any"></label>
             </div>
             <div class="calc__resultado" id="c3-resultado"></div>
           </div>
@@ -247,6 +271,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
       Noticias
     </button>
+    <button class="nav-btn" id="nav-fechas" role="tab" aria-selected="false" aria-controls="tab-fechas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+      Fechas
+    </button>
     <button class="nav-btn" id="nav-invertir" role="tab" aria-selected="false" aria-controls="tab-invertir">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></svg>
       Invertir
@@ -263,7 +291,7 @@
 // Pestañas: van aquí, dentro de la página, para que funcionen aunque el service worker
 // tenga guardada una versión vieja de app.js (pasó el 22 nov 2026).
 (function () {
-  var TABS = ['hoy', 'noticias', 'invertir', 'aprende'];
+  var TABS = ['hoy', 'noticias', 'fechas', 'invertir', 'aprende'];
   function cambiarTab(tab) {
     var btn = document.getElementById('nav-' + tab), sec = document.getElementById('tab-' + tab);
     if (!btn || !sec) return;
