@@ -107,3 +107,21 @@ test('el calendario por meses empieza cada mes en su día y marca las fechas', (
   assert.match(enero, /class="dia--banco"[^>]*>1</);
   assert.match(h, /dia--pago dia--hoy"[^>]*>30</);
 });
+
+test('fotos: existen, no se repiten en una lista y no salen en noticias de muertes', async () => {
+  const { FOTOS } = await import('../public/fotos.js');
+  const { fotoNoticia, fotoDelDia, FOTOS_DEL_DIA } = await import('../public/render.js');
+  const { existsSync, readFileSync } = await import('node:fs');
+  const hay = (f) => existsSync(new URL(`../public/fotos/${f}.webp`, import.meta.url));
+  for (const id of Object.keys(FOTOS)) assert.ok(hay(id) && hay(id + '-c'), id);
+  for (const id of FOTOS_DEL_DIA) assert.ok(hay(id + '-g'), id);
+  const codigo = readFileSync(new URL('../public/render.js', import.meta.url), 'utf8');
+  const temas = codigo.slice(codigo.indexOf('const FOTOS_TEMA'), codigo.indexOf('const SIN_FOTO'));
+  for (const [, id] of temas.matchAll(/[\[,] ?'([a-z-]+)'/g)) assert.ok(FOTOS[id], id);
+  const usadas = new Set();
+  const n = { titulo: 'Suben las gasolinas en Guatemala' };
+  assert.equal(fotoNoticia(n, 'dinero', usadas), 'gasolinera');
+  assert.equal(fotoNoticia(n, 'dinero', usadas), null);
+  assert.equal(fotoNoticia({ titulo: 'Choque en carretera deja dos muertos' }, 'avisos'), null);
+  assert.notEqual(fotoDelDia('2026-12-30'), fotoDelDia('2026-12-31'));
+});

@@ -1,6 +1,8 @@
 // HTML de Hoy, Noticias, Fechas e Invertir. Lo usan el Worker (para que la página llegue con contenido y
 // Google la lea) y el navegador (para actualizar sin recargar). Mismas funciones = mismo resultado.
 
+import { FOTOS } from './fotos.js';
+
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 export function fechaCorta(iso) {
@@ -271,6 +273,38 @@ export function temaNoticia(n, seccion = n.seccion) {
   return seccion === 'mundo' || ['El País', 'DW', 'BBC Mundo'].includes(n.medio) ? { nombre: 'Mundo', icono: 'mundo' } : { nombre: 'Guatemala', icono: 'pin' };
 }
 
+// ─── Fotos ───
+// Son del tema, no del hecho: en las noticias siempre dicen "Foto ilustrativa". Cada foto sale una sola vez
+// por lista, y las noticias de muertes o violencia van sin foto.
+const FOTOS_TEMA = {
+  Comercio: ['puerto', 'cafe'], Combustibles: ['gasolinera'], Energía: ['energia'], Dólar: ['dolares', 'billetes'], Remesas: ['billetes', 'dolares'],
+  'Bancos y crédito': ['tarjeta', 'ahorro'], Precios: ['mercado'], Empleo: ['sexta'], 'Impuestos y gobierno': ['calculadora', 'papeles'], Empresas: ['ciudad', 'sexta'],
+  Mercados: ['bolsa'], Tecnología: ['redes'], Vivienda: ['techos'], Agro: ['campo', 'cafe'], Salud: ['salud'], Clima: ['nubes'], Tránsito: ['carretera'],
+  'Trámites y servicios': ['papeles'], Educación: ['aula', 'cuaderno'], 'Justicia y seguridad': ['justicia'], Política: ['bandera'], Mundo: ['tierra', 'redes'], Guatemala: ['volcanes', 'ciudad']
+};
+const SIN_FOTO = /muert|muere|murió|falleci|asesin|homicid|femicid|cadáver|víctima|tragedia|masacre|herid|atentado|secuestr|violaci|desaparecid|guerra|bombarde/i;
+export function fotoNoticia(n, seccion, usadas = new Set()) {
+  if (SIN_FOTO.test(n.titulo)) return null;
+  const id = (FOTOS_TEMA[temaNoticia(n, seccion).nombre] ?? []).find((f) => !usadas.has(f));
+  if (id) usadas.add(id);
+  return id ?? null;
+}
+const creditoFoto = (f) => `<a href="https://unsplash.com/photos/${f.pagina}" target="_blank" rel="noopener">${esc(f.autor)}</a>, Unsplash`;
+export const miniatura = (id) => `<img class="foto-mini" src="/fotos/${id}-c.webp" width="240" height="240" alt="" loading="lazy" decoding="async">`;
+export function fotoHtml(id, { pie = true, ilustrativa = false } = {}) {
+  const f = FOTOS[id];
+  return `<figure class="foto"><img src="/fotos/${id}.webp" width="880" height="587" alt="${esc(f.alt)}" loading="lazy" decoding="async">` +
+    (pie ? `<figcaption>${ilustrativa ? 'Foto ilustrativa: ' : f.lugar ? `<span>${esc(f.lugar)}</span> Foto: ` : 'Foto: '}${creditoFoto(f)}</figcaption>` : '') + '</figure>';
+}
+// Foto ancha: en el celular va la normal y en pantallas grandes una más panorámica
+export function portadaFoto(id, primera = false) {
+  const f = FOTOS[id];
+  return `<figure class="foto foto--ancha"><picture><source media="(min-width: 900px)" srcset="/fotos/${id}-g.webp" width="1600" height="640"><img src="/fotos/${id}.webp" width="880" height="587" alt="${esc(f.alt)}" ${primera ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture>` +
+    `<figcaption>${f.lugar ? `<span>${esc(f.lugar)}</span> ` : ''}Foto: ${creditoFoto(f)}</figcaption></figure>`;
+}
+export const FOTOS_DEL_DIA = ['atitlan', 'antigua', 'tikal', 'volcanes', 'muelle', 'fuego', 'antigua-noche', 'atitlan-sol', 'tikal-amanecer'];
+export const fotoDelDia = (hoy) => FOTOS_DEL_DIA[Math.floor(Date.parse(hoy + 'T12:00:00Z') / 86400_000) % FOTOS_DEL_DIA.length];
+
 // La cifra del titular, si trae una clara (porcentaje, dinero o miles). Se enseña en grande a la izquierda.
 // Los años, las edades y las fechas no cuentan. Si el titular empieza con la cifra, el resto sigue la frase.
 export function cifraTitular(titulo) {
@@ -297,7 +331,7 @@ function titular(n) {
 }
 
 // La primera de cada sección trae el resumen a la vista; las demás lo abren al tocar
-export function tarjetaNoticia(n, seccion, grande = true) {
+export function tarjetaNoticia(n, seccion, grande = true, usadas = new Set()) {
   const t = titular(n);
   const cuerpo =
     (n.resumen ? `<p class="noticia__resumen">${esc(n.resumen)}</p>` : '') +
@@ -308,8 +342,9 @@ export function tarjetaNoticia(n, seccion, grande = true) {
     `<button class="btn-texto" data-compartir="1" data-titulo="${esc(n.titulo)}" data-medio="${esc(n.medio)}" data-enlace="${esc(n.enlace)}">Compartir</button></div>`;
   const cab =
     `${t.cifra}<div><h3 class="titular">${t.enlace}</h3><div class="sello-linea">${sello(n.medio, n.fecha ? fechaCorta(n.fecha.slice(0, 10)) : '')}<span class="meta">${temaNoticia(n, seccion).nombre}</span></div></div>`;
+  const foto = grande || !t.cifra ? fotoNoticia(n, seccion, usadas) : null;
   return (
-    `<article class="noticia${grande ? ' noticia--grande' : ''}"><div class="${t.cifra ? 'con-dato' : ''}">${cab}</div>` +
+    `<article class="noticia${grande ? ' noticia--grande' : ''}">${foto && grande ? fotoHtml(foto, { ilustrativa: true }) : ''}<div class="${t.cifra ? 'con-dato' : foto && !grande ? 'con-foto' : ''}">${cab}${foto && !grande ? miniatura(foto) : ''}</div>` +
     (grande ? cuerpo : `<details class="desplegable"><summary>${n.resumen ? 'Ver resumen' : 'Leer o compartir'} ${ico('abajo')}</summary><div>${cuerpo}</div></details>`) +
     '</article>'
   );
@@ -333,7 +368,8 @@ export function noticiasHtml(resp) {
   }
   const hay = SECCIONES_NOTICIAS.filter(([id]) => resp[id]?.length);
   const nav = hay.length > 1 ? '<nav class="subnav" aria-label="Temas de Noticias">' + hay.map(([id, , corto]) => `<a href="#n-${id}">${corto}</a>`).join('') + '</nav>' : '';
-  const cuerpo = hay.map(([id, nombre]) => `<h2 class="titulo-seccion" id="n-${id}">${nombre}</h2>` + resp[id].map((n, i) => tarjetaNoticia(n, id, i === 0)).join('')).join('');
+  const usadas = new Set();
+  const cuerpo = hay.map(([id, nombre]) => `<h2 class="titulo-seccion" id="n-${id}">${nombre}</h2>` + resp[id].map((n, i) => tarjetaNoticia(n, id, i === 0, usadas)).join('')).join('');
   const hora = resp.generado ? horaGuatemala(resp.generado) : '';
   return { fecha: 'Actualizado el ' + fechaCorta(resp.fecha) + (hora ? ` a las ${hora}` : ''), contenido: cuerpo ? nav + cuerpo : '<p class="texto-2">Hoy no encontramos noticias.</p>' };
 }
@@ -349,11 +385,13 @@ export function principales(resp, n = 4) {
 export function titularesHtml(resp) {
   const lista = resp?.disponible ? principales(resp) : [];
   if (!lista.length) return '';
+  const usadas = new Set();
   return (
     '<h2 class="titulo-seccion">Noticias</h2><div class="titulares">' +
-    lista.map((n) => {
-      const t = titular(n);
-      return `<article class="noticia${t.cifra ? ' con-dato' : ''}">${t.cifra}<div><h3 class="titular">${t.enlace}</h3><div class="sello-linea">${sello(n.medio, n.fecha ? fechaCorta(n.fecha.slice(0, 10)) : '')}</div></div></article>`;
+    lista.map((n, i) => {
+      const t = titular(n), grande = i === 0;
+      const foto = grande || !t.cifra ? fotoNoticia(n, n.seccion, usadas) : null;
+      return `<article class="noticia${grande ? ' noticia--grande' : ''}">${foto && grande ? fotoHtml(foto, { ilustrativa: true }) : ''}<div class="${t.cifra ? 'con-dato' : foto && !grande ? 'con-foto' : ''}">${t.cifra}<div><h3 class="titular">${t.enlace}</h3><div class="sello-linea">${sello(n.medio, n.fecha ? fechaCorta(n.fecha.slice(0, 10)) : '')}</div></div>${foto && !grande ? miniatura(foto) : ''}</div></article>`;
     }).join('') +
     `</div><a class="btn-texto" href="#noticias">Ver todas con resumen${ico('adelante')}</a>`
   );
@@ -457,13 +495,17 @@ export function especialesHtml(cal) {
   ).join('');
 }
 
-const filasFecha = (lista, conSello) => '<div class="filas">' + lista.map((x) =>
-  `<div class="fila con-dato">${fechaDato(x)}<div><div class="fila__nombre">${esc(x.titulo)}</div><p class="fila__detalle">${x.hasta ? rango(x) : diaLargo(x.fecha).replace(/^./, (c) => c.toUpperCase())}${x.detalle ? '. ' + esc(x.detalle) : ''}</p>${conSello ? `<div class="sello-linea">${selloDe(x)}</div>` : ''}</div></div>`
+const FOTO_ASUETO = {
+  'Año Nuevo': 'cohetes', 'Jueves Santo': 'alfombra', 'Viernes Santo': 'aserrin', 'Día del Trabajo': 'cafe', 'Día de la Independencia': 'bandera',
+  'Día de la Revolución': 'ciudad', 'Día de Todos los Santos': 'flores', Nochebuena: 'luces', Navidad: 'navidad'
+};
+const filasFecha = (lista, conSello, fotos) => '<div class="filas">' + lista.map((x) =>
+  `<div class="fila con-dato${fotos ? ' con-dato--foto' : ''}">${fechaDato(x)}<div><div class="fila__nombre">${esc(x.titulo)}</div><p class="fila__detalle">${[x.hasta ? rango(x) : x.titulo.toLowerCase().startsWith(diaLargo(x.fecha)) ? '' : diaLargo(x.fecha).replace(/^./, (c) => c.toUpperCase()), esc(x.detalle ?? '')].filter(Boolean).join('. ')}</p>${conSello ? `<div class="sello-linea">${selloDe(x)}</div>` : ''}</div>${fotos?.[x.titulo] ? miniatura(fotos[x.titulo]) : ''}</div>`
 ).join('') + '</div>';
 
 const sinFechas = '<p class="texto-2">Todavía no tenemos las próximas fechas.</p>';
 export const pagosHtml = (cal) => (cal.pagos.length ? filasFecha(cal.pagos, true) : sinFechas);
-export const asuetosHtml = (cal) => (cal.asuetos.dias.length ? filasFecha(cal.asuetos.dias) + `<div class="sello-linea">${selloDe(cal.asuetos)}</div><p class="texto-2 mt-sm">${esc(cal.asuetos.nota)}</p>` : sinFechas);
+export const asuetosHtml = (cal) => (cal.asuetos.dias.length ? filasFecha(cal.asuetos.dias, false, FOTO_ASUETO) + `<div class="sello-linea">${selloDe(cal.asuetos)}</div><p class="texto-2 mt-sm">${esc(cal.asuetos.nota)}</p>` : sinFechas);
 export const clasesHtml = (cal) => (cal.clases.length ? filasFecha(cal.clases) + `<div class="sello-linea">${selloDe(cal.clasesFuente)}</div>` : sinFechas);
 
 // Barras horizontales con su cifra al lado. La primera va en acento y las demás en neutro
@@ -574,7 +616,8 @@ export function verificarHtml(n) {
 
 // Todo lo que el Worker mete en index.html, por id del elemento
 export function contenidoPortada({ tipoCambio, indicadores, dato, noticias, inversiones, calendario, hoy }) {
-  const piezas = {};
+  // la foto del día va primero; el resto de fotos se carga al bajar
+  const piezas = { 'foto-del-dia': portadaFoto(fotoDelDia(hoy), true), 'foto-fechas': portadaFoto('alfombra'), 'foto-invertir': portadaFoto('cafe') };
   if (calendario) {
     piezas['card-agenda'] = agendaHtml(calendario);
     piezas['fechas-contenido'] = fechasHtml(calendario);

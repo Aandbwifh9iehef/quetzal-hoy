@@ -162,6 +162,23 @@ a.sello::after { content: ''; position: absolute; inset: -12px -4px; }
 .fila.con-dato, .agenda .con-dato { align-items: baseline; }
 .con-dato { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: var(--s4); align-items: center; }
 
+/* ─── Fotos: esquinas redondas y crédito debajo ─── */
+.foto { margin: 0; }
+.foto img, .foto__hueco { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r-tarjeta); background: var(--superficie-2); }
+.foto figcaption { margin-top: var(--s2); font-size: var(--t-meta); line-height: 1.4; color: var(--texto-3); }
+.foto figcaption span { color: var(--texto); font-weight: 500; margin-right: var(--s2); }
+.foto figcaption a { color: inherit; text-decoration: none; position: relative; }
+.foto figcaption a::after { content: ''; position: absolute; inset: -12px -4px; }
+.foto figcaption a:hover { text-decoration: underline; }
+.foto--ancha { margin-bottom: var(--s8); }
+#foto-fechas .foto--ancha, #foto-invertir .foto--ancha { margin-bottom: var(--s5); }
+.foto-mini { width: 92px; height: 92px; object-fit: cover; border-radius: var(--r-control); background: var(--superficie-2); }
+.con-foto { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: var(--s4); align-items: start; }
+.con-dato.con-dato--foto { grid-template-columns: 104px minmax(0, 1fr) 72px; gap: var(--s3); }
+.con-dato--foto .foto-mini { width: 72px; height: 72px; align-self: start; }
+.noticia--grande > .foto { margin-bottom: var(--s5); }
+.curso .foto { display: block; margin-bottom: var(--s4); }
+
 /* ─── Tarjeta: sin caja; separa el espacio. La gris es para herramientas ─── */
 .tarjeta--plana, .calc, #card-convertidor .convertidor, .opcion-caja { background: var(--superficie-2); border-radius: var(--r-tarjeta); padding: var(--s5); }
 .tarjeta__cab { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
@@ -567,6 +584,9 @@ body.con-barra-instalar #app { padding-bottom: calc(var(--barra) + var(--alto-in
   .grafica { margin-left: 0; margin-right: 0; }
   .grafica__plano { height: 220px; margin-right: 8px; }
   .grafica__x { margin-left: 0; margin-right: 0; }
+  .foto--ancha { margin-bottom: var(--s10); }
+  .foto--ancha img, .foto--ancha .foto__hueco { aspect-ratio: 5 / 2; }
+  .con-dato.con-dato--foto { grid-template-columns: 124px minmax(0, 1fr) 72px; }
   .con-dato { grid-template-columns: 148px minmax(0, 1fr); }
   .dato { font-size: 36px; }
   .dato--grande { font-size: 48px; }

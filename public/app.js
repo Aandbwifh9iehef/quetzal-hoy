@@ -1,6 +1,6 @@
 // Al cambio — lógica del navegador. El HTML de Hoy, Noticias, Fechas e Invertir sale de /render.js, el mismo
 // módulo que usa el Worker para mandar la página ya llena (los elementos llegan con data-ssr).
-import { esc, q, pct, fechaCorta, ico, graficaSvg, tarjetaTipoCambio, notaConvertidor, textoCambio, indicadoresHtml, datoDelDiaHtml, noticiasHtml, titularesHtml, agendaHtml, fechasHtml, hoyGuatemala, opcionesHtml, tasasHtml, bonosHtml, estafasHtml, verificarHtml } from '/render.js';
+import { portadaFoto, fotoDelDia, fotoHtml, esc, q, pct, fechaCorta, ico, graficaSvg, tarjetaTipoCambio, notaConvertidor, textoCambio, indicadoresHtml, datoDelDiaHtml, noticiasHtml, titularesHtml, agendaHtml, fechasHtml, hoyGuatemala, opcionesHtml, tasasHtml, bonosHtml, estafasHtml, verificarHtml } from '/render.js';
 
 (function () {
   'use strict';
@@ -98,6 +98,10 @@ import { esc, q, pct, fechaCorta, ico, graficaSvg, tarjetaTipoCambio, notaConver
     usd.value = '100';
     usd.dispatchEvent(new Event('input'));
   }
+
+  if (!yaVino('foto-del-dia')) $('foto-del-dia').innerHTML = portadaFoto(fotoDelDia(hoyGuatemala()), true);
+  if (!yaVino('foto-fechas')) $('foto-fechas').innerHTML = portadaFoto('alfombra');
+  if (!yaVino('foto-invertir')) $('foto-invertir').innerHTML = portadaFoto('cafe');
 
   json('/api/tipo-cambio').then(function (d) {
     tc = d && d.disponible ? d : null;
@@ -288,7 +292,7 @@ import { esc, q, pct, fechaCorta, ico, graficaSvg, tarjetaTipoCambio, notaConver
 
   function barra(a) { return '<div class="progreso" role="progressbar" aria-label="Avance" aria-valuenow="' + a.pct + '" aria-valuemin="0" aria-valuemax="100"><div class="progreso__relleno" style="width:' + a.pct + '%"></div></div>'; }
 
-  var ICONO_CURSO = { presupuesto: 'billetera', deudas: 'tijeras', invertir: 'brote' };
+  var FOTO_CURSO = { presupuesto: 'cuaderno', deudas: 'tarjeta', invertir: 'ahorro' };
   function vistaCursos() {
     var p = leerProgreso(), html = '<h1 class="titulo-pagina">Aprende</h1><p class="texto-2 mb-md">Cursos cortos y gratuitos. Tu avance se guarda en este celular.</p>';
     var cont = null;
@@ -302,7 +306,7 @@ import { esc, q, pct, fechaCorta, ico, graficaSvg, tarjetaTipoCambio, notaConver
     }
     for (var j = 0; j < cursosCache.length; j++) {
       var cu = cursosCache[j], av = avance(cu, p);
-      html += '<button class="tarjeta curso con-icono" data-curso="' + cu.id + '">' + ico(ICONO_CURSO[cu.id] || 'billetera') + '<span class="curso__cuerpo">' +
+      html += '<button class="tarjeta curso" data-curso="' + cu.id + '">' + (FOTO_CURSO[cu.id] ? fotoHtml(FOTO_CURSO[cu.id], { pie: false }) : '') + '<span class="curso__cuerpo">' +
         '<span class="curso__titulo">' + esc(cu.titulo) + '</span>' +
         '<span class="curso__meta">' + cu.lecciones.length + ' lecciones · ' + esc(cu.nivel.toLowerCase()) + (cu.premium ? ' · premium' : '') + '</span>' +
         '<span class="curso__desc">' + esc(cu.descripcion) + '</span>' + etiquetaPatrocinio(cu.patrocinio) +

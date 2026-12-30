@@ -13,7 +13,7 @@ import INVERSIONES from '../data/inversiones.json';
 import CURSOS from '../data/cursos.json';
 import { textoResumen, svgImagen, FORMATOS } from './compartir.js';
 import NOVEDADES from '../data/novedades.json';
-import { INDICADORES_SEO, FECHAS_SEO, paginaFechas, paginaTipoCambio, paginaIndicador, paginaCursos, paginaCurso, paginaLeccion, paginaInvertir, paginaNovedades, paginaAnunciate, paginaMediaKit, rutasSitemap, sitemapXml } from './paginas.js';
+import { INDICADORES_SEO, FECHAS_SEO, paginaFechas, paginaTipoCambio, paginaIndicador, paginaCursos, paginaCurso, paginaLeccion, paginaInvertir, paginaNovedades, paginaCreditos, paginaAnunciate, paginaMediaKit, rutasSitemap, sitemapXml } from './paginas.js';
 import { aplicarAfiliados, aplicarPatrocinioCursos } from './patrocinio.js';
 import { premiumPublico } from './premium.js';
 import { assetLinks } from './android.js';
@@ -101,6 +101,7 @@ async function paginaSeo(path, env, ctx) {
   }
   if (ruta === '/invertir-en-guatemala') return htmlRes(paginaInvertir(INVERSIONES_PUB, CONFIG));
   if (ruta === '/novedades') return htmlRes(paginaNovedades(NOVEDADES, CONFIG));
+  if (ruta === '/creditos') return htmlRes(paginaCreditos(CONFIG));
   if (ruta === '/anunciate') return htmlRes(paginaAnunciate(CONFIG, await metricas(env)));
   if (ruta === '/media-kit') return new Response(paginaMediaKit(CONFIG, await metricas(env)), { headers: { ...HTML, 'Cache-Control': 'no-store' } });
   if (ruta === '/cursos') return htmlRes(paginaCursos(CURSOS.cursos, CONFIG));

@@ -7,13 +7,14 @@ Revisado con la guía unslop de Damir Sokolovsky (@heydamir, CC BY 4.0).
 
 ## Dirección
 
-**Clara y redonda.** Raúl la eligió el 30 dic 2026 entre tres versiones limpias, después de descartar los
+**Clara y redonda, con fotos.** Raúl la eligió el 30 dic 2026 entre tres versiones limpias, después de descartar los
 dibujos, el huipil y los temas ilustrados. Lo visual sale de la letra, el espacio y los datos en grande,
-nunca de decoración.
+y las fotos reales, nunca de decoración.
+El mismo día pidió sumarle fotos porque sola se veía simple.
 
 - **Producto.** App gratis para estar al día en Guatemala desde un celular sencillo.
 - **Carácter.** Directa, tranquila, cercana.
-- **Momento.** La cifra del dólar, enorme, con su gráfica de lado a lado.
+- **Momentos.** La foto de Guatemala del día al abrir Hoy, y la cifra del dólar, enorme, con su gráfica.
 - **Firma.** El dato primero (`.dato`): cifra o fecha grande en verde y al lado la explicación. Es igual en
   fechas, noticias con cifra, teléfonos e indicadores. La cifra de una noticia sale de su titular
   (`cifraTitular`); si el titular no trae una clara, no se pone.
@@ -58,6 +59,12 @@ El rojo y el verde **no** dicen si el dólar subió o bajó: eso va en palabras.
 - **Sello** (`sello(fuente, fecha, url)`): "Banguat, 3 nov 2026" en texto apagado, sin borde. Obligatorio en
   cada dato. Si hay enlace, el sello es el enlace.
 - **Dólar** (`tarjetaTipoCambio`): "Un dólar vale", cifra a dos decimales, y la referencia exacta abajo.
+- **Fotos** (`public/fotos.js`, `portadaFoto`, `fotoHtml`, `miniatura`): reales y con licencia libre de
+  Unsplash, nunca de medios ni generadas con IA. Esquinas de 22 px, crédito debajo y lista completa en
+  `/creditos`. Hoy cambia de foto cada día (`FOTOS_DEL_DIA`). En noticias van por tema (`FOTOS_TEMA`), dicen
+  "Foto ilustrativa", no se repiten en la misma lista y se omiten si el titular habla de muertes o violencia.
+  Solo se nombra el lugar cuando la página de la foto lo confirma. Tamaños: `id.webp` 880×587, `id-c.webp`
+  240×240 y `id-g.webp` 1600×640 para portadas; todas menos la primera se cargan al bajar.
 - **Gráfica** (`graficaSvg`): línea suave con relleno plano. La escala nunca muestra menos de **Q0.02** y
   debajo siempre dice "Entre Q… y Q…" para no exagerar cambios chicos.
 - **Semana de bancos** (`semanaHtml`): un círculo por día. Verde con cheque es abierto, mitad es medio día,

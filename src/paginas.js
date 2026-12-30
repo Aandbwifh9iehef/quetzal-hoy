@@ -1,5 +1,6 @@
 import { textoCambio } from './compartir.js';
-import { bancosHtml, especialesHtml, pagosHtml, asuetosHtml, clasesHtml, mesesHtml, salarioHtml, fechaDia } from '../public/render.js';
+import { bancosHtml, especialesHtml, pagosHtml, asuetosHtml, clasesHtml, mesesHtml, salarioHtml, fechaDia, portadaFoto, miniatura } from '../public/render.js';
+import { FOTOS } from '../public/fotos.js';
 
 // Páginas HTML servidas por el Worker (indexables): indicadores, cursos, comparador, novedades
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -209,6 +210,7 @@ export function paginaFechas(clave, cal, config) {
   const otras = Object.entries(FECHAS_SEO).filter(([k]) => k !== clave).map(([, o]) => `<li><a href="${o.ruta}">${esc(o.titulo)}</a></li>`).join('');
   const cuerpo = `<h1>${esc(titulo)}</h1>
 <p class="lede mb-md">${esc(texto[0])}</p>
+${{ asuetos: portadaFoto('bandera'), pagos: portadaFoto('sexta'), bancos: portadaFoto('ciudad'), salario: portadaFoto('cafe') }[clave]}
 ${texto[1]}
 <h2>También te puede servir</h2>
 <ul>${otras}</ul>`;
@@ -272,6 +274,13 @@ ${novedades.slice().reverse().map((n) => `<div class="tarjeta mt-md"><p class="m
   return plantilla({ titulo: 'Novedades', descripcion: `Historial de lo que se ha agregado a ${config.nombre}.`, ruta: '/novedades', cuerpo, config, migas: [{ nombre: 'Novedades', ruta: '/novedades' }] });
 }
 
+export function paginaCreditos(config) {
+  const cuerpo = `<h1>Créditos de las fotos</h1>
+<p class="lede">Las fotos vienen de Unsplash y se usan con su licencia libre. En las noticias son ilustrativas: muestran el tema, no el hecho.</p>
+<div class="filas mt-md">${Object.entries(FOTOS).map(([id, f]) => `<div class="fila con-foto"><div><div class="fila__nombre">${esc(f.alt)}</div><p class="fila__detalle">${f.lugar ? esc(f.lugar) + '. ' : ''}<a href="https://unsplash.com/photos/${f.pagina}" target="_blank" rel="noopener">${esc(f.autor)}</a></p></div>${miniatura(id)}</div>`).join('')}</div>`;
+  return plantilla({ titulo: 'Créditos de las fotos', descripcion: `Quién tomó las fotos que ves en ${config.nombre}.`, ruta: '/creditos', cuerpo, config, migas: [{ nombre: 'Créditos', ruta: '/creditos' }] });
+}
+
 export function rutasSitemap(cursos) {
   const fijas = [
     { ruta: '/', prioridad: '1.0', freq: 'daily' },
@@ -280,6 +289,7 @@ export function rutasSitemap(cursos) {
     { ruta: '/invertir-en-guatemala', prioridad: '0.8', freq: 'weekly' },
     { ruta: '/cursos', prioridad: '0.8', freq: 'monthly' },
     { ruta: '/novedades', prioridad: '0.4', freq: 'monthly' },
+    { ruta: '/creditos', prioridad: '0.2', freq: 'monthly' },
     { ruta: '/anunciate', prioridad: '0.5', freq: 'monthly' },
     { ruta: '/acerca', prioridad: '0.5', freq: 'monthly' },
     { ruta: '/contacto', prioridad: '0.4', freq: 'monthly' },
