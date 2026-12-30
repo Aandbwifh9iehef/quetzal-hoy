@@ -10,20 +10,26 @@ import { anotarAntiguedad } from './indicadores.js';
 import { construirContexto, datoDelDia } from './dato-del-dia.js';
 import FUENTES from '../data/fuentes-noticias.json';
 import INVERSIONES from '../data/inversiones.json';
+import PRESTAMOS from '../data/prestamos.json';
+import VIDEOS from '../data/videos.json';
 import CURSOS from '../data/cursos.json';
 import { textoResumen, svgImagen, FORMATOS } from './compartir.js';
 import NOVEDADES from '../data/novedades.json';
-import { INDICADORES_SEO, FECHAS_SEO, paginaFechas, paginaTipoCambio, paginaIndicador, paginaCursos, paginaCurso, paginaLeccion, paginaInvertir, paginaNovedades, paginaCreditos, paginaAnunciate, paginaMediaKit, rutasSitemap, sitemapXml } from './paginas.js';
+import { INDICADORES_SEO, FECHAS_SEO, paginaFechas, paginaTipoCambio, paginaIndicador, paginaCursos, paginaCurso, paginaLeccion, paginaInvertir, paginaPrestamos, paginaNovedades, paginaCreditos, paginaAnunciate, paginaMediaKit, rutasSitemap, sitemapXml } from './paginas.js';
 import { aplicarAfiliados, aplicarPatrocinioCursos } from './patrocinio.js';
 import { premiumPublico } from './premium.js';
 import { assetLinks } from './android.js';
 
 const INVERSIONES_PUB = aplicarAfiliados(INVERSIONES, CONFIG.afiliados);
 import { actualizarNoticias, CUOTA, CLAVE_ULTIMO, CLAVE_INDICE, CLAVE_USO } from './noticias.js';
-import { contenidoPortada, horaLocal } from '../public/render.js';
+import { actualizarAvisos, CLAVE_AVISOS } from './avisos.js';
+import { contenidoPortada, horaLocal, avisosVigentes } from '../public/render.js';
 import { icsRecordatorio } from './recordatorio.js';
 
-const CRON_NOTICIAS = '0 0,12,18 * * *'; // igual que en wrangler.jsonc
+// Cada hora de 5 de la mañana a 10 de la noche en Guatemala: avisos del momento, y en HORAS_NOTICIAS también
+// las noticias. Va en un solo cron porque el plan gratis limita cuántos se pueden tener. Igual que en wrangler.jsonc
+const CRON_CADA_HORA = '0 0-4,11-23 * * *';
+const HORAS_NOTICIAS = [0, 12, 18]; // UTC = 18:00, 6:00 y 12:00 en Guatemala
 
 export default {
   async fetch(request, env, ctx) {
@@ -43,16 +49,19 @@ export default {
 
   // El cron debe esperar el trabajo: lo que queda en waitUntil se cancela a los 30 s
   async scheduled(event, env) {
-    await correrCron(event.cron, env);
+    await correrCron(event.cron, env, new Date(event.scheduledTime ?? Date.now()));
   }
 };
 
-async function correrCron(cron, env) {
+async function correrCron(cron, env, cuando = new Date()) {
   if (!env.DATA) {
     console.log('Cron: no hay KV (DATA); nada que guardar');
     return;
   }
-  if (cron === CRON_NOTICIAS) {
+  if (cron === CRON_CADA_HORA) {
+    const a = await actualizarAvisos(env, { fuentes: FUENTES.fuentes }).catch((err) => ({ avisos: [], errores: [String(err?.message ?? err)] }));
+    console.log(`Avisos: ${a.avisos.length}` + (a.errores.length ? `; errores: ${a.errores.join(' | ')}` : ''));
+    if (!HORAS_NOTICIAS.includes(cuando.getUTCHours())) return;
     const r = await actualizarNoticias(env, { fuentes: FUENTES.fuentes, ai: env.AI });
     const porSeccion = Object.keys(CUOTA).map((s) => `${r[s]?.length ?? 0} ${s}`).join(', ');
     console.log(`Noticias ${r.fecha}${r.conservado ? ' (se conserva lo anterior)' : ''}: ${porSeccion}; ${r.uso.resumenes} resúmenes, ~${r.uso.neuronas} neuronas` + (r.errores.length ? `; errores: ${r.errores.join(' | ')}` : ''));
@@ -76,6 +85,12 @@ async function apiNoticias(env, url) {
   if (!datos) return Response.json({ disponible: false }, { headers });
   const { errores, ...publico } = datos;
   return Response.json({ disponible: true, ...publico }, { headers });
+}
+
+async function leerAvisos(env) {
+  const a = env.DATA ? await env.DATA.get(CLAVE_AVISOS, 'json').catch(() => null) : null;
+  if (!a) return { revisado: null, avisos: [] };
+  return { revisado: a.revisado, avisos: avisosVigentes(a.avisos) };
 }
 
 async function apiArchivoNoticias(env) {
@@ -107,6 +122,7 @@ async function paginaSeo(path, env, ctx) {
     if (ruta === seo.ruta) return htmlRes(paginaFechas(clave, construirCalendario(CALENDARIO, hoyIso()), CONFIG));
   }
   if (ruta === '/invertir-en-guatemala') return htmlRes(paginaInvertir(INVERSIONES_PUB, CONFIG));
+  if (ruta === '/prestamos-en-guatemala') return htmlRes(paginaPrestamos(PRESTAMOS, CONFIG));
   if (ruta === '/novedades') return htmlRes(paginaNovedades(NOVEDADES, CONFIG));
   if (ruta === '/creditos') return htmlRes(paginaCreditos(CONFIG));
   if (ruta === '/anunciate') return htmlRes(paginaAnunciate(CONFIG, await metricas(env)));
@@ -127,14 +143,15 @@ async function paginaSeo(path, env, ctx) {
 // Los textos salen de public/render.js, el mismo módulo que usa el navegador.
 async function datosPortada(env, ctx) {
   const hoy = hoyIso();
-  const [tipoCambio, noticias] = await Promise.all([
+  const [tipoCambio, noticias, avisos] = await Promise.all([
     apiTipoCambio(env, ctx).then((r) => r.json()).catch(() => null),
-    env.DATA ? env.DATA.get(CLAVE_ULTIMO, 'json').catch(() => null) : null
+    env.DATA ? env.DATA.get(CLAVE_ULTIMO, 'json').catch(() => null) : null,
+    leerAvisos(env)
   ]);
   const indicadores = { indicadores: anotarAntiguedad(INDICADORES.indicadores, hoy) };
   const dato = { fecha: hoy, dato: datoDelDia(construirContexto({ indicadores: INDICADORES, tipoCambio: tipoCambio?.disponible ? tipoCambio : null, hoyIso: hoy }), hoy) };
   const { errores, ...publico } = noticias ?? {};
-  return { hoy, hora: horaLocal(), tipoCambio, indicadores, dato, noticias: noticias ? { disponible: true, ...publico } : null, inversiones: INVERSIONES_PUB, calendario: construirCalendario(CALENDARIO, hoy) };
+  return { hoy, hora: horaLocal(), tipoCambio, indicadores, dato, noticias: noticias ? { disponible: true, ...publico } : null, avisos, prestamos: PRESTAMOS, inversiones: INVERSIONES_PUB, calendario: construirCalendario(CALENDARIO, hoy) };
 }
 
 async function portada(request, env, ctx) {
@@ -165,7 +182,7 @@ async function portada(request, env, ctx) {
   return new Response(rw.transform(base).body, { status: 200, headers });
 }
 
-const EVENTOS_VALIDOS = new Set(['instalacion', 'curso_iniciado', 'curso_terminado', 'clic_afiliado', 'compartir', 'copiar_resumen', 'recordatorio', 'pago_anotado', 'pago_marcado']);
+const EVENTOS_VALIDOS = new Set(['instalacion', 'curso_iniciado', 'curso_terminado', 'clic_afiliado', 'compartir', 'copiar_resumen', 'recordatorio', 'pago_anotado', 'pago_marcado', 'video_visto', 'prestamo_calculado']);
 
 async function apiEvento(env, request) {
   if (request.method !== 'POST') return Response.json({ error: 'POST' }, { status: 405, headers: CABECERAS });
@@ -213,6 +230,8 @@ async function handleApi(path, env, ctx, urlActual, request) {
   if (path === '/api/dato-del-dia') return apiDatoDelDia(env, ctx);
   if (path === '/api/calendario') return Response.json(construirCalendario(CALENDARIO, hoyIso()), { headers: { ...CABECERAS, 'Cache-Control': 'public, max-age=900' } });
   if (path === '/api/noticias') return apiNoticias(env, urlActual);
+  if (path === '/api/avisos') return Response.json(await leerAvisos(env), { headers: { ...CABECERAS, 'Cache-Control': 'no-cache' } });
+  if (path === '/api/prestamos') return Response.json(PRESTAMOS, { headers: { ...CABECERAS, 'Cache-Control': 'public, max-age=3600' } });
   if (path === '/api/inversiones') return Response.json(INVERSIONES_PUB, { headers: { ...CABECERAS, 'Cache-Control': 'public, max-age=3600' } });
   if (path === '/api/cursos') return apiCursos();
   if (path === '/api/resumen') return apiResumen(env, ctx);
@@ -255,7 +274,7 @@ function apiCursos() {
     premium: CONFIG.cursosPremium?.includes(c.id) ?? false,
     lecciones: c.lecciones.map((l) => ({ ...l, video: CONFIG.videos?.[`${c.id}-${l.id}`] || l.video || null }))
   }));
-  return Response.json({ autor: CURSOS.autor, premium: premiumPublico(CONFIG.premium), cursos }, { headers: { ...CABECERAS, 'Cache-Control': 'public, max-age=3600' } });
+  return Response.json({ autor: CURSOS.autor, premium: premiumPublico(CONFIG.premium), videos: VIDEOS.videos, cursos }, { headers: { ...CABECERAS, 'Cache-Control': 'public, max-age=3600' } });
 }
 
 async function apiPremiumVerificar(request) {

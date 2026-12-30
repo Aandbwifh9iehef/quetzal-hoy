@@ -45,3 +45,5 @@ export function metaAhorro({ meta, meses, tasaAnual, inicial = 0 }) {
   const totalAportado = inicial + aporte * n;
   return { aporte: redondear(aporte), totalAportado: redondear(totalAportado), intereses: redondear(meta - totalAportado) };
 }
+
+export { prestamo, saldarTarjeta } from '../public/prestamo.js';

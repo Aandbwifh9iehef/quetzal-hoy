@@ -23,7 +23,8 @@
       "region": "guatemala",
       "url": "https://lahora.gt/feed/",
       "seccionEconomica": false,
-      "terminos": "RSS general; se reparte en avisos, país y dinero por palabras clave. Solo titular + enlace."
+      "terminos": "RSS general; se reparte en avisos, país y dinero por palabras clave. Solo titular + enlace.",
+      "avisos": true
     },
     {
       "id": "banguat",
@@ -39,7 +40,8 @@
       "region": "guatemala",
       "url": "https://republica.com/feed",
       "seccionEconomica": false,
-      "terminos": "RSS público general; solo titular + enlace."
+      "terminos": "RSS público general; solo titular + enlace.",
+      "avisos": true
     },
     {
       "id": "crn",
@@ -47,7 +49,8 @@
       "region": "guatemala",
       "url": "https://crnnoticias.com/feed/",
       "seccionEconomica": false,
-      "terminos": "RSS público general; solo titular + enlace."
+      "terminos": "RSS público general; solo titular + enlace.",
+      "avisos": true
     },
     {
       "id": "emisoras",
@@ -55,7 +58,8 @@
       "region": "guatemala",
       "url": "https://emisorasunidas.com/feed/",
       "seccionEconomica": false,
-      "terminos": "RSS público general; solo titular + enlace."
+      "terminos": "RSS público general; solo titular + enlace.",
+      "avisos": true
     },
     {
       "id": "elpais",
@@ -88,6 +92,24 @@
       "url": "https://feeds.bbci.co.uk/mundo/rss.xml",
       "seccionEconomica": false,
       "terminos": "RSS público; solo titular + enlace."
+    },
+    {
+      "id": "sonora",
+      "nombre": "Radio Sonora",
+      "region": "guatemala",
+      "url": "https://www.sonora.com.gt/feed/",
+      "avisos": true,
+      "soloAvisos": true,
+      "terminos": "RSS público. Solo avisos del momento: titular + hora + enlace."
+    },
+    {
+      "id": "tvazteca",
+      "nombre": "TV Azteca Guate",
+      "region": "guatemala",
+      "url": "https://tvaztecaguate.com/feed/",
+      "avisos": true,
+      "soloAvisos": true,
+      "terminos": "RSS público. Solo avisos del momento: titular + hora + enlace."
     }
   ]
 }

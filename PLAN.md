@@ -247,7 +247,7 @@ Criterios de terminado:
 - [ ] Capturas después sin ninguna señal de la auditoría; checklist de la skill completa.
 - [ ] Contraste AA claro y oscuro, sin errores en consola, rendimiento móvil ≥ 90.
 - [ ] Cada dato con fuente y fecha (sello); avisos legales intactos.
-- [ ] Publicado y comprobado en la URL en vivo.
+- [x] Publicado y comprobado en la URL en vivo.
 
 ## Fase 11 — Nombre nuevo y colores del quetzal
 **Objetivo:** que la app tenga un nombre propio y se vea más viva y llamativa. Pedido de Raúl el 22 nov
@@ -320,5 +320,19 @@ Tareas:
 
 Criterios de terminado:
 - [x] `npm test` pasa.
+- [x] Capturas a 390 y 1280 px en claro y oscuro, sin errores en consola.
+- [x] Publicado y comprobado en la URL en vivo.
+
+## Fase 15 — Lo que hay que saber, a la mano
+**Objetivo:** que le sirva a muchos guatemaltecos: préstamos, tasas, avisos del momento y ganas de aprender. Pedido de Raúl el 30 dic 2026.
+
+Tareas:
+- Préstamos: promedio que cobran los bancos, calculadora de cuota, tarjeta y casa banco por banco, qué preguntar y derechos.
+- Pasando ahora: cierres, choques, servicios, clima y horarios, cada hora, con vencimiento.
+- Videos cortos sin audio, hechos con las cifras de la app.
+
+Criterios de terminado:
+- [x] `npm test` pasa.
+- [x] Cada tasa tiene fuente y fecha; ningún aviso se queda después de vencer.
 - [x] Capturas a 390 y 1280 px en claro y oscuro, sin errores en consola.
 - [ ] Publicado y comprobado en la URL en vivo.

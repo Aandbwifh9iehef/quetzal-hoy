@@ -270,7 +270,7 @@ export async function recolectar(fuentes, fetchFn, ahora) {
 
 export async function actualizarNoticias(env, { fuentes, fetchFn = fetch, ai = env.AI, ahora = new Date() }) {
   const hoy = fechaGuatemala(ahora);
-  const { items, errores } = await recolectar(fuentes, fetchFn, ahora);
+  const { items, errores } = await recolectar(fuentes.filter((f) => !f.soloAvisos), fetchFn, ahora);
   const previo = await env.DATA.get(CLAVE_ULTIMO, 'json');
   // Si ningún medio respondió, se queda lo último en vez de borrar la portada
   if (!items.length && previo) return { ...previo, errores, conservado: true };

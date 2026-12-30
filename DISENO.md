@@ -87,6 +87,12 @@ El rojo y el verde **no** dicen si el dólar subió o bajó: eso va en palabras.
 Íconos: Lucide, trazo 1.5, solo donde hay una acción. La marca es el nombre en Outfit 600. El ícono de la
 app conserva el quetzal. La portada para redes se genera con `node scripts/iconos.mjs`.
 
+- **Pasando ahora** (`.ahora`): ícono en círculo gris, titular con enlace, medio y hace cuánto. Tres a la vista y el
+  resto en desplegable. Si no hay avisos, la sección no aparece.
+- **Calculadora de préstamo** (`#calc-prestamo`): pastillas con el tipo, tres campos, la cuota en grande y la barra
+  partida: gris lo que pides, rojo los intereses.
+- **Video corto** (`.mini-video`): portada 9:16 con botón blanco, título, segundos y MB. Se abre en `.hoja--video`.
+
 ## Sí y no
 
 Sí:

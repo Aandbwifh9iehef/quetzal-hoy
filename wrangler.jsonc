@@ -11,7 +11,7 @@
     "not_found_handling": "404-page",
     // Las páginas y la API pasan por el Worker (la portada llega con el contenido del día escrito);
     // los archivos estáticos (estilos, scripts, íconos, fuente) salen directo sin gastar el Worker
-    "run_worker_first": ["/*", "!/*.css", "!/*.js", "!/*.svg", "!/*.png", "!/*.webmanifest", "!/robots.txt", "!/fonts/*", "!/icons/*", "!/fotos/*"]
+    "run_worker_first": ["/*", "!/*.css", "!/*.js", "!/*.svg", "!/*.png", "!/*.webmanifest", "!/robots.txt", "!/fonts/*", "!/icons/*", "!/fotos/*", "!/videos/*"]
   },
 
   // KV para datos dinámicos (tipo de cambio, noticias).
@@ -26,10 +26,10 @@
   // las 10,000 neuronas del plan gratis). El uso real se ve en /api/noticias/uso
   "ai": { "binding": "AI" },
 
-  // Cron (UTC): 12:00, 18:00 y 0:00 = 6:00, 12:00 y 18:00 en Guatemala → noticias (la expresión debe ser
-  // igual a CRON_NOTICIAS en src/worker.js); 12:30 y 18:30 = 6:30 y 12:30 → tipo de cambio
+  // Cron (UTC): cada hora de 5:00 a 22:00 en Guatemala → avisos del momento, y a las 6:00, 12:00 y 18:00
+  // también noticias (la expresión debe ser igual a CRON_CADA_HORA en src/worker.js); 12:30 y 18:30 = 6:30 y 12:30 → tipo de cambio
   "triggers": {
-    "crons": ["0 0,12,18 * * *", "30 12 * * *", "30 18 * * *"]
+    "crons": ["0 0-4,11-23 * * *", "30 12 * * *", "30 18 * * *"]
   },
 
   // Entorno solo para `npm run dev` en la computadora: KV simulado y sin IA (la IA exige

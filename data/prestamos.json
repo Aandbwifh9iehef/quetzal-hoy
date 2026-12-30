@@ -1,0 +1,180 @@
+{
+  "actualizado": "2026-12-30",
+  "nota": "Revisar cada mes: promedios en el cuadro V.4 del Banguat, tarjetas en tasas.gt (consolidado de la DIACO) y vivienda en la página de cada banco. Si un banco no publica su tasa, no se escribe una.",
+  "promedios": {
+    "periodo": "Noviembre 2026",
+    "fecha": "2026-11-30",
+    "fuente": "Banco de Guatemala, con datos de la SIB",
+    "url": "https://banguat.gob.gt/sites/default/files/banguat/estamonfin/estamonfin054.htm",
+    "aclaracion": "Promedio de los bancos en quetzales, dato preliminar. A ti te pueden ofrecer más o menos según tu ingreso y tu historial.",
+    "filas": [
+      {
+        "id": "tarjeta",
+        "nombre": "Tarjeta de crédito",
+        "tasa": 47.6,
+        "monto": 5000,
+        "meses": 12
+      },
+      {
+        "id": "consumo",
+        "nombre": "Préstamo personal",
+        "tasa": 18.8,
+        "monto": 10000,
+        "meses": 24,
+        "detalle": "Consumo sin tarjeta"
+      },
+      {
+        "id": "vivienda",
+        "nombre": "Casa",
+        "tasa": 9.3,
+        "monto": 400000,
+        "meses": 240
+      }
+    ]
+  },
+  "tarjetas": {
+    "fecha": "2026-12-23",
+    "fuente": "tasas.gt",
+    "url": "https://www.tasas.gt/tarjetas-de-credito",
+    "nota": "Tasa por mes de la tarjeta clásica en quetzales. Se cobra solo si no pagas todo lo que debes. Son las tasas que cada banco reporta a la DIACO.",
+    "filas": [
+      {
+        "entidad": "Banco Industrial",
+        "min": 3.5,
+        "max": 5.6
+      },
+      {
+        "entidad": "CHN",
+        "min": 4.0,
+        "max": 4.5
+      },
+      {
+        "entidad": "Vivibanco",
+        "min": 4.5,
+        "max": 4.5
+      },
+      {
+        "entidad": "Ficohsa",
+        "min": 4.92,
+        "max": 4.92
+      },
+      {
+        "entidad": "Cuscatlán",
+        "min": 4.95,
+        "max": 4.99
+      },
+      {
+        "entidad": "BAM",
+        "min": 4.99,
+        "max": 4.99
+      },
+      {
+        "entidad": "Bantrab",
+        "min": 5.0,
+        "max": 5.0
+      },
+      {
+        "entidad": "G&T Continental",
+        "min": 5.0,
+        "max": 5.0
+      },
+      {
+        "entidad": "Promerica",
+        "min": 1.67,
+        "max": 5.0
+      },
+      {
+        "entidad": "InterBanco",
+        "min": 5.15,
+        "max": 5.15
+      },
+      {
+        "entidad": "BAC",
+        "min": 5.4,
+        "max": 5.4,
+        "detalle": "La de estudiantes cobra 2.25%"
+      },
+      {
+        "entidad": "Banrural",
+        "min": 5.5,
+        "max": 5.5
+      },
+      {
+        "entidad": "Banco de Antigua",
+        "min": 6.95,
+        "max": 6.95
+      }
+    ]
+  },
+  "vivienda": {
+    "nota": "Tasa por año que cada banco anuncia para comprar casa en quetzales. \"Desde\" quiere decir que la tuya puede ser más alta.",
+    "filas": [
+      {
+        "entidad": "BAM",
+        "producto": "Bam Hogar, hasta 30 años, enganche desde 20%",
+        "tasa": 7.2,
+        "fecha": "2026-12-30",
+        "fuente": "bam.com.gt",
+        "url": "https://www.bam.com.gt/personas/prestamos/credito-hipotecario-bamhogar/"
+      },
+      {
+        "entidad": "G&T Continental",
+        "producto": "Con FHA, hasta 30 años. Ya incluye 1.26% de seguros",
+        "tasa": 7.26,
+        "tipoTasa": "variable",
+        "fecha": "2026-12-30",
+        "fuente": "gtc.com.gt",
+        "url": "https://www.gtc.com.gt/personas/creditos/vivienda/fha"
+      },
+      {
+        "entidad": "BAC",
+        "producto": "Compra de vivienda, más Q40 al mes de administración",
+        "tasa": 8.5,
+        "desde": true,
+        "tipoTasa": "variable",
+        "fecha": "2026-12-30",
+        "fuente": "baccredomatic.com",
+        "url": "https://www.baccredomatic.com/es-gt/personas/prestamos"
+      },
+      {
+        "entidad": "Promerica",
+        "producto": "Hasta 25 años, financia hasta 80% del avalúo",
+        "tasa": 8.5,
+        "desde": true,
+        "fecha": "2026-12-30",
+        "fuente": "bancopromerica.com.gt",
+        "url": "https://www.bancopromerica.com.gt/banca-de-personas/prestamos-hipotecarios-vivienda/"
+      }
+    ]
+  },
+  "antes": [
+    {
+      "titulo": "Pide el total, no solo la cuota",
+      "texto": "Una cuota baja a muchos años puede costar el doble. Pregunta cuánto vas a pagar en total, con seguros y comisiones."
+    },
+    {
+      "titulo": "Pregunta si la tasa cambia",
+      "texto": "Una tasa variable puede subir y la cuota sube con ella. Pide por escrito cada cuánto la revisan."
+    },
+    {
+      "titulo": "Pregunta cuánto cobran por pagar antes",
+      "texto": "Algunos bancos cobran si adelantas pagos. BAM, por ejemplo, anuncia 3% cuando adelantas más de 30% de lo que debes de la casa."
+    },
+    {
+      "titulo": "No deposites para que te presten",
+      "texto": "Si te piden dinero por adelantado para aprobar el préstamo, es una estafa."
+    }
+  ],
+  "derechos": {
+    "fuente": "Decreto 2-2024, Ley de Tarjetas de Crédito (resumen de Andersen)",
+    "fecha": "2024-03-01",
+    "url": "https://gt.andersen.com/sites/default/files/img-contenido/boletin_fiscal_1-2024_ley_de_tarjetas_de_credito_0.pdf",
+    "lista": [
+      "La mora se calcula solo sobre las cuotas atrasadas y no se suma a tu deuda para cobrar más interés.",
+      "Si dejas de pagar dos cuotas o más, puedes pedir un convenio de pago.",
+      "No pueden tomar dinero de tus otras cuentas sin tu autorización.",
+      "Un comercio no puede cobrarte más por pagar con tarjeta.",
+      "Si reclamas, tienen 15 días para responderte por escrito. Si no se arregla, puedes ir a la DIACO."
+    ]
+  }
+}

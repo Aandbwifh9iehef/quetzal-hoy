@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { estadoBancos, proximasFechas, construirCalendario, sumarDias } from '../src/calendario.js';
+import { calendarioAlDia, fechasHtml, proximosHtml, agendaHtml, escenaHoy } from '../public/render.js';
 
 const cal = JSON.parse(readFileSync(new URL('../data/calendario.json', import.meta.url), 'utf8'));
 
@@ -33,4 +34,22 @@ test('las fechas pasadas desaparecen y las próximas van en orden y sin repetir'
   assert.ok(c.asuetos.dias.every((a) => a.fecha >= '2027-01-05'));
   assert.ok(c.pagos.every((a) => a.fecha >= '2027-01-05'));
   assert.equal(construirCalendario(cal, '2027-06-28').clases[0].titulo, 'Vacaciones de medio año', 'un rango sigue visible hasta que termina');
+});
+
+test('un calendario guardado de otro día se corre a hoy y los pagos propios siempre se ven', () => {
+  const guardado = construirCalendario(cal, '2026-12-30');
+  const c = calendarioAlDia(guardado, '2027-01-02');
+  assert.equal(c.semana[0].fecha, '2027-01-02');
+  assert.equal(c.semana.length, 4);
+  assert.ok([...c.pagos, ...c.asuetos.dias].every((x) => x.fecha >= '2027-01-02'));
+  assert.match(fechasHtml(c), /Bancos en los próximos 4 días/);
+  const mio = [{ id: 'a', titulo: 'Mi luz', fecha: '2027-02-05', tipo: 'Tuyo' }];
+  for (const viejo of [null, guardado]) {
+    const t = calendarioAlDia(viejo, '2027-02-01');
+    assert.match(proximosHtml(t, mio), /Mi luz/);
+    assert.match(proximosHtml(t, mio), /btn-agregar-pago/);
+    assert.match(agendaHtml(t), /No pudimos cargar/);
+    assert.match(escenaHoy(t, '2027-02-01', 9), /Guatemala, al día/);
+  }
+  assert.equal(calendarioAlDia(guardado, '2026-12-30'), guardado);
 });

@@ -1,5 +1,5 @@
 import { textoCambio } from './compartir.js';
-import { bancosHtml, especialesHtml, pagosHtml, asuetosHtml, clasesHtml, mesesHtml, salarioHtml, fechaDia, portadaFoto, miniatura } from '../public/render.js';
+import { bancosHtml, especialesHtml, pagosHtml, asuetosHtml, clasesHtml, mesesHtml, salarioHtml, prestamosHtml, fechaDia, portadaFoto, miniatura } from '../public/render.js';
 import { FOTOS } from '../public/fotos.js';
 
 // Páginas HTML servidas por el Worker (indexables): indicadores, cursos, comparador, novedades
@@ -116,7 +116,7 @@ export function plantilla({ titulo, descripcion, ruta, cuerpo, jsonLd = [], noin
     <a class="nav-btn" href="/#hoy"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Hoy</a>
     <a class="nav-btn" href="/#noticias"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>Noticias</a>
     <a class="nav-btn" href="/#fechas"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>Fechas</a>
-    <a class="nav-btn" href="/#invertir"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></svg>Invertir</a>
+    <a class="nav-btn" href="/#invertir"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></svg>Dinero</a>
     <a class="nav-btn" href="/#aprende"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Aprende</a>
   </nav>
 </div>
@@ -267,6 +267,22 @@ ${inv.tipos.map((t) => `<h3>${esc(t.nombre)}</h3><p>${esc(t.queEs)} <span class=
   return plantilla({ titulo: 'Tasas de plazo fijo y opciones para invertir en Guatemala', descripcion: 'Comparación de tasas de depósito a plazo de bancos y cooperativas de Guatemala con fecha y fuente, Bonos del Tesoro para personas y las opciones explicadas sin jerga.', ruta: '/invertir-en-guatemala', cuerpo, config, migas: [{ nombre: 'Invertir', ruta: '/invertir-en-guatemala' }] });
 }
 
+// Página para Google: cuánto cobran los bancos por prestar
+export function paginaPrestamos(p, config) {
+  const t = prestamosHtml(p);
+  const f = (id) => p.promedios.filas.find((x) => x.id === id).tasa.toFixed(1);
+  const cuerpo = `<h1>Tasas de interés de préstamos en Guatemala</h1>
+<p class="lede">En ${esc(p.promedios.periodo.toLowerCase())}, los bancos cobraron en promedio ${f('tarjeta')}% al año en tarjeta de crédito, ${f('consumo')}% en préstamos personales y ${f('vivienda')}% para casa.</p>
+${t.promedios}
+<h2>Préstamos para casa, banco por banco</h2>${t.vivienda}
+<h2>Tarjeta de crédito clásica: tasa por mes</h2>${t.tarjetas}
+<h2>Antes de firmar, pregunta esto</h2>${t.antes}
+<h2>Tus derechos con la tarjeta</h2>${t.derechos}
+<p class="texto-2 mt-md">Es información para comparar, no asesoría financiera. Confirma las condiciones con el banco antes de firmar.</p>
+<p class="mt-md"><a href="/#prestamos" class="btn-enlace">Calcular mi cuota en la app</a></p>`;
+  return plantilla({ titulo: 'Tasas de préstamos y tarjetas de crédito en Guatemala', descripcion: `Cuánto cobran los bancos de Guatemala por préstamos personales, tarjetas de crédito y casa, con fuente y fecha, y qué preguntar antes de firmar.`, ruta: '/prestamos-en-guatemala', cuerpo, config, migas: [{ nombre: 'Préstamos', ruta: '/prestamos-en-guatemala' }] });
+}
+
 export function paginaNovedades(novedades, config) {
   const cuerpo = `<h1>Novedades</h1>
 <p class="lede">Lo que hemos agregado a ${esc(config.nombre)}, de lo más reciente a lo más antiguo.</p>
@@ -287,6 +303,7 @@ export function rutasSitemap(cursos) {
     ...Object.values(INDICADORES_SEO).map((s) => ({ ruta: s.ruta, prioridad: '0.9', freq: 'daily' })),
     ...Object.values(FECHAS_SEO).map((s) => ({ ruta: s.ruta, prioridad: '0.9', freq: 'daily' })),
     { ruta: '/invertir-en-guatemala', prioridad: '0.8', freq: 'weekly' },
+    { ruta: '/prestamos-en-guatemala', prioridad: '0.8', freq: 'monthly' },
     { ruta: '/cursos', prioridad: '0.8', freq: 'monthly' },
     { ruta: '/novedades', prioridad: '0.4', freq: 'monthly' },
     { ruta: '/creditos', prioridad: '0.2', freq: 'monthly' },
