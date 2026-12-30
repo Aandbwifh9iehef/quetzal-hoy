@@ -121,6 +121,8 @@ async function paginaSeo(path, env, ctx) {
   for (const [clave, seo] of Object.entries(FECHAS_SEO)) {
     if (ruta === seo.ruta) return htmlRes(paginaFechas(clave, construirCalendario(CALENDARIO, hoyIso()), CONFIG));
   }
+  // Dirección corta para videos y mensajes
+  if (ruta === '/salario') return new Response(null, { status: 302, headers: { Location: FECHAS_SEO.salario.ruta } });
   if (ruta === '/invertir-en-guatemala') return htmlRes(paginaInvertir(INVERSIONES_PUB, CONFIG));
   if (ruta === '/prestamos-en-guatemala') return htmlRes(paginaPrestamos(PRESTAMOS, CONFIG));
   if (ruta === '/novedades') return htmlRes(paginaNovedades(NOVEDADES, CONFIG));

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { estadoBancos, proximasFechas, construirCalendario, sumarDias } from '../src/calendario.js';
-import { calendarioAlDia, fechasHtml, proximosHtml, agendaHtml, escenaHoy } from '../public/render.js';
+import { calendarioAlDia, fechasHtml, proximosHtml, agendaHtml, escenaHoy, salarioHoyHtml, resultadoSalario } from '../public/render.js';
 
 const cal = JSON.parse(readFileSync(new URL('../data/calendario.json', import.meta.url), 'utf8'));
 
@@ -52,4 +52,14 @@ test('un calendario guardado de otro día se corre a hoy y los pagos propios sie
     assert.match(escenaHoy(t, '2027-02-01', 9), /Guatemala, al día/);
   }
   assert.equal(calendarioAlDia(guardado, '2026-12-30'), guardado);
+});
+
+test('salario: compara con el mínimo, da el teléfono si falta y sale de Hoy cuando deja de ser novedad', () => {
+  const c = construirCalendario(cal, '2027-01-05');
+  assert.match(salarioHoyHtml(c), /4,572\.46/);
+  assert.equal(salarioHoyHtml(construirCalendario(cal, '2027-02-01')), '');
+  assert.match(resultadoSalario(4000, 4572.46), /Faltan Q\s572\.46[\s\S]*tel:1511/);
+  assert.match(resultadoSalario(4572.46, 4572.46), /Sí llega/);
+  assert.match(resultadoSalario(null, 4572.46), /Escribe/);
+  assert.match(fechasHtml(c), /Subió Q\s320\.18 al mes en Guatemala y Q\s305\.35/);
 });

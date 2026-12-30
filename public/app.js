@@ -11,15 +11,24 @@ import { prestamo, saldarTarjeta, leerNumero } from '/prestamo.js';
   var yaVino = function (id) { var e = $(id); return Boolean(e && e.hasAttribute('data-ssr')); };
   var json = function (url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
 
-  // ─── Compartir (Web Share API; si no existe, copia al portapapeles) ───
-  function compartir(titulo, texto, url) {
+  // ─── Compartir (menú del celular; si no existe, como dentro de TikTok o Facebook, abre WhatsApp) ───
+  function porWhatsapp(todo) {
     evento('compartir');
+    var u = 'https://wa.me/?text=' + encodeURIComponent(todo);
+    if (!window.open(u, '_blank')) location.href = u;
+  }
+  function compartir(titulo, texto, url) {
+    if (navigator.share) evento('compartir');
     if (navigator.share) return navigator.share({ title: titulo, text: texto, url: url }).catch(function () {});
-    var todo = texto + '\n' + url;
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(todo).then(function () { recado('Copiado. Pégalo en WhatsApp'); });
-    else prompt('Copia este texto:', todo);
+    porWhatsapp(texto + '\n' + url);
   }
   window.compartirQH = compartir;
+  $('enviar-hoy').addEventListener('click', function () {
+    var aviso = $('aviso-hoy') ? $('aviso-hoy').textContent.trim() : '', lineas = ['*Guatemala hoy, ' + ($('fecha-hoy').textContent || '').toLowerCase() + '*', document.querySelector('#escena-hoy .frase').textContent];
+    if (aviso) lineas.push(aviso);
+    if (tc) lineas.push('Dólar: ' + q(tc.valor, 4) + ' (Banguat, ' + fechaCorta(tc.fecha) + ')');
+    porWhatsapp(lineas.join('\n') + '\nhttps://hoy.compoundclub.fyi/');
+  });
 
   // ─── Fecha en el encabezado ───
   $('fecha-hoy').textContent = new Date().toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, function (c) { return c.toUpperCase(); });
@@ -608,7 +617,8 @@ import { prestamo, saldarTarjeta, leerNumero } from '/prestamo.js';
     return 'otro';
   }
   function mostrarBarra() {
-    if (yaInstalada() || leer(CLAVE_CERRADA) === 'no' || visitas < 2) return;
+    // Dentro de TikTok, Facebook o Instagram no se puede instalar: ahí no se ofrece
+    if (/FBAN|FBAV|FB_IAB|Instagram|musical_ly|TikTok|Bytedance|trill|Snapchat|Twitter|WhatsApp|Line\//i.test(navigator.userAgent) || yaInstalada() || leer(CLAVE_CERRADA) === 'no' || visitas < 2) return;
     var so = sistema();
     if (installEvent) { textoBarra.textContent = 'Instala Al cambio en tu celular'; btnInstalar.hidden = false; }
     else if (so === 'ios') { textoBarra.innerHTML = 'Para instalar: toca Compartir ' + ico('compartirIos') + ' y luego <strong>Agregar a inicio</strong>'; btnInstalar.hidden = true; }

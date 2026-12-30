@@ -19,7 +19,7 @@
 | 12 | Guatemala al día: bancos, fechas y noticias generales | Hecha | 30 dic 2026 |
 | 13 | Más visual: diseño claro y redondo | Hecha | 30 dic 2026 |
 | 14 | Más bonita y más útil: fotos como ambiente, frase del día, mis pagos y recordatorios | Hecha | 30 dic 2026 |
-| 15 | Lo que hay que saber: préstamos y tasas, avisos del momento y videos cortos | En curso (falta publicar) | |
+| 15 | Lo que hay que saber: préstamos y tasas, avisos del momento y videos cortos | Hecha | 30 dic 2026 |
 
 ## Publicación
 - **La app está publicada:** https://hoy.compoundclub.fyi (también https://quetzal-hoy.academi-q1.workers.dev).
@@ -80,6 +80,11 @@
 - 30 dic 2026 (fase 14): los pagos que anota la persona viven solo en su celular (`quetzal-hoy:pagos`). El
   recordatorio va a Google Calendar o a un archivo `.ics` que arma el Worker sin guardar nada
   (`/recordatorio.ics`), porque los avisos push piden cuentas y permisos.
+- 30 dic 2026: fase 15 publicada desde la Mac de Raúl (versión `61b6457b`; la anterior era `b28d041f`).
+- 30 dic 2026 (pulida, sin publicar todavía): los videos de TikTok traen gente por el salario mínimo. `/salario` es la
+  dirección corta; Hoy lo destaca hasta el 31 ene 2027 (`destacarHasta`); "¿Te pagan el mínimo?" compara y da el 1511
+  de la IGT (AGN, jul 2025). Los montos 2026 son base más Q250 (Vesco, confirmados con Mindy). Dentro de TikTok,
+  Facebook e Instagram no se ofrece instalar, y si no hay menú de compartir se abre WhatsApp.
 - 30 dic 2026 (fase 15, revisión antes de publicar): el service worker copiaba la respuesta tarde y no guardaba
   nada, así que sin internet solo salía la página del día de instalación; arreglado (v30). Los pagos propios ya
   se ven aunque el calendario guardado sea de otro día (`calendarioAlDia`). Los montos aceptan "10,000", "12,5",

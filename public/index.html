@@ -57,6 +57,7 @@
       <div id="credito-hoy"></div>
       <div class="columnas">
         <div class="col">
+          <div id="card-salario"></div>
           <div id="card-avisos"></div>
           <div class="tarjeta" id="card-agenda">
             <h2 class="titulo-seccion">Bancos esta semana</h2>
@@ -64,6 +65,7 @@
           </div>
           <div class="tarjeta" id="card-proximos"></div>
           <div id="titulares-hoy"></div>
+          <button class="btn-secundario" id="enviar-hoy">Enviar lo de hoy por WhatsApp</button>
         </div>
 
         <div class="col">
@@ -390,6 +392,7 @@
   window.addEventListener('hashchange', desdeHash);
 })();
 </script>
+<script type="module" src="/salario.js"></script>
 <script type="module" src="/app.js"></script>
 </body>
 </html>
