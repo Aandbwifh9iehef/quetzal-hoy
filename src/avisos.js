@@ -13,8 +13,9 @@ export const DURACION = { choque: 4, cierre: 10, servicio: 12, clima: 12, horari
 
 const LUGAR_VIAL = /\bruta\b|carretera|\bkm\b|kil[oó]metro|calzada|bulevar|avenida|autopista|perif[eé]rico|carril|\bpuente\b|\bpaso\b|\bv[ií]as?\b/i;
 const TIPOS = [
-  ['cierre', /\bbloqueos?\b|bloquean? (el paso|la ruta|la carretera)|cierres? (viales|vial|total|parcial|de|en) ?|cerrad[ao]s? (el paso|la ruta|la calle|la v[ií]a|por (trabajos|obras|mantenimiento|reparaci))|cierran (la |el )?(ruta|calle|v[ií]a|paso|carretera|avenida|calzada)|v[ií]as alternas|rutas alternas|desv[ií]os?\b|se prev[eé] tr[aá]fico|restricci[oó]n(es)? .{0,20}(camiones|transporte pesado|veh[ií]culos)/i],
-  ['choque', /\bchoques?\b|colisi[oó]n|accidente|v[uo]lc(a|ó|adura)|tr[aá]iler|varad[ao]|derrumbe|deslizamiento/i],
+  // Primero el choque: si traba el paso se despeja en horas, no dura lo que un cierre
+  ['choque', /\bchoques?\b|colisi[oó]n|accidente|v[uo]lc(a|ó|adura)|tr[aá]iler|varad[ao]/i],
+  ['cierre', /derrumbes?\b|deslizamientos?\b|\bbloqueos?\b|bloquean? (el paso|la ruta|la carretera)|cierres? (viales|vial|total|parcial|de|en) ?|cerrad[ao]s? (el paso|la ruta|la calle|la v[ií]a|por (trabajos|obras|mantenimiento|reparaci))|cierran (la |el )?(ruta|calle|v[ií]a|paso|carretera|avenida|calzada)|v[ií]as alternas|rutas alternas|desv[ií]os?\b|se prev[eé] tr[aá]fico|restricci[oó]n(es)? .{0,20}(camiones|transporte pesado|veh[ií]culos)/i],
   ['servicio', /cortes? de (agua|energ[ií]a|luz)|interrupci[oó]n(es)? (del servicio )?de(l)? (agua|energ|luz|servicio)|racionamiento de (agua|energ|luz)|sin (agua|luz|energ[ií]a)\b|suspensi[oó]n (de|del) (servicio|agua|energ|clases)|suspenden (clases|servicio)|apag[oó]n/i],
   ['clima', /alerta (roja|naranja|amarilla)|\bsismo\b|temblor|terremoto|erupci[oó]n|frente fr[ií]o|\bheladas?\b|tormenta|inundaci|lluvias? (fuertes?|intensas?|provoca|causa)/i],
   ['horario', /no (abrir[aá]n?|atender[aá]n?|habr[aá] atenci[oó]n)|estar[aá]n? cerrad|horarios? (especial|de atenci[oó]n|de fin de a[ñn]o|en a[ñn]o nuevo|en navidad)|qu[eé] (abre|cierra)/i]
