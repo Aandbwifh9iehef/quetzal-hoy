@@ -17,7 +17,8 @@
 | U | Rediseño con Unslop | Hecha | 22 nov 2026 |
 | 11 | Nombre nuevo y colores del quetzal | Hecha | 22 nov 2026 |
 | 12 | Guatemala al día: bancos, fechas y noticias generales | Hecha | 30 dic 2026 |
-| 13 | Más visual: diseño claro y redondo | Lista, falta publicar | 30 dic 2026 |
+| 13 | Más visual: diseño claro y redondo | Hecha | 30 dic 2026 |
+| 14 | Más bonita y más útil: fotos como ambiente, frase del día, mis pagos y recordatorios | En curso (falta el sí de Raúl para publicar) | |
 
 ## Publicación
 - **La app está publicada:** https://hoy.compoundclub.fyi (también https://quetzal-hoy.academi-q1.workers.dev).
@@ -69,9 +70,19 @@
 - 30 dic 2026 (fase 13): Raúl pidió "más visual que solo texto". Descartó los dibujos por tema ("muy
   genérica"), el huipil y tres temas ilustrados ("otro tipo de letra, ideas más limpias"). Eligió "Clara y
   redonda": fondo blanco, letra Outfit, un solo verde y los datos en grande. Ver `DISENO.md`.
+- 30 dic 2026 (fase 14): las fotos en recuadros se veían "raras". Ahora son el ambiente: llenan la parte de
+  arriba, se funden con la página y el fondo toma su color (`velo`, `claro` y `oscuro` en `fotos.js`). Se
+  quitaron las de catálogo (calculadora, cuaderno, billetes) y quedan 29, casi todas de Guatemala.
+- 30 dic 2026 (fase 14): la portada contesta "qué necesito saber hoy" con una frase (`fraseBancos`) y desde las
+  18:00 habla de mañana. No dice "abierto hasta las X" porque el horario depende de cada agencia y no hay una
+  fuente que cubra todos los bancos.
+- 30 dic 2026 (fase 14): los pagos que anota la persona viven solo en su celular (`quetzal-hoy:pagos`). El
+  recordatorio va a Google Calendar o a un archivo `.ics` que arma el Worker sin guardar nada
+  (`/recordatorio.ics`), porque los avisos push piden cuentas y permisos.
+- 30 dic 2026 (fase 14): el límite de 150 KB de la portada ahora se mide comprimido, como viaja (unos 79 KB).
 - 30 dic 2026 (fase 13): el dólar se muestra a dos decimales, con la referencia exacta debajo. La gráfica
   abre en 1 mes y su escala mínima bajó de Q0.05 a Q0.02; el rango va escrito para no exagerar.
-- 30 dic 2026 (fase 12): publicada desde la Mac de Raúl (versión `ff47002d`).
+- 30 dic 2026: publicadas desde la Mac de Raúl la fase 12 (versión `ff47002d`) y la fase 13 (`a348d615`).
 - 30 dic 2026 (fase 12): Raúl pidió que la app no fuera solo financiera. Lema nuevo: "Guatemala, al día".
   Pestaña Fechas con datos editoriales en `data/calendario.json`. Si un asueto cae entre semana y no hay
   aviso oficial para bancos, la app dice "Posible cierre", no "Cerrado".

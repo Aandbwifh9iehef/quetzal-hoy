@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 const raiz = new URL('..', import.meta.url).pathname;
 const publico = join(raiz, 'public');
@@ -56,9 +57,9 @@ test('index tiene las 5 pestañas, el service worker y Open Graph', () => {
   assert.ok(existsSync(join(publico, 'og-image.png')));
 });
 
-test('la página principal pesa menos de 150 KB sin imágenes', () => {
-  const peso = ['index.html', 'styles.css', 'sw.js', 'manifest.webmanifest', 'app.js', 'render.js']
-    .reduce((s, f) => s + readFileSync(join(publico, f)).length, 0);
+test('la página principal descarga menos de 150 KB sin imágenes (comprimida, como viaja)', () => {
+  const peso = ['index.html', 'styles.css', 'sw.js', 'manifest.webmanifest', 'app.js', 'render.js', 'pagos.js', 'fotos.js']
+    .reduce((s, f) => s + gzipSync(readFileSync(join(publico, f))).length, readFileSync(join(publico, 'fonts/outfit-latin.woff2')).length);
   assert.ok(peso < 150 * 1024, `pesa ${peso} bytes`);
 });
 

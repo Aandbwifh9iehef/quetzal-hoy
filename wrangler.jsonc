@@ -11,7 +11,7 @@
     "not_found_handling": "404-page",
     // Las páginas y la API pasan por el Worker (la portada llega con el contenido del día escrito);
     // los archivos estáticos (estilos, scripts, íconos, fuente) salen directo sin gastar el Worker
-    "run_worker_first": ["/*", "!/*.css", "!/*.js", "!/*.svg", "!/*.png", "!/*.webmanifest", "!/robots.txt", "!/fonts/*", "!/icons/*"]
+    "run_worker_first": ["/*", "!/*.css", "!/*.js", "!/*.svg", "!/*.png", "!/*.webmanifest", "!/robots.txt", "!/fonts/*", "!/icons/*", "!/fotos/*"]
   },
 
   // KV para datos dinámicos (tipo de cambio, noticias).

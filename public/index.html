@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="modulepreload" href="/render.js">
 </head>
-<body>
+<body class="app">
 <a class="saltar" href="#contenido-principal">Ir al contenido</a>
 <div id="app">
 
@@ -45,42 +45,30 @@
 
     <!-- Pestaña: Hoy -->
     <section id="tab-hoy" class="seccion activa" role="tabpanel" aria-labelledby="nav-hoy">
-      <h1 class="visualmente-oculto">Hoy en Guatemala</h1>
+      <!-- La foto cambia con la hora de Guatemala; la arma public/render.js -->
+      <div id="escena-hoy"><div class="escena escena--alta"><div class="escena__texto"><h1 class="frase">Guatemala, al día</h1></div></div></div>
+      <div class="flota" id="card-convertidor">
+        <div class="conv">
+          <label class="conv__lado"><span>Dólares</span><input type="text" inputmode="decimal" value="1" disabled></label>
+          <span class="conv__igual" aria-hidden="true">=</span>
+          <label class="conv__lado"><span>Quetzales</span><input type="text" inputmode="decimal" value="…" disabled></label>
+        </div>
+      </div>
+      <div id="credito-hoy"></div>
       <div class="columnas">
         <div class="col">
-          <!-- Mientras llega el dato, la tarjeta ya ocupa su lugar para que nada salte -->
-          <div class="tarjeta tarjeta--tc" id="card-tipo-cambio" aria-busy="true">
-            <h2 class="etiqueta">Un dólar vale</h2>
-            <div class="tc__valor"><span class="esqueleto">Q7.00</span></div>
-            <p class="tc__cambio"><span class="esqueleto">Cargando el dato de hoy</span></p>
-            <div class="grafica" aria-hidden="true"><div class="grafica__plano"></div></div>
-          </div>
-
           <div class="tarjeta" id="card-agenda">
-            <h2 class="titulo-seccion">Bancos</h2>
+            <h2 class="titulo-seccion">Bancos esta semana</h2>
             <div class="cargando">Cargando…</div>
           </div>
-
+          <div class="tarjeta" id="card-proximos"></div>
           <div id="titulares-hoy"></div>
         </div>
 
         <div class="col">
-          <div class="tarjeta" id="card-convertidor">
-            <h2 class="titulo-seccion">Convertidor</h2>
-            <div class="convertidor">
-              <label class="campo">
-                <span>Dólares</span>
-                <input type="number" inputmode="decimal" id="usd" placeholder="100" min="0" step="any">
-              </label>
-              <button class="convertidor__swap" id="btn-swap" aria-label="Cambiar dirección de la conversión">
-                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
-              </button>
-              <label class="campo">
-                <span>Quetzales</span>
-                <input type="number" inputmode="decimal" id="gtq" placeholder="0" min="0" step="any">
-              </label>
-            </div>
-            <p class="texto-2 mt-md" id="convertidor-nota">Se activa con el tipo de cambio de referencia del día. Los bancos y las remesadoras usan su propia tasa.</p>
+          <div class="tarjeta tarjeta--tc" id="card-tipo-cambio" aria-busy="true">
+            <h2 class="titulo-seccion">Cómo va el dólar</h2>
+            <div class="grafica" aria-hidden="true"><div class="grafica__plano"></div></div>
           </div>
 
           <div class="tarjeta" id="card-dato-del-dia">
@@ -103,9 +91,7 @@
 
     <!-- Pestaña: Noticias -->
     <section id="tab-noticias" class="seccion" role="tabpanel" aria-labelledby="nav-noticias">
-      <h1 class="titulo-pagina">Noticias</h1>
-      <p class="noticias__intro">Lo importante, tres veces al día y con enlace a la nota original.</p>
-      <p class="meta" id="noticias-fecha"></p>
+      <div id="escena-noticias"><div class="escena"><div class="escena__texto"><h1 class="titulo-pagina">Noticias</h1><p id="noticias-fecha"></p></div></div></div>
       <div id="noticias-contenido"><div class="cargando">Cargando noticias…</div></div>
       <details class="desplegable archivo" id="archivo-noticias" hidden>
         <summary>Días anteriores <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -118,7 +104,7 @@
 
     <!-- Pestaña: Fechas -->
     <section id="tab-fechas" class="seccion" role="tabpanel" aria-labelledby="nav-fechas">
-      <h1 class="titulo-pagina">Fechas y horarios</h1>
+      <div id="escena-fechas"><div class="escena"><div class="escena__texto"><h1 class="titulo-pagina">Fechas y horarios</h1></div></div></div>
       <nav class="subnav" aria-label="Secciones de Fechas">
         <a href="#f-calendario">Calendario</a>
         <a href="#f-bancos">Bancos</a>
@@ -136,7 +122,7 @@
 
     <!-- Pestaña: Invertir -->
     <section id="tab-invertir" class="seccion" role="tabpanel" aria-labelledby="nav-invertir">
-      <h1 class="titulo-pagina">Invertir en Guatemala</h1>
+      <div id="escena-invertir"><div class="escena"><div class="escena__texto"><h1 class="titulo-pagina">Invertir en Guatemala</h1></div></div></div>
       <div class="aviso-legal aviso-legal--arriba">
         Esto es información para comparar, no asesoría financiera. Verifica las condiciones con la entidad antes de invertir. <a href="/aviso-legal">Aviso legal</a>.
       </div>
@@ -233,7 +219,7 @@
 
     <!-- Pestaña: Aprende -->
     <section id="tab-aprende" class="seccion" role="tabpanel" aria-labelledby="nav-aprende">
-      <div id="aprende-vista"><div class="cargando">Cargando cursos…</div></div>
+      <div id="aprende-vista"><div class="escena"><div class="escena__texto"><h1 class="titulo-pagina">Aprende</h1></div></div><div class="cargando">Cargando cursos…</div></div>
     </section>
 
   </main>
@@ -244,6 +230,7 @@
     <a href="/privacidad">Privacidad</a>
     <a href="/aviso-legal">Aviso legal</a>
     <a href="/contacto">Contacto</a>
+    <a href="/creditos">Fotos</a>
     <a href="/anunciate">Anúnciate</a>
   </nav>
 
@@ -257,23 +244,39 @@
     </button>
   </div>
 
+  <!-- Hojas que suben desde abajo: anotar un pago y guardar un recordatorio -->
+  <dialog class="hoja" id="hoja-pago" aria-labelledby="hoja-pago-titulo">
+    <form method="dialog" id="form-pago">
+      <h2 class="titulo-seccion" id="hoja-pago-titulo">Anota un pago</h2>
+      <p class="texto-2">Se repite cada mes. Se guarda solo en este celular.</p>
+      <div class="pastillas" id="pago-ideas" role="group" aria-label="Ideas"><button type="button">Luz</button><button type="button">Agua</button><button type="button">Internet</button><button type="button">Tarjeta</button><button type="button">Alquiler</button><button type="button">Colegio</button></div>
+      <label class="campo"><span>Qué pagas</span><input type="text" id="pago-nombre" maxlength="40" autocomplete="off" required></label>
+      <div class="hoja__dos">
+        <label class="campo"><span>Día del mes</span><input type="number" inputmode="numeric" id="pago-dia" min="1" max="31" required></label>
+        <label class="campo"><span>Monto en Q (opcional)</span><input type="number" inputmode="decimal" id="pago-monto" min="0" step="any"></label>
+      </div>
+      <button class="btn-principal" id="pago-guardar" value="guardar">Guardar</button>
+      <div class="entre"><button class="btn-texto" type="button" data-cerrar>Cancelar</button><button class="btn-texto btn-texto--mal" type="button" id="pago-borrar" hidden>Borrar este pago</button></div>
+    </form>
+  </dialog>
+  <dialog class="hoja" id="hoja-recordar" aria-labelledby="recordar-titulo">
+    <h2 class="titulo-seccion" id="recordar-titulo"></h2>
+    <p class="texto-2" id="recordar-texto"></p>
+    <div class="hoja__opciones">
+      <a class="btn-principal" id="recordar-1"></a>
+      <a class="btn-secundario" id="recordar-2"></a>
+    </div>
+    <button class="btn-texto" type="button" data-cerrar>Cancelar</button>
+  </dialog>
+  <div class="recado" id="recado" role="status" aria-live="polite"></div>
+
   <!-- Navegación principal: barra inferior en el celular, arriba en pantallas anchas -->
   <nav class="nav-inferior" aria-label="Navegación principal" role="tablist">
-    <button class="nav-btn activo" id="nav-hoy" role="tab" aria-selected="true" aria-controls="tab-hoy">
-      Hoy
-    </button>
-    <button class="nav-btn" id="nav-noticias" role="tab" aria-selected="false" aria-controls="tab-noticias">
-      Noticias
-    </button>
-    <button class="nav-btn" id="nav-fechas" role="tab" aria-selected="false" aria-controls="tab-fechas">
-      Fechas
-    </button>
-    <button class="nav-btn" id="nav-invertir" role="tab" aria-selected="false" aria-controls="tab-invertir">
-      Invertir
-    </button>
-    <button class="nav-btn" id="nav-aprende" role="tab" aria-selected="false" aria-controls="tab-aprende">
-      Aprende
-    </button>
+    <button class="nav-btn activo" id="nav-hoy" role="tab" aria-selected="true" aria-controls="tab-hoy"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Hoy</button>
+    <button class="nav-btn" id="nav-noticias" role="tab" aria-selected="false" aria-controls="tab-noticias"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>Noticias</button>
+    <button class="nav-btn" id="nav-fechas" role="tab" aria-selected="false" aria-controls="tab-fechas"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>Fechas</button>
+    <button class="nav-btn" id="nav-invertir" role="tab" aria-selected="false" aria-controls="tab-invertir"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></svg>Invertir</button>
+    <button class="nav-btn" id="nav-aprende" role="tab" aria-selected="false" aria-controls="tab-aprende"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Aprende</button>
   </nav>
 
 </div>
@@ -296,6 +299,7 @@
     btn.setAttribute('aria-selected', 'true');
     if (history.replaceState) history.replaceState(null, '', tab === 'hoy' ? location.pathname + location.search : '#' + tab);
     window.scrollTo(0, 0);
+    document.dispatchEvent(new Event('pestana'));
   }
   window.cambiarTab = function (tab) { cambiarTab(typeof tab === 'string' ? tab : 'hoy'); };
   for (var i = 0; i < TABS.length; i++) {

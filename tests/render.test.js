@@ -55,7 +55,7 @@ test('el contenido de la portada llena Hoy, Noticias e Invertir sin "Cargando"',
     inversiones: leer('data/inversiones.json'),
     calendario: construirCalendario(leer('data/calendario.json'), hoy)
   });
-  for (const id of ['card-tipo-cambio', 'lista-indicadores', 'card-dato-del-dia', 'card-agenda', 'fechas-contenido', 'titulares-hoy', 'noticias-contenido', 'lista-opciones', 'tabla-plazo-fijo', 'tabla-ahorro', 'card-bonos', 'lista-estafas', 'lista-verificar']) {
+  for (const id of ['card-tipo-cambio', 'card-convertidor', 'card-proximos', 'escena-hoy', 'lista-indicadores', 'card-dato-del-dia', 'card-agenda', 'fechas-contenido', 'titulares-hoy', 'noticias-contenido', 'lista-opciones', 'tabla-plazo-fijo', 'tabla-ahorro', 'card-bonos', 'lista-estafas', 'lista-verificar']) {
     assert.ok(piezas[id] && piezas[id].length > 50, `falta ${id}`);
     assert.doesNotMatch(piezas[id], /Cargando|undefined|NaN/, id);
   }
@@ -106,4 +106,40 @@ test('el calendario por meses empieza cada mes en su día y marca las fechas', (
   assert.equal((enero.match(/<i><\/i>/g) ?? []).length, 4, 'el 1 de enero de 2027 cae viernes');
   assert.match(enero, /class="dia--banco"[^>]*>1</);
   assert.match(h, /dia--pago dia--hoy"[^>]*>30</);
+});
+
+test('fotos: existen, no se repiten en una lista y no salen en noticias de muertes', async () => {
+  const { FOTOS } = await import('../public/fotos.js');
+  const { fotoNoticia, fotoDelDia, ESCENAS, momento } = await import('../public/render.js');
+  const { existsSync } = await import('node:fs');
+  const hay = (f) => existsSync(new URL(`../public/fotos/${f}.webp`, import.meta.url));
+  for (const [id, f] of Object.entries(FOTOS)) {
+    assert.ok(hay(id) && hay(id + '-c'), id);
+    for (const c of ['velo', 'claro', 'oscuro']) assert.match(f[c], /^#[0-9a-f]{6}$/, `${id} sin ${c}`);
+  }
+  const codigo = ['public/render.js', 'public/app.js', 'src/paginas.js'].map((x) => readFileSync(new URL('../' + x, import.meta.url), 'utf8')).join('\n');
+  const altas = [...Object.values(ESCENAS).flat(), ...[...codigo.matchAll(/(?:escena|portadaFoto)\('([a-z-]+)'/g)].map((m) => m[1])];
+  assert.ok(altas.length > 14);
+  for (const id of altas) assert.ok(hay(id + '-g') && hay(id + '-v'), id);
+  const temas = codigo.slice(codigo.indexOf('const FOTOS_TEMA'), codigo.indexOf('const SIN_FOTO'));
+  for (const [, id] of temas.matchAll(/[\[,] ?'([a-z-]+)'/g)) assert.ok(FOTOS[id], id);
+  const usadas = new Set();
+  const n = { titulo: 'Suben las gasolinas en Guatemala' };
+  assert.equal(fotoNoticia(n, 'dinero', usadas), 'camionetas');
+  assert.equal(fotoNoticia(n, 'dinero', usadas), null);
+  assert.equal(fotoNoticia({ titulo: 'Choque en carretera deja dos muertos' }, 'avisos', new Set(), true), null);
+  assert.deepEqual([6, 12, 17, 22, 3].map(momento), ['amanecer', 'dia', 'tarde', 'noche', 'noche']);
+  assert.notEqual(fotoDelDia('2026-12-30', 12), fotoDelDia('2026-12-31', 12));
+});
+
+test('la portada dice en una frase qué pasa con los bancos, y desde las 6 de la tarde habla de mañana', async () => {
+  const { fraseBancos, avisoHoy, proximos } = await import('../public/render.js');
+  const cal = (d) => construirCalendario(leer('data/calendario.json'), d);
+  assert.equal(fraseBancos(cal('2026-12-30'), 9), 'Hoy los bancos abren normal. Mañana cierran a mediodía.');
+  assert.equal(fraseBancos(cal('2026-12-30'), 20), 'Mañana los bancos cierran a mediodía. El viernes no abren.');
+  assert.equal(fraseBancos(cal('2027-01-12'), 9), 'Hoy los bancos abren normal.');
+  assert.match(avisoHoy(proximos(cal('2026-12-30')), '2026-12-30'), /Hoy: vence el impuesto/);
+  const lista = proximos(cal('2026-12-30'), [{ id: 'a', titulo: 'Luz', fecha: '2027-01-02' }]);
+  assert.deepEqual(lista.map((x) => x.fecha), lista.map((x) => x.fecha).slice().sort());
+  assert.ok(lista.some((x) => x.titulo === 'Luz'));
 });

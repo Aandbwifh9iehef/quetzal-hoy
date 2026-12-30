@@ -1,4 +1,4 @@
-const CACHE = 'quetzal-hoy-v27';
+const CACHE = 'quetzal-hoy-v28';
 const PRECACHE = [
   '/',
   '/styles.css',
@@ -7,6 +7,8 @@ const PRECACHE = [
   '/sin-conexion',
   '/app.js',
   '/render.js',
+  '/fotos.js',
+  '/pagos.js',
   '/manifest.webmanifest'
 ];
 
@@ -26,7 +28,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return;
+  if (url.origin !== location.origin || url.pathname === '/recordatorio.ics') return;
 
   // API: red primero, si falla usa lo último guardado
   if (url.pathname.startsWith('/api/')) {

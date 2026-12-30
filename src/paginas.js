@@ -1,5 +1,6 @@
 import { textoCambio } from './compartir.js';
-import { bancosHtml, especialesHtml, pagosHtml, asuetosHtml, clasesHtml, mesesHtml, salarioHtml, fechaDia } from '../public/render.js';
+import { bancosHtml, especialesHtml, pagosHtml, asuetosHtml, clasesHtml, mesesHtml, salarioHtml, fechaDia, portadaFoto, miniatura } from '../public/render.js';
+import { FOTOS } from '../public/fotos.js';
 
 // Páginas HTML servidas por el Worker (indexables): indicadores, cursos, comparador, novedades
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -112,11 +113,11 @@ export function plantilla({ titulo, descripcion, ruta, cuerpo, jsonLd = [], noin
     <a href="/anunciate">Anúnciate</a>
   </nav>
   <nav class="nav-inferior" aria-label="Navegación principal">
-    <a class="nav-btn" href="/#hoy">Hoy</a>
-    <a class="nav-btn" href="/#noticias">Noticias</a>
-    <a class="nav-btn" href="/#fechas">Fechas</a>
-    <a class="nav-btn" href="/#invertir">Invertir</a>
-    <a class="nav-btn" href="/#aprende">Aprende</a>
+    <a class="nav-btn" href="/#hoy"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Hoy</a>
+    <a class="nav-btn" href="/#noticias"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>Noticias</a>
+    <a class="nav-btn" href="/#fechas"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>Fechas</a>
+    <a class="nav-btn" href="/#invertir"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></svg>Invertir</a>
+    <a class="nav-btn" href="/#aprende"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Aprende</a>
   </nav>
 </div>
 ${config.analytics ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${esc(config.analytics)}"}'></script>` : ''}
@@ -209,6 +210,7 @@ export function paginaFechas(clave, cal, config) {
   const otras = Object.entries(FECHAS_SEO).filter(([k]) => k !== clave).map(([, o]) => `<li><a href="${o.ruta}">${esc(o.titulo)}</a></li>`).join('');
   const cuerpo = `<h1>${esc(titulo)}</h1>
 <p class="lede mb-md">${esc(texto[0])}</p>
+${{ asuetos: portadaFoto('alfombra'), pagos: portadaFoto('sexta'), bancos: portadaFoto('ciudad'), salario: portadaFoto('cafe') }[clave]}
 ${texto[1]}
 <h2>También te puede servir</h2>
 <ul>${otras}</ul>`;
@@ -272,6 +274,13 @@ ${novedades.slice().reverse().map((n) => `<div class="tarjeta mt-md"><p class="m
   return plantilla({ titulo: 'Novedades', descripcion: `Historial de lo que se ha agregado a ${config.nombre}.`, ruta: '/novedades', cuerpo, config, migas: [{ nombre: 'Novedades', ruta: '/novedades' }] });
 }
 
+export function paginaCreditos(config) {
+  const cuerpo = `<h1>Créditos de las fotos</h1>
+<p class="lede">Las fotos vienen de Unsplash y se usan con su licencia libre. En las noticias son ilustrativas: muestran el tema, no el hecho.</p>
+<div class="filas mt-md">${Object.entries(FOTOS).map(([id, f]) => `<div class="fila con-foto"><div><div class="fila__nombre">${esc(f.alt)}</div><p class="fila__detalle">${f.lugar ? esc(f.lugar) + '. ' : ''}<a href="https://unsplash.com/photos/${f.pagina}" target="_blank" rel="noopener">${esc(f.autor)}</a></p></div>${miniatura(id)}</div>`).join('')}</div>`;
+  return plantilla({ titulo: 'Créditos de las fotos', descripcion: `Quién tomó las fotos que ves en ${config.nombre}.`, ruta: '/creditos', cuerpo, config, migas: [{ nombre: 'Créditos', ruta: '/creditos' }] });
+}
+
 export function rutasSitemap(cursos) {
   const fijas = [
     { ruta: '/', prioridad: '1.0', freq: 'daily' },
@@ -280,6 +289,7 @@ export function rutasSitemap(cursos) {
     { ruta: '/invertir-en-guatemala', prioridad: '0.8', freq: 'weekly' },
     { ruta: '/cursos', prioridad: '0.8', freq: 'monthly' },
     { ruta: '/novedades', prioridad: '0.4', freq: 'monthly' },
+    { ruta: '/creditos', prioridad: '0.2', freq: 'monthly' },
     { ruta: '/anunciate', prioridad: '0.5', freq: 'monthly' },
     { ruta: '/acerca', prioridad: '0.5', freq: 'monthly' },
     { ruta: '/contacto', prioridad: '0.4', freq: 'monthly' },
