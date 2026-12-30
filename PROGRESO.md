@@ -18,7 +18,8 @@
 | 11 | Nombre nuevo y colores del quetzal | Hecha | 22 nov 2026 |
 | 12 | Guatemala al día: bancos, fechas y noticias generales | Hecha | 30 dic 2026 |
 | 13 | Más visual: diseño claro y redondo | Hecha | 30 dic 2026 |
-| 14 | Más bonita y más útil: fotos como ambiente, frase del día, mis pagos y recordatorios | En curso (falta el sí de Raúl para publicar) | |
+| 14 | Más bonita y más útil: fotos como ambiente, frase del día, mis pagos y recordatorios | Hecha | 30 dic 2026 |
+| 15 | Lo que hay que saber: préstamos y tasas, avisos del momento y videos cortos | En curso (falta publicar) | |
 
 ## Publicación
 - **La app está publicada:** https://hoy.compoundclub.fyi (también https://quetzal-hoy.academi-q1.workers.dev).
@@ -392,3 +393,22 @@
   copias del navegador (`cache: 'no-cache'`), y usa su caché solo sin conexión; (3) la portada del Worker va
   con `Cache-Control: no-cache`. Se probó con página nueva + app.js viejo, con página vieja + app.js nuevo y
   normal: las cuatro pestañas cambian. Caché del service worker v25. Prueba nueva en `tests/sitio.test.js`.
+- 30 dic 2026 (fase 14): publicada con el permiso de Raúl. Commit `40d6aba`, versión `b28d041f`.
+- 30 dic 2026 (fase 15): la pestaña "Invertir" ahora se llama **Dinero** y empieza por préstamos. El `id` interno
+  sigue siendo `invertir` para no romper enlaces guardados.
+- 30 dic 2026 (fase 15): tasas en `data/prestamos.json`. Promedios del cuadro V.4 del Banguat (nov 2026,
+  preliminar: tarjeta 47.6%, consumo sin tarjeta 18.8%, vivienda 9.3%). Tarjeta clásica por banco de tasas.gt
+  (23 dic, consolidado de la DIACO). Vivienda de la página de BAM, G&T, BAC y Promerica. No entran Banco
+  Industrial, Banrural ni Bantrab en vivienda porque no se pudo confirmar su tasa en su propia página. Los
+  bancos casi no publican su tasa de préstamo personal, por eso ahí solo va el promedio. **Revisión mensual:**
+  actualizar este archivo y correr `node scripts/videos/hacer.cjs`.
+- 30 dic 2026 (fase 15): "Pasando ahora" sale del RSS de seis medios (`avisos: true` en
+  `data/fuentes-noticias.json`; Radio Sonora y TV Azteca Guate solo se usan para esto). No usa IA. Un solo cron
+  cada hora, de 5:00 a 22:00, hace los avisos y también las noticias a las 6:00, 12:00 y 18:00, para no pasar de
+  tres. Duración: choque 4 h, cierre 10 h, servicio y clima 12 h, horario 18 h, o hasta el día que diga el
+  titular (máximo 5 días). Si un medio dice que reabrieron, se quita. Solo se guarda el último resultado en KV
+  (`avisos:ultimo`).
+- 30 dic 2026 (fase 15): videos sin audio, 720 × 1280, 0.8 a 1.4 MB, servidos como archivos y sin YouTube. Se
+  descargan solo al tocarlos. Voz con ElevenLabs queda como opción: gasta créditos, preguntar antes.
+- 30 dic 2026 (fase 15): patrocinadores: ya hay espacio apagado en `site.config.json` (resumen diario, cursos y
+  enlaces). No se agregó más hasta tener visitas. Caché del service worker v29.

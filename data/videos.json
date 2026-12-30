@@ -1,0 +1,29 @@
+{
+  "nota": "Lo escribe scripts/videos/hacer.cjs. Los textos y las cifras están en scripts/videos/guiones.js.",
+  "videos": [
+    {
+      "id": "tarjeta",
+      "titulo": "Debes Q5,000 en la tarjeta. ¿Cuánto terminas pagando?",
+      "texto": "Lo que cambia cuando pagas un poco más cada mes.",
+      "fuente": "Ejemplo con 5% de interés al mes, sin comisiones y sin volver a usar la tarjeta. Tasas de cada banco en la pestaña Dinero.",
+      "segundos": 32,
+      "mb": 0.8
+    },
+    {
+      "id": "cuota",
+      "titulo": "La cuota baja puede salir más cara",
+      "texto": "Mismo préstamo, distinto plazo.",
+      "fuente": "Ejemplo con 18.8% al año, promedio de préstamos personales de noviembre 2026 (Banguat). Sin seguros ni comisiones.",
+      "segundos": 31,
+      "mb": 1.1
+    },
+    {
+      "id": "estafa",
+      "titulo": "Cuatro señales de una estafa",
+      "texto": "Para revisar antes de mandar dinero a alguien.",
+      "fuente": "Más señales y dónde verificar a una entidad, en la pestaña Dinero.",
+      "segundos": 30,
+      "mb": 1.4
+    }
+  ]
+}

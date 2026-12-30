@@ -1,13 +1,112 @@
 [
-  { "fecha": "2026-11-03", "titulo": "La app existe", "cambios": ["Cuatro pestañas: Hoy, Noticias, Invertir y Aprende.", "Se instala en el celular y funciona sin internet con lo último que viste.", "Páginas de Acerca de, Contacto, Privacidad y Aviso legal."] },
-  { "fecha": "2026-11-03", "titulo": "Tipo de cambio automático", "cambios": ["El dólar del Banco de Guatemala se actualiza solo dos veces al día.", "Gráfica de 7 días, 1 mes y 1 año, y cambio frente a ayer.", "Convertidor rápido de dólares a quetzales."] },
-  { "fecha": "2026-11-03", "titulo": "Indicadores y dato del día", "cambios": ["Inflación, tasa líder, remesas, combustibles y canasta básica, con fuente y fecha.", "\"¿Qué significa esto?\" en cada indicador.", "Un dato del día distinto, calculado con cifras reales."] },
-  { "fecha": "2026-11-03", "titulo": "Noticias explicadas", "cambios": ["Cada mañana, 5 noticias económicas de Guatemala y 3 del mundo.", "Resumen de dos frases y \"¿Cómo te afecta?\", con enlace al medio.", "Archivo de los últimos 30 días."] },
-  { "fecha": "2026-11-03", "titulo": "Invertir sin jerga", "cambios": ["Seis opciones reales en Guatemala explicadas: qué son, riesgo y quién las supervisa.", "Tasas de plazo fijo y ahorro de bancos y cooperativas con fecha y fuente.", "Bonos del Tesoro para personas, cuatro calculadoras y señales de estafa."] },
-  { "fecha": "2026-11-03", "titulo": "Tres cursos gratis", "cambios": ["Tu primer presupuesto, Sal de deudas y Empieza a invertir con poco.", "Quince lecciones cortas con repaso; el avance se guarda en tu celular."] },
-  { "fecha": "2026-11-03", "titulo": "Resumen para compartir", "cambios": ["Botón Compartir en el tipo de cambio y en cada noticia.", "Resumen diario listo para WhatsApp e imagen del día."] },
-  { "fecha": "2026-11-03", "titulo": "Páginas para buscar en Google y novedades", "cambios": ["Páginas propias para el tipo de cambio, la inflación, la tasa líder, las remesas, los combustibles, la canasta básica, los cursos y las tasas de inversión.", "Esta página de novedades.", "Mejoras de accesibilidad: salto al contenido y foco visible."] },
-  { "fecha": "2026-12-30", "titulo": "Guatemala, al día", "cambios": ["Pestaña nueva, Fechas: cierres de bancos en los próximos 7 días, horarios especiales, asuetos, pagos e impuestos, clases, salario mínimo y teléfonos de emergencia.", "En Hoy ves si hay aviso de cierre de bancos, lo que viene en el calendario y las noticias importantes.", "Noticias ya no es solo de economía: avisos para tu día, Guatemala, dinero y mundo, tres veces al día."] },
-  { "fecha": "2026-12-30", "titulo": "Más visual", "cambios": ["Calendario por meses con cierres de bancos, asuetos, pagos y clases marcados.", "Diseño nuevo: letra más clara y los datos en grande.", "Gráficas en los indicadores y en el salario mínimo."] },
-  { "fecha": "2026-12-30", "titulo": "Al abrir ya sabes qué toca hoy", "cambios": ["Una frase te dice si los bancos abren y qué se vence.", "Convierte dólares y quetzales en la portada, sin buscar.", "Mis pagos: anota tu luz, tu agua o tu tarjeta y mira cuántos días faltan. Se guarda solo en tu celular.", "Recordatorios para el calendario de tu celular en pagos, asuetos y clases.", "Fotos de Guatemala que cambian con la hora: amanecer, día, tarde y noche.", "Desliza el dedo por la gráfica del dólar para ver el valor de cada día."] }
+  {
+    "fecha": "2026-11-03",
+    "titulo": "La app existe",
+    "cambios": [
+      "Cuatro pestañas: Hoy, Noticias, Invertir y Aprende.",
+      "Se instala en el celular y funciona sin internet con lo último que viste.",
+      "Páginas de Acerca de, Contacto, Privacidad y Aviso legal."
+    ]
+  },
+  {
+    "fecha": "2026-11-03",
+    "titulo": "Tipo de cambio automático",
+    "cambios": [
+      "El dólar del Banco de Guatemala se actualiza solo dos veces al día.",
+      "Gráfica de 7 días, 1 mes y 1 año, y cambio frente a ayer.",
+      "Convertidor rápido de dólares a quetzales."
+    ]
+  },
+  {
+    "fecha": "2026-11-03",
+    "titulo": "Indicadores y dato del día",
+    "cambios": [
+      "Inflación, tasa líder, remesas, combustibles y canasta básica, con fuente y fecha.",
+      "\"¿Qué significa esto?\" en cada indicador.",
+      "Un dato del día distinto, calculado con cifras reales."
+    ]
+  },
+  {
+    "fecha": "2026-11-03",
+    "titulo": "Noticias explicadas",
+    "cambios": [
+      "Cada mañana, 5 noticias económicas de Guatemala y 3 del mundo.",
+      "Resumen de dos frases y \"¿Cómo te afecta?\", con enlace al medio.",
+      "Archivo de los últimos 30 días."
+    ]
+  },
+  {
+    "fecha": "2026-11-03",
+    "titulo": "Invertir sin jerga",
+    "cambios": [
+      "Seis opciones reales en Guatemala explicadas: qué son, riesgo y quién las supervisa.",
+      "Tasas de plazo fijo y ahorro de bancos y cooperativas con fecha y fuente.",
+      "Bonos del Tesoro para personas, cuatro calculadoras y señales de estafa."
+    ]
+  },
+  {
+    "fecha": "2026-11-03",
+    "titulo": "Tres cursos gratis",
+    "cambios": [
+      "Tu primer presupuesto, Sal de deudas y Empieza a invertir con poco.",
+      "Quince lecciones cortas con repaso; el avance se guarda en tu celular."
+    ]
+  },
+  {
+    "fecha": "2026-11-03",
+    "titulo": "Resumen para compartir",
+    "cambios": [
+      "Botón Compartir en el tipo de cambio y en cada noticia.",
+      "Resumen diario listo para WhatsApp e imagen del día."
+    ]
+  },
+  {
+    "fecha": "2026-11-03",
+    "titulo": "Páginas para buscar en Google y novedades",
+    "cambios": [
+      "Páginas propias para el tipo de cambio, la inflación, la tasa líder, las remesas, los combustibles, la canasta básica, los cursos y las tasas de inversión.",
+      "Esta página de novedades.",
+      "Mejoras de accesibilidad: salto al contenido y foco visible."
+    ]
+  },
+  {
+    "fecha": "2026-12-30",
+    "titulo": "Guatemala, al día",
+    "cambios": [
+      "Pestaña nueva, Fechas: cierres de bancos en los próximos 7 días, horarios especiales, asuetos, pagos e impuestos, clases, salario mínimo y teléfonos de emergencia.",
+      "En Hoy ves si hay aviso de cierre de bancos, lo que viene en el calendario y las noticias importantes.",
+      "Noticias ya no es solo de economía: avisos para tu día, Guatemala, dinero y mundo, tres veces al día."
+    ]
+  },
+  {
+    "fecha": "2026-12-30",
+    "titulo": "Más visual",
+    "cambios": [
+      "Calendario por meses con cierres de bancos, asuetos, pagos y clases marcados.",
+      "Diseño nuevo: letra más clara y los datos en grande.",
+      "Gráficas en los indicadores y en el salario mínimo."
+    ]
+  },
+  {
+    "fecha": "2026-12-30",
+    "titulo": "Al abrir ya sabes qué toca hoy",
+    "cambios": [
+      "Una frase te dice si los bancos abren y qué se vence.",
+      "Convierte dólares y quetzales en la portada, sin buscar.",
+      "Mis pagos: anota tu luz, tu agua o tu tarjeta y mira cuántos días faltan. Se guarda solo en tu celular.",
+      "Recordatorios para el calendario de tu celular en pagos, asuetos y clases.",
+      "Fotos de Guatemala que cambian con la hora: amanecer, día, tarde y noche.",
+      "Desliza el dedo por la gráfica del dólar para ver el valor de cada día."
+    ]
+  },
+  {
+    "fecha": "2026-12-30",
+    "titulo": "Préstamos, avisos del momento y videos",
+    "cambios": [
+      "Calcula la cuota de un préstamo y cuánto pagas de interés en total.",
+      "Cuánto cobra cada banco por su tarjeta clásica y por préstamos para casa, con fuente y fecha.",
+      "Pasando ahora: calles cerradas, choques que traban el paso, cortes y clima. Se revisa cada hora y cada aviso se quita solo.",
+      "Tres videos de medio minuto que se entienden sin audio."
+    ]
+  }
 ]

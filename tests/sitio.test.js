@@ -64,7 +64,7 @@ test('la página principal descarga menos de 150 KB sin imágenes (comprimida, c
 });
 
 test('el cron de noticias de wrangler.jsonc es el mismo que reconoce el Worker', () => {
-  const cron = /CRON_NOTICIAS = '([^']+)'/.exec(readFileSync(join(raiz, 'src/worker.js'), 'utf8'))[1];
+  const cron = /CRON_CADA_HORA = '([^']+)'/.exec(readFileSync(join(raiz, 'src/worker.js'), 'utf8'))[1];
   const crons = JSON.parse(/"crons": (\[[^\]]+\])/.exec(readFileSync(join(raiz, 'wrangler.jsonc'), 'utf8'))[1]);
   assert.ok(crons.includes(cron));
   assert.equal(crons.length, 3);

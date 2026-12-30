@@ -1,7 +1,8 @@
 // Al cambio — lógica del navegador. El HTML de Hoy, Noticias, Fechas e Invertir sale de /render.js, el mismo
 // módulo que usa el Worker para mandar la página ya llena (los elementos llegan con data-ssr).
-import { colores, escena, escenaHoy, escenaNoticias, escenaFechas, escenaInvertir, creditoFoto, fotoDelDia, horaLocal, momento, esc, q, pct, fechaCorta, fechaDia, ico, graficaSvg, escalaGrafica, tarjetaTipoCambio, convertidorHtml, textoCambio, indicadoresHtml, datoDelDiaHtml, noticiasHtml, titularesHtml, agendaHtml, proximos, proximosHtml, avisoHoy, fechasHtml, hoyGuatemala, opcionesHtml, tasasHtml, bonosHtml, estafasHtml, verificarHtml } from '/render.js';
+import { colores, escena, escenaHoy, escenaNoticias, escenaFechas, escenaInvertir, creditoFoto, fotoDelDia, horaLocal, momento, esc, q, pct, fechaCorta, fechaDia, ico, graficaSvg, escalaGrafica, tarjetaTipoCambio, convertidorHtml, textoCambio, indicadoresHtml, datoDelDiaHtml, noticiasHtml, titularesHtml, agendaHtml, proximos, proximosHtml, avisoHoy, fechasHtml, hoyGuatemala, opcionesHtml, tasasHtml, bonosHtml, estafasHtml, verificarHtml, avisosHtml, prestamosHtml, resultadoPrestamo, juntas } from '/render.js';
 import { proximoPago, enlacesRecordatorio } from '/pagos.js';
+import { prestamo, saldarTarjeta } from '/prestamo.js';
 
 (function () {
   'use strict';
@@ -143,6 +144,16 @@ import { proximoPago, enlacesRecordatorio } from '/pagos.js';
     if (!yaVino('card-tipo-cambio')) { cardTc.innerHTML = tarjetaTipoCambio(null); cardTc.removeAttribute('aria-busy'); }
   });
 
+  // ─── Avisos del momento: se piden al abrir y al volver a la app, y los vencidos se quitan solos ───
+  var avisos = null;
+  function pintarAvisos() { if (avisos) $('card-avisos').innerHTML = avisosHtml(avisos); }
+  function pedirAvisos() { json('/api/avisos').then(function (r) { avisos = r; pintarAvisos(); }).catch(function () {}); }
+  if ($('card-avisos')) {
+    pedirAvisos();
+    setInterval(pintarAvisos, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) pedirAvisos(); });
+  }
+
   // ─── Indicadores y dato del día ───
   if (!yaVino('lista-indicadores')) json('/api/indicadores').then(function (r) { $('lista-indicadores').innerHTML = indicadoresHtml(r); }).catch(function () { $('lista-indicadores').innerHTML = indicadoresHtml(null); });
   if (!yaVino('card-dato-del-dia')) json('/api/dato-del-dia').then(function (r) { $('card-dato-del-dia').innerHTML = datoDelDiaHtml(r); }).catch(function () { $('card-dato-del-dia').innerHTML = datoDelDiaHtml(null); });
@@ -262,6 +273,41 @@ import { proximoPago, enlacesRecordatorio } from '/pagos.js';
     guardarPagos(leerPagos().filter(function (p) { return p.id !== editando; }));
     hojaPago.close(); pintarProximos(); recado('Pago borrado');
   });
+
+  // ─── Préstamos ───
+  var tiposPrestamo = null, contado = false;
+  json('/api/prestamos').then(function (p) {
+    tiposPrestamo = p.promedios.filas;
+    if (!yaVino('tabla-tarjetas')) {
+      var t = prestamosHtml(p);
+      $('prestamos-promedios').innerHTML = t.promedios; $('tabla-tarjetas').innerHTML = t.tarjetas; $('tabla-vivienda').innerHTML = t.vivienda;
+      $('prestamos-antes').innerHTML = t.antes; $('prestamos-derechos').innerHTML = t.derechos;
+    }
+  }).catch(function () {});
+  function calcPrestamo() {
+    var monto = num('p1-monto'), tasa = num('p1-tasa'), meses = Math.floor(num('p1-meses') || 0);
+    $('p1-resultado').innerHTML = resultadoPrestamo(monto && tasa !== null && meses >= 1 && meses <= 600 ? prestamo({ monto: monto, tasaAnual: tasa, meses: meses }) : null, monto, meses);
+  }
+  function calcTarjeta() {
+    var saldo = num('p2-saldo'), tasa = num('p2-tasa'), pago = num('p2-pago'), out = $('p2-resultado');
+    if (!saldo || tasa === null || !pago) { out.innerHTML = '<p class="calc__texto">Escribe cuánto debes, la tasa y cuánto pagas.</p>'; return; }
+    var r = saldarTarjeta({ saldo: saldo, tasaMensual: tasa, pago: pago });
+    if (!r) { out.innerHTML = '<div class="calc__grande calc__grande--mal">Nunca terminas</div><p class="calc__texto">Solo de interés te cobran ' + q(saldo * tasa / 100) + ' al mes. Con ' + q(pago) + ' la deuda no baja.</p>'; return; }
+    var mas = saldarTarjeta({ saldo: saldo, tasaMensual: tasa, pago: pago * 1.5 });
+    out.innerHTML = juntas('<div class="calc__grande">' + r.meses + (r.meses === 1 ? ' mes' : ' meses') + '</div><p class="calc__texto">Pagas ' + q(r.intereses) + ' solo de interés, si ya no usas la tarjeta.' +
+      (mas && r.intereses - mas.intereses > 1 ? ' Con ' + q(pago * 1.5, 0) + ' al mes terminas en ' + mas.meses + ' y te ahorras ' + q(r.intereses - mas.intereses) + '.' : '') + '</p>' +
+      partida(saldo, r.intereses, 'parte--mal') + leyenda([['parte--base', 'Lo que debes'], ['parte--mal', 'Intereses']]));
+  }
+  $('calc-prestamo').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tipo]'); if (!b || !tiposPrestamo) return;
+    var t = tiposPrestamo.filter(function (x) { return x.id === b.getAttribute('data-tipo'); })[0]; if (!t) return;
+    $('p1-monto').value = t.monto; $('p1-tasa').value = t.tasa; $('p1-meses').value = t.meses;
+    this.querySelectorAll('[data-tipo]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    calcPrestamo();
+  });
+  $('calc-prestamo').addEventListener('input', function () { calcPrestamo(); if (!contado) { contado = true; evento('prestamo_calculado'); } });
+  $('calc-tarjeta').addEventListener('input', calcTarjeta);
+  calcPrestamo(); calcTarjeta();
 
   // ─── Invertir ───
   if (!yaVino('lista-opciones')) {
@@ -401,8 +447,30 @@ import { proximoPago, enlacesRecordatorio } from '/pagos.js';
   function barra(a) { return '<div class="progreso" role="progressbar" aria-label="Avance" aria-valuenow="' + a.pct + '" aria-valuemin="0" aria-valuemax="100"><div class="progreso__relleno" style="width:' + a.pct + '%"></div></div>'; }
 
   var FOTO_CURSO = { presupuesto: 'frutas', deudas: 'camino', invertir: 'cafe' };
+  // Videos de un minuto: solo se descargan al tocar, y se dice cuánto pesan
+  var videos = [];
+  function videosHtml() {
+    if (!videos.length) return '';
+    return '<h2 class="titulo-seccion">En un minuto</h2><p class="texto-2 mb-md">Videos con letras grandes. No necesitas audio.</p><div class="riel riel--videos" tabindex="0" role="region" aria-label="Videos cortos, se deslizan de lado">' + videos.map(function (v) {
+      return '<article><button class="mini-video" data-video="' + esc(v.id) + '" aria-label="Ver video: ' + esc(v.titulo) + '"><img src="/videos/' + esc(v.id) + '.webp" alt="" loading="lazy" width="360" height="640"><span class="mini-video__ver">' + ico('tocar') + '</span></button><h3 class="mini-video__tit">' + esc(v.titulo) + '</h3><p class="meta">' + v.segundos + ' s · ' + v.mb.toFixed(1) + ' MB</p></article>';
+    }).join('') + '</div>';
+  }
+  function abrirVideo(id) {
+    var v = videos.filter(function (x) { return x.id === id; })[0]; if (!v) return;
+    var d = $('hoja-video'), caja = $('video-caja');
+    caja.innerHTML = '<video src="/videos/' + esc(v.id) + '.mp4" poster="/videos/' + esc(v.id) + '.webp" controls autoplay muted playsinline></video>';
+    $('video-titulo').textContent = v.titulo; $('video-texto').textContent = v.texto;
+    $('video-fuente').innerHTML = esc(v.fuente);
+    $('video-compartir').onclick = function () { compartir(v.titulo, v.titulo, location.origin + '/videos/' + v.id + '.mp4'); };
+    d.showModal(); evento('video_visto');
+  }
+  function cerrarVideo() { $('hoja-video').close(); }
+  $('hoja-video').addEventListener('close', function () { $('video-caja').innerHTML = ''; });
+  $('hoja-video').addEventListener('click', function (e) { if (e.target === this || e.target.closest('[data-cerrar-video]')) cerrarVideo(); });
+  $('aprende-vista').addEventListener('click', function (e) { var b = e.target.closest('[data-video]'); if (b) abrirVideo(b.getAttribute('data-video')); });
+
   function vistaCursos() {
-    var p = leerProgreso(), html = escena('xela', '<h1 class="titulo-pagina">Aprende</h1><p>Cursos cortos y gratuitos para tu dinero</p>');
+    var p = leerProgreso(), html = escena('xela', '<h1 class="titulo-pagina">Aprende</h1><p>Videos y cursos cortos para entender tu dinero</p>');
     var cont = null;
     for (var i = 0; i < cursosCache.length; i++) {
       var c = cursosCache[i], a = avance(c, p), tocado = p[c.id] && p[c.id].ultima;
@@ -412,6 +480,7 @@ import { proximoPago, enlacesRecordatorio } from '/pagos.js';
       var lec = leccionPorId(cont.c, cont.l);
       html += '<button class="tarjeta tarjeta--plana continuar" data-curso="' + cont.c.id + '" data-leccion="' + cont.l + '"><span class="continuar__eti">Continuar donde te quedaste</span><span class="continuar__tit">' + esc(cont.c.titulo) + ' · Lección ' + cont.l + ': ' + esc(lec.titulo) + '</span>' + barra(cont.a) + '</button>';
     }
+    html += videosHtml() + (videos.length ? '<h2 class="titulo-seccion">Cursos gratis</h2>' : '');
     for (var j = 0; j < cursosCache.length; j++) {
       var cu = cursosCache[j], av = avance(cu, p);
       html += '<button class="curso" data-curso="' + cu.id + '"><span class="lamina" style="' + colores(FOTO_CURSO[cu.id] || 'techos') + '"><img src="/fotos/' + (FOTO_CURSO[cu.id] || 'techos') + '.webp" alt="" loading="lazy"><span class="lamina__texto">' +
@@ -513,7 +582,7 @@ import { proximoPago, enlacesRecordatorio } from '/pagos.js';
 
   var autorCursos = 'Leo Marín';
   function pintarAprende(html) { document.getElementById('aprende-vista').innerHTML = html; }
-  fetch('/api/cursos').then(function (r) { return r.json(); }).then(function (d) { cursosCache = d.cursos; premiumCfg = d.premium || premiumCfg; autorCursos = d.autor || autorCursos; vistaCursos(); })
+  fetch('/api/cursos').then(function (r) { return r.json(); }).then(function (d) { cursosCache = d.cursos; videos = d.videos || []; premiumCfg = d.premium || premiumCfg; autorCursos = d.autor || autorCursos; vistaCursos(); })
     .catch(function (err) { console.error('Aprende:', err); pintarAprende(escena('xela', '<h1 class="titulo-pagina">Aprende</h1>') + '<p class="texto-2">No pudimos cargar los cursos. Inténtalo de nuevo con conexión.</p>'); });
 
   // ─── Instalar: barra pequeña sobre las pestañas, desde la segunda visita ───
