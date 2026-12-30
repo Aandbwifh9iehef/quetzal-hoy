@@ -80,6 +80,11 @@
 - 30 dic 2026 (fase 14): los pagos que anota la persona viven solo en su celular (`quetzal-hoy:pagos`). El
   recordatorio va a Google Calendar o a un archivo `.ics` que arma el Worker sin guardar nada
   (`/recordatorio.ics`), porque los avisos push piden cuentas y permisos.
+- 30 dic 2026 (fase 15, revisión antes de publicar): el service worker copiaba la respuesta tarde y no guardaba
+  nada, así que sin internet solo salía la página del día de instalación; arreglado (v30). Los pagos propios ya
+  se ven aunque el calendario guardado sea de otro día (`calendarioAlDia`). Los montos aceptan "10,000", "12,5",
+  "Q50" y "1 000" (`leerNumero`). "Atrás" regresa a Hoy en vez de salirse. Los avisos exigen una vía para
+  "bloqueo", "cierre" y "desvío", e incluyen interrupciones de agua y luz.
 - 30 dic 2026 (fase 14): el límite de 150 KB de la portada ahora se mide comprimido, como viaja (unos 79 KB).
 - 30 dic 2026 (fase 13): el dólar se muestra a dos decimales, con la referencia exacta debajo. La gráfica
   abre en 1 mes y su escala mínima bajó de Q0.05 a Q0.02; el rango va escrito para no exagerar.

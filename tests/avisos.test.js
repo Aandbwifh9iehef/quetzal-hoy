@@ -75,3 +75,12 @@ test('la pantalla quita los vencidos, dice hace cuánto y avisa si está atrasad
   assert.equal(avisosHtml({ revisado: null, avisos: [] }), '');
   assert.equal(haceCuanto('2026-12-30T20:29:30Z', AHORA.getTime()), 'hace un momento');
 });
+
+test('titulares reales del 14 al 30 de diciembre y falsos amigos', () => {
+  const tipo = (titulo) => tipoAviso({ titulo, descripcion: '' });
+  assert.equal(tipo('Empagua anuncia interrupción del servicio de agua en cinco zonas de la capital por mantenimiento'), 'servicio');
+  assert.equal(tipo('EEGSA anuncia mantenimientos programados: estos sectores tendrán interrupciones de energía eléctrica'), 'servicio');
+  assert.equal(tipo('Precaución: camión quedó varado en ruta al Atlántico'), 'choque');
+  assert.equal(tipo('Paso a desnivel de la calzada Roosevelt estará cerrado por trabajos'), 'cierre');
+  for (const t of ['Congreso: diputados denuncian bloqueo a la reforma', 'Bloqueo de cuentas a exfuncionario por lavado', 'Investigan desvío de fondos en municipalidad', 'Tormenta política por la elección de magistrados', 'Apagón deja sin luz a millones en Cuba', 'Controlan incendio en barranco utilizado como basurero en zona 7']) assert.equal(tipo(t), null, t);
+});

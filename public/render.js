@@ -431,10 +431,20 @@ export const semanaHtml = (cal) =>
   }).join('') + '</ol>';
 function avisoSemana(cal) {
   const f = cal.semana.slice(1).filter((d) => AVISO_BANCO[d.estado]).map((d) => `El ${diaLargo(d.fecha)}, ${AVISO_BANCO[d.estado]}.`);
-  return f.length ? f.join(' ') : 'Sin cierres en los próximos 7 días.';
+  return f.length ? f.join(' ') : `Sin cierres en los próximos ${cal.semana.length} días.`;
 }
 
 const fechaDato = (x) => { const [, num, mes] = fechaDia(x.fecha).split(' '); return `<span class="dato">${num} ${mes}</span>`; };
+
+// Sin conexión puede quedar guardado el calendario de otro día. Se corre a hoy en vez de tirarlo:
+// las fechas siguen siendo ciertas, y los pagos que anotó la persona nunca dejan de verse
+export function calendarioAlDia(cal, hoy) {
+  if (cal?.hoy === hoy) return cal;
+  if (!cal) return { hoy, semana: [], pagos: [], clases: [], asuetos: { dias: [] } };
+  const semana = cal.semana.filter((d) => d.fecha >= hoy);
+  const siguen = (l) => l.filter((x) => (x.hasta ?? x.fecha) >= hoy);
+  return { ...cal, hoy, semana: semana[0]?.fecha === hoy && semana.length > 1 ? semana : [], pagos: siguen(cal.pagos), clases: siguen(cal.clases), asuetos: { ...cal.asuetos, dias: siguen(cal.asuetos.dias) } };
+}
 
 // La portada contesta lo primero que uno necesita saber. Desde las 6 de la tarde habla de mañana
 const BANCOS_ABREN = { normal: 'abren normal', mediodia: 'cierran a mediodía', posible: 'podrían cerrar', cerrado: 'no abren', finde: 'abren con horario de fin de semana' };
@@ -459,7 +469,7 @@ export const avisoHoy = (lista, hoy) => {
 };
 export const escenaHoy = (cal, hoy, hora) => {
   const id = fotoDelDia(hoy, hora);
-  return escena(id, `<h1 class="frase">${cal ? fraseBancos(cal, hora) : 'Guatemala, al día'}</h1><p class="escena__aviso" id="aviso-hoy">${cal ? avisoHoy(proximos(cal), hoy) : ''}</p>`, { alta: true, extra: ` data-dia="${hoy}" data-momento="${momento(hora)}"` });
+  return escena(id, `<h1 class="frase">${cal?.semana.length ? fraseBancos(cal, hora) : 'Guatemala, al día'}</h1><p class="escena__aviso" id="aviso-hoy">${cal ? avisoHoy(proximos(cal), hoy) : ''}</p>`, { alta: true, extra: ` data-dia="${hoy}" data-momento="${momento(hora)}"` });
 };
 
 const botonRecordar = (x) => `<button class="btn-campana" data-recordar="${x.fecha}" data-titulo="${esc(x.titulo)}"${x.dia ? ` data-dia="${x.dia}"` : ''} aria-label="Recordarme: ${esc(x.titulo)}">${ico('campana')}</button>`;
@@ -468,10 +478,10 @@ const faltan = (fecha, hoy) => {
   return n > 1 || n < -1 ? `<span class="prox__n"><b>${Math.abs(n)}</b> ${n < 0 ? 'días tarde' : 'días'}</span>` : `<span class="prox__n prox__n--ya"><b>${cuando(fecha, hoy)}</b></span>`;
 };
 export function proximosHtml(cal, propios = []) {
-  if (!cal) return '<h2 class="titulo-seccion">Lo que viene</h2><p class="texto-2 mt-sm">No pudimos cargar las fechas.</p>';
+  const lista = proximos(cal, propios);
   return (
     `<div class="entre"><h2 class="titulo-seccion">Lo que viene</h2><button class="btn-suave" id="btn-agregar-pago">${ico('mas')}Mi pago</button></div>` +
-    '<ul class="prox">' + proximos(cal, propios).map((x) =>
+    '<ul class="prox">' + lista.map((x) =>
       `<li${diasEntre(cal.hoy, x.fecha) < 0 ? ' class="prox--tarde"' : ''}>${faltan(x.fecha, cal.hoy)}` +
       (x.id
         ? `<button class="prox__que" data-editar="${esc(x.id)}">${esc(x.titulo)}<span>${fechaDia(x.fecha)}${x.monto ? ' · ' + q(x.monto) : ' · tu pago'}</span></button><button class="btn-campana btn-pagado" data-pagado="${esc(x.id)}" aria-label="Ya pagué ${esc(x.titulo)}">${ico('check')}</button>`
@@ -479,16 +489,18 @@ export function proximosHtml(cal, propios = []) {
       (x.fecha > cal.hoy ? botonRecordar(x) : '<i></i>') + '</li>'
     ).join('') + '</ul>' +
     (propios.length ? '' : '<p class="texto-2 mt-md">Anota tu luz, tu agua o tu tarjeta y aquí verás cuántos días faltan. Se guarda solo en este celular.</p>') +
+    (lista.length > propios.length ? '' : '<p class="texto-2 mt-md">Sin conexión no pudimos cargar las demás fechas.</p>') +
     `<a class="btn-texto" href="#fechas">Ver calendario y fuentes${ico('adelante')}</a>`
   );
 }
 
 export function agendaHtml(cal) {
-  if (!cal) return '<h2 class="titulo-seccion">Bancos</h2><p class="texto-2 mt-sm">No pudimos cargar las fechas.</p>';
+  if (!cal?.semana.length) return '<h2 class="titulo-seccion">Bancos</h2><p class="texto-2 mt-sm">No pudimos cargar las fechas.</p>';
   return `<h2 class="titulo-seccion">Bancos esta semana</h2>${semanaHtml(cal)}<p class="texto-2 mt-md">${avisoSemana(cal)}</p>`;
 }
 
 export function bancosHtml(cal) {
+  if (!cal.semana.length) return '<p class="texto-2">Sin conexión no pudimos cargar los horarios de esta semana.</p>';
   const avisos = cal.semana.filter((d) => d.estado !== 'normal' && d.estado !== 'finde');
   return (
     semanaHtml(cal) + (avisos.length ? '<div class="filas mt-lg">' : '') +
@@ -579,7 +591,7 @@ export function fechasHtml(cal) {
   return (
     h('f-calendario', 'Calendario') + mesesHtml(cal) +
     '<div class="columnas"><div class="col">' +
-    h('f-bancos', 'Bancos en los próximos 7 días') + bancosHtml(cal) + especialesHtml(cal) +
+    h('f-bancos', cal.semana.length ? `Bancos en los próximos ${cal.semana.length} días` : 'Bancos') + bancosHtml(cal) + especialesHtml(cal) +
     h('f-pagos', 'Pagos e impuestos') + pagosHtml(cal) +
     '</div><div class="col">' +
     h('f-asuetos', `Asuetos ${cal.asuetos.anio}`) + asuetosHtml(cal) +

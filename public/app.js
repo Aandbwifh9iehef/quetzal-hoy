@@ -1,8 +1,8 @@
 // Al cambio — lógica del navegador. El HTML de Hoy, Noticias, Fechas e Invertir sale de /render.js, el mismo
 // módulo que usa el Worker para mandar la página ya llena (los elementos llegan con data-ssr).
-import { colores, escena, escenaHoy, escenaNoticias, escenaFechas, escenaInvertir, creditoFoto, fotoDelDia, horaLocal, momento, esc, q, pct, fechaCorta, fechaDia, ico, graficaSvg, escalaGrafica, tarjetaTipoCambio, convertidorHtml, textoCambio, indicadoresHtml, datoDelDiaHtml, noticiasHtml, titularesHtml, agendaHtml, proximos, proximosHtml, avisoHoy, fechasHtml, hoyGuatemala, opcionesHtml, tasasHtml, bonosHtml, estafasHtml, verificarHtml, avisosHtml, prestamosHtml, resultadoPrestamo, juntas } from '/render.js';
+import { colores, escena, escenaHoy, escenaNoticias, escenaFechas, escenaInvertir, creditoFoto, fotoDelDia, horaLocal, momento, esc, q, pct, fechaCorta, fechaDia, ico, graficaSvg, escalaGrafica, tarjetaTipoCambio, convertidorHtml, textoCambio, indicadoresHtml, datoDelDiaHtml, noticiasHtml, titularesHtml, agendaHtml, calendarioAlDia, proximos, proximosHtml, avisoHoy, fechasHtml, hoyGuatemala, opcionesHtml, tasasHtml, bonosHtml, estafasHtml, verificarHtml, avisosHtml, prestamosHtml, resultadoPrestamo, juntas } from '/render.js';
 import { proximoPago, enlacesRecordatorio } from '/pagos.js';
-import { prestamo, saldarTarjeta } from '/prestamo.js';
+import { prestamo, saldarTarjeta, leerNumero } from '/prestamo.js';
 
 (function () {
   'use strict';
@@ -16,7 +16,7 @@ import { prestamo, saldarTarjeta } from '/prestamo.js';
     evento('compartir');
     if (navigator.share) return navigator.share({ title: titulo, text: texto, url: url }).catch(function () {});
     var todo = texto + '\n' + url;
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(todo).then(function () { alert('Copiado. Pégalo en WhatsApp.'); });
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(todo).then(function () { recado('Copiado. Pégalo en WhatsApp'); });
     else prompt('Copia este texto:', todo);
   }
   window.compartirQH = compartir;
@@ -112,9 +112,8 @@ import { prestamo, saldarTarjeta } from '/prestamo.js';
   function iniciarConvertidor(d) {
     var usd = $('usd'), gtq = $('gtq'), tasa = d.valor;
     if (!usd) return;
-    function limpiar(v) { var n = parseFloat(String(v).replace(/,/g, '')); return isFinite(n) && n >= 0 ? n : null; }
     function ajustar() { [usd, gtq].forEach(function (c) { c.classList.toggle('conv--chica', c.value.length > 6); c.classList.toggle('conv--mini', c.value.length > 9); }); }
-    function pasar(de, a, f) { var n = limpiar(de.value); a.value = n === null ? '' : f(n).toFixed(2); ajustar(); }
+    function pasar(de, a, f) { var n = leerNumero(de.value); a.value = n === null ? '' : f(n).toFixed(2); ajustar(); }
     usd.addEventListener('input', function () { pasar(usd, gtq, function (n) { return n * tasa; }); });
     gtq.addEventListener('input', function () { pasar(gtq, usd, function (n) { return n / tasa; }); });
     [usd, gtq].forEach(function (c) { c.addEventListener('focus', function () { c.select(); }); });
@@ -203,11 +202,11 @@ import { prestamo, saldarTarjeta } from '/prestamo.js';
     if ($('aviso-hoy')) $('aviso-hoy').innerHTML = avisoHoy(proximos(calendario, mios), hoy);
   }
   json('/api/calendario').catch(function () { return null; }).then(function (cal) {
-    // Sin conexión puede llegar un calendario guardado de otro día: sus "hoy" y "mañana" ya no valen
-    calendario = cal && cal.hoy === hoy ? cal : null;
+    var otroDia = !cal || cal.hoy !== hoy;
+    calendario = calendarioAlDia(cal, hoy);
     if (esVieja || !yaVino('escena-hoy')) { $('escena-hoy').innerHTML = escenaHoy(calendario, hoy, hora); $('credito-hoy').innerHTML = creditoFoto(fotoDelDia(hoy, hora)); colorBarra(); }
-    if (cal && !yaVino('fechas-contenido')) { $('escena-fechas').innerHTML = escenaFechas(cal); $('fechas-contenido').innerHTML = fechasHtml(cal); }
-    if (!yaVino('card-agenda') || !calendario) { $('card-agenda').innerHTML = agendaHtml(calendario); $('card-proximos').innerHTML = proximosHtml(calendario); }
+    if (cal && (otroDia || !yaVino('fechas-contenido'))) { $('escena-fechas').innerHTML = escenaFechas(calendario); $('fechas-contenido').innerHTML = fechasHtml(calendario); }
+    if (!yaVino('card-agenda') || otroDia) { $('card-agenda').innerHTML = agendaHtml(calendario); $('card-proximos').innerHTML = proximosHtml(calendario); }
     if (leerPagos().length || !yaVino('card-proximos')) pintarProximos();
   });
 
@@ -326,7 +325,7 @@ import { prestamo, saldarTarjeta } from '/prestamo.js';
   }
 
   // Calculadoras (misma lógica que src/calculadoras.js)
-  function num(id) { var v = parseFloat(String(document.getElementById(id).value).replace(',', '.')); return isFinite(v) && v >= 0 ? v : null; }
+  function num(id) { return leerNumero(document.getElementById(id).value); }
   // Gráfica de calculadoras: lo que pones en neutro, los intereses en acento
   function columnas(saldos, aportes) {
     var n = saldos.length, pasos = Math.min(n, 12), max = saldos[n - 1] || 1, html = '';

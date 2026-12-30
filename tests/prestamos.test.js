@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { prestamo, saldarTarjeta } from '../src/calculadoras.js';
+import { leerNumero } from '../public/prestamo.js';
 import { prestamosHtml, resultadoPrestamo } from '../public/render.js';
 import { paginaPrestamos } from '../src/paginas.js';
 
@@ -44,4 +45,14 @@ test('cada video existe, pesa menos de 2 MB y dura menos de un minuto', () => {
     assert.ok(existsSync(new URL(`../public/videos/${v.id}.webp`, import.meta.url)));
     assert.ok(v.segundos < 60 && v.titulo && v.fuente);
   }
+});
+
+test('leerNumero entiende los montos como los escribe la gente', () => {
+  for (const [t, n] of [['1,000', 1000], ['10,000.50', 10000.5], ['1.000,50', 1000.5], ['12,5', 12.5], ['1 000', 1000], ['Q50', 50], ['Q 1,234,567', 1234567], ['18.8%', 18.8], ['.5', 0.5], ['0', 0], ['', null], ['abc', null], ['-5', null], ['.', null], ['1.2.3', null]]) assert.equal(leerNumero(t), n, t);
+});
+
+test('el service worker saca la copia antes de entregar la respuesta', () => {
+  const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
+  assert.equal(sw.match(/\.clone\(\)/g).length, 1);
+  assert.doesNotMatch(sw, /then\([^\n]*clone\(\)/);
 });

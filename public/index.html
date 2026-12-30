@@ -149,9 +149,9 @@
               <button type="button" data-tipo="vivienda" aria-pressed="false">Casa</button>
             </div>
             <div class="calc__campos calc__campos--tres">
-              <label class="campo"><span>Cuánto pides (Q)</span><input type="number" inputmode="decimal" id="p1-monto" value="10000" min="1" step="any"></label>
-              <label class="campo"><span>Tasa al año (%)</span><input type="number" inputmode="decimal" id="p1-tasa" value="18.8" min="0" step="any"></label>
-              <label class="campo"><span>Meses</span><input type="number" inputmode="numeric" id="p1-meses" value="24" min="1" step="1"></label>
+              <label class="campo"><span>Cuánto pides (Q)</span><input type="text" inputmode="decimal" autocomplete="off" id="p1-monto" value="10000"></label>
+              <label class="campo"><span>Tasa al año (%)</span><input type="text" inputmode="decimal" autocomplete="off" id="p1-tasa" value="18.8"></label>
+              <label class="campo"><span>Meses</span><input type="text" inputmode="numeric" autocomplete="off" id="p1-meses" value="24"></label>
             </div>
             <div class="calc__resultado" id="p1-resultado" aria-live="polite"></div>
             <p class="meta mt-md" id="p1-nota">Empieza con la tasa promedio de los bancos. Cambia por la que te ofrecieron. No incluye seguros ni comisiones.</p>
@@ -176,9 +176,9 @@
           <h2 class="titulo-seccion" id="tarjetas">Cuánto tardas en pagar la tarjeta</h2>
           <div class="calc" id="calc-tarjeta">
             <div class="calc__campos calc__campos--tres">
-              <label class="campo"><span>Cuánto debes (Q)</span><input type="number" inputmode="decimal" id="p2-saldo" value="5000" min="1" step="any"></label>
-              <label class="campo"><span>Tasa al mes (%)</span><input type="number" inputmode="decimal" id="p2-tasa" value="5" min="0" step="any"></label>
-              <label class="campo"><span>Pagas al mes (Q)</span><input type="number" inputmode="decimal" id="p2-pago" value="400" min="1" step="any"></label>
+              <label class="campo"><span>Cuánto debes (Q)</span><input type="text" inputmode="decimal" autocomplete="off" id="p2-saldo" value="5000"></label>
+              <label class="campo"><span>Tasa al mes (%)</span><input type="text" inputmode="decimal" autocomplete="off" id="p2-tasa" value="5"></label>
+              <label class="campo"><span>Pagas al mes (Q)</span><input type="text" inputmode="decimal" autocomplete="off" id="p2-pago" value="400"></label>
             </div>
             <div class="calc__resultado" id="p2-resultado" aria-live="polite"></div>
           </div>
@@ -219,10 +219,10 @@
           <div class="tarjeta calc">
             <h3 class="titulo-tarjeta">Ahorro mensual con interés</h3>
             <div class="calc__campos">
-              <label class="campo"><span>Ahorras al mes (Q)</span><input type="number" inputmode="decimal" id="c1-aporte" value="500" min="0" step="any"></label>
-              <label class="campo"><span>Tasa anual (%)</span><input type="number" inputmode="decimal" id="c1-tasa" value="5" min="0" step="any"></label>
-              <label class="campo"><span>Meses</span><input type="number" inputmode="numeric" id="c1-meses" value="24" min="1" step="1"></label>
-              <label class="campo"><span>Ya tienes (Q)</span><input type="number" inputmode="decimal" id="c1-inicial" value="0" min="0" step="any"></label>
+              <label class="campo"><span>Ahorras al mes (Q)</span><input type="text" inputmode="decimal" autocomplete="off" id="c1-aporte" value="500"></label>
+              <label class="campo"><span>Tasa anual (%)</span><input type="text" inputmode="decimal" autocomplete="off" id="c1-tasa" value="5"></label>
+              <label class="campo"><span>Meses</span><input type="text" inputmode="numeric" autocomplete="off" id="c1-meses" value="24"></label>
+              <label class="campo"><span>Ya tienes (Q)</span><input type="text" inputmode="decimal" autocomplete="off" id="c1-inicial" value="0"></label>
             </div>
             <div class="calc__resultado" id="c1-resultado"></div>
           </div>
@@ -230,8 +230,8 @@
           <div class="tarjeta calc">
             <h3 class="titulo-tarjeta">Plazo fijo</h3>
             <div class="calc__campos">
-              <label class="campo"><span>Monto (Q)</span><input type="number" inputmode="decimal" id="c2-monto" value="10000" min="0" step="any"></label>
-              <label class="campo"><span>Tasa anual (%)</span><input type="number" inputmode="decimal" id="c2-tasa" value="5" min="0" step="any"></label>
+              <label class="campo"><span>Monto (Q)</span><input type="text" inputmode="decimal" autocomplete="off" id="c2-monto" value="10000"></label>
+              <label class="campo"><span>Tasa anual (%)</span><input type="text" inputmode="decimal" autocomplete="off" id="c2-tasa" value="5"></label>
               <label class="campo"><span>Días</span><select id="c2-dias"><option value="90">90</option><option value="180">180</option><option value="365" selected>365</option><option value="730">730</option></select></label>
             </div>
             <div class="calc__resultado" id="c2-resultado"></div>
@@ -240,9 +240,9 @@
           <div class="tarjeta calc">
             <h3 class="titulo-tarjeta">Si lo guardas en casa</h3>
             <div class="calc__campos">
-              <label class="campo"><span>Monto guardado (Q)</span><input type="number" inputmode="decimal" id="c3-monto" value="5000" min="0" step="any"></label>
-              <label class="campo"><span>Años</span><input type="number" inputmode="numeric" id="c3-anios" value="3" min="1" step="1"></label>
-              <label class="campo"><span>Inflación anual (%)</span><input type="number" inputmode="decimal" id="c3-inflacion" value="3.75" min="0" step="any"></label>
+              <label class="campo"><span>Monto guardado (Q)</span><input type="text" inputmode="decimal" autocomplete="off" id="c3-monto" value="5000"></label>
+              <label class="campo"><span>Años</span><input type="text" inputmode="numeric" autocomplete="off" id="c3-anios" value="3"></label>
+              <label class="campo"><span>Inflación anual (%)</span><input type="text" inputmode="decimal" autocomplete="off" id="c3-inflacion" value="3.75"></label>
             </div>
             <div class="calc__resultado" id="c3-resultado"></div>
           </div>
@@ -250,10 +250,10 @@
           <div class="tarjeta calc">
             <h3 class="titulo-tarjeta">Meta de ahorro</h3>
             <div class="calc__campos">
-              <label class="campo"><span>Quiero juntar (Q)</span><input type="number" inputmode="decimal" id="c4-meta" value="20000" min="0" step="any"></label>
-              <label class="campo"><span>En cuántos meses</span><input type="number" inputmode="numeric" id="c4-meses" value="18" min="1" step="1"></label>
-              <label class="campo"><span>Tasa anual (%)</span><input type="number" inputmode="decimal" id="c4-tasa" value="4" min="0" step="any"></label>
-              <label class="campo"><span>Ya tienes (Q)</span><input type="number" inputmode="decimal" id="c4-inicial" value="0" min="0" step="any"></label>
+              <label class="campo"><span>Quiero juntar (Q)</span><input type="text" inputmode="decimal" autocomplete="off" id="c4-meta" value="20000"></label>
+              <label class="campo"><span>En cuántos meses</span><input type="text" inputmode="numeric" autocomplete="off" id="c4-meses" value="18"></label>
+              <label class="campo"><span>Tasa anual (%)</span><input type="text" inputmode="decimal" autocomplete="off" id="c4-tasa" value="4"></label>
+              <label class="campo"><span>Ya tienes (Q)</span><input type="text" inputmode="decimal" autocomplete="off" id="c4-inicial" value="0"></label>
             </div>
             <div class="calc__resultado" id="c4-resultado"></div>
           </div>
@@ -351,7 +351,7 @@
 // tenga guardada una versión vieja de app.js (pasó el 22 nov 2026).
 (function () {
   var TABS = ['hoy', 'noticias', 'fechas', 'invertir', 'aprende'];
-  function cambiarTab(tab) {
+  function cambiarTab(tab, sinHistorial) {
     var btn = document.getElementById('nav-' + tab), sec = document.getElementById('tab-' + tab);
     if (!btn || !sec) return;
     for (var i = 0; i < TABS.length; i++) {
@@ -362,7 +362,13 @@
     sec.classList.add('activa');
     btn.classList.add('activo');
     btn.setAttribute('aria-selected', 'true');
-    if (history.replaceState) history.replaceState(null, '', tab === 'hoy' ? location.pathname + location.search : '#' + tab);
+    // El botón "atrás" del celular regresa a Hoy en vez de salirse de la app
+    if (!sinHistorial && history.replaceState) {
+      var enHoy = !location.hash, desdeHoy = history.state && history.state.desdeHoy;
+      if (tab === 'hoy' && desdeHoy) history.back();
+      else if (tab !== 'hoy' && enHoy) history.pushState({ desdeHoy: true }, '', '#' + tab);
+      else history.replaceState(history.state, '', tab === 'hoy' ? location.pathname + location.search : '#' + tab);
+    }
     window.scrollTo(0, 0);
     document.dispatchEvent(new Event('pestana'));
   }
@@ -373,9 +379,12 @@
       if (b) b.addEventListener('click', function () { cambiarTab(t); });
     })(TABS[i]);
   }
+  window.addEventListener('popstate', function () {
+    if (!location.hash && !document.getElementById('tab-hoy').classList.contains('activa')) cambiarTab('hoy', true);
+  });
   function desdeHash() {
     var h = (location.hash || '').replace('#', '');
-    if (TABS.indexOf(h) >= 0) cambiarTab(h);
+    if (TABS.indexOf(h) >= 0) cambiarTab(h, true);
   }
   desdeHash();
   window.addEventListener('hashchange', desdeHash);

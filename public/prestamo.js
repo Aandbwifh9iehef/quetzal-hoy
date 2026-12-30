@@ -20,3 +20,14 @@ export function saldarTarjeta({ saldo, tasaMensual, pago }) {
   while (debe > 0.005 && meses < 1200) { debe = debe * (1 + r); const p = Math.min(pago, debe); debe -= p; total += p; meses++; }
   return { meses, total: redondear(total), intereses: redondear(total - saldo) };
 }
+
+// Lo que la gente escribe: "1,000", "1 000", "Q1,500.50", "12,5" y "1.000,50" se entienden igual que se leen
+export function leerNumero(texto) {
+  let t = String(texto).replace(/[Qq$%\s\u00a0]/g, '');
+  if (!/^[\d.,]*\d[\d.,]*$/.test(t)) return null;
+  const coma = t.lastIndexOf(','), punto = t.lastIndexOf('.');
+  if (coma > punto && (punto >= 0 || /^\d*,\d{1,2}$/.test(t))) t = t.replace(/\./g, '').replace(',', '.');
+  else t = t.replace(/,/g, '');
+  const n = Number(t);
+  return Number.isFinite(n) ? n : null;
+}
