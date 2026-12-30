@@ -17,7 +17,7 @@
 | U | Rediseño con Unslop | Hecha | 22 nov 2026 |
 | 11 | Nombre nuevo y colores del quetzal | Hecha | 22 nov 2026 |
 | 12 | Guatemala al día: bancos, fechas y noticias generales | Hecha | 30 dic 2026 |
-| 13 | Más visual: diseño claro y redondo | Lista, falta publicar | 30 dic 2026 |
+| 13 | Más visual: diseño claro y redondo | Hecha | 30 dic 2026 |
 
 ## Publicación
 - **La app está publicada:** https://hoy.compoundclub.fyi (también https://quetzal-hoy.academi-q1.workers.dev).
@@ -71,7 +71,7 @@
   redonda": fondo blanco, letra Outfit, un solo verde y los datos en grande. Ver `DISENO.md`.
 - 30 dic 2026 (fase 13): el dólar se muestra a dos decimales, con la referencia exacta debajo. La gráfica
   abre en 1 mes y su escala mínima bajó de Q0.05 a Q0.02; el rango va escrito para no exagerar.
-- 30 dic 2026 (fase 12): publicada desde la Mac de Raúl (versión `ff47002d`).
+- 30 dic 2026: publicadas desde la Mac de Raúl la fase 12 (versión `ff47002d`) y la fase 13 (`a348d615`).
 - 30 dic 2026 (fase 12): Raúl pidió que la app no fuera solo financiera. Lema nuevo: "Guatemala, al día".
   Pestaña Fechas con datos editoriales en `data/calendario.json`. Si un asueto cae entre semana y no hay
   aviso oficial para bancos, la app dice "Posible cierre", no "Cerrado".
