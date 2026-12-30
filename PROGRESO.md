@@ -16,6 +16,7 @@
 | 10 | App en Google Play | Hecha (lista para que Raúl la suba) | 3 nov 2026 |
 | U | Rediseño con Unslop | Hecha | 22 nov 2026 |
 | 11 | Nombre nuevo y colores del quetzal | Hecha | 22 nov 2026 |
+| 12 | Guatemala al día: bancos, fechas y noticias generales | Lista, falta publicar | 30 dic 2026 |
 
 ## Publicación
 - **La app está publicada:** https://hoy.compoundclub.fyi (también https://quetzal-hoy.academi-q1.workers.dev).
@@ -36,6 +37,9 @@
   14 días → producción. Guía completa en `android/README.md`.
 
 ## Rutina mensual (mantenimiento)
+- **Calendario** (`data/calendario.json`): pedir "revisa el calendario". Agregar los cierres de bancos que
+  publique la SIB (salen días antes de cada asueto; el calendario 2027 completo aún no existe), horarios
+  especiales con su `desde`/`hasta`, y en diciembre los asuetos y pagos del año siguiente.
 - Pedir a Claude Code: "revisa los indicadores" (tasa líder, inflación, combustibles, canasta: fuentes en
   `data/indicadores.json`) y "revisa las tasas de Invertir" (`data/inversiones.json`, tasas.gt y sitios).
 - Revisar `/api/noticias/uso` (neuronas) y `/api/eventos` (uso de la app) de vez en cuando.
@@ -61,6 +65,17 @@
   "abc123XYZ_-"`). La lección lo mostrará arriba del texto. Mientras no haya video, se ve el texto completo.
 
 ## Decisiones
+- 30 dic 2026 (fase 12): Raúl pidió que la app no fuera solo financiera. Lema nuevo: "Guatemala, al día".
+  Pestaña Fechas con datos editoriales en `data/calendario.json`. Si un asueto cae entre semana y no hay
+  aviso oficial para bancos, la app dice "Posible cierre", no "Cerrado".
+- 30 dic 2026 (fase 12): noticias en cuatro secciones (avisos, guatemala, dinero, mundo), 6:00, 12:00 y
+  18:00, con un solo cron para no gastar otro del plan gratis. Lo ya resumido no vuelve a gastar IA. El
+  archivo viejo (guatemala y mundo) se sigue viendo.
+- 30 dic 2026 (fase 12): "hoy" se calcula con la hora de Guatemala; antes era UTC y cambiaba a las 18:00.
+- 30 dic 2026 (fase 12): Día del Ejército 2027 el lunes 28 de junio (se corre por ley); algunos medios
+  ponen el 30. No se puso el fin de clases de colegios privados porque las fuentes no coinciden.
+- 30 dic 2026 (fase 12): los RSS de DW general y BBC Mundo no se pudieron probar desde el entorno. Si uno
+  falla, los demás siguen y el error queda en el log del cron.
 - 3 nov 2026: nombre de trabajo "Quetzal Hoy", subdominio hoy.compoundclub.fyi. Se puede cambiar en site.config.json.
 - 3 nov 2026: empezar como web instalable (PWA) en Cloudflare Workers; app de Play Store al final.
 - 3 nov 2026 (fase 1): paleta verde quetzal (`#1B4332` primario, `#52B788` secundario, `#F4A261` acento),

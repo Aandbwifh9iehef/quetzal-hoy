@@ -1,4 +1,5 @@
 import { textoCambio } from './compartir.js';
+import { bancosHtml, especialesHtml, pagosHtml, asuetosHtml, clasesHtml, salarioHtml, fechaDia } from '../public/render.js';
 
 // Páginas HTML servidas por el Worker (indexables): indicadores, cursos, comparador, novedades
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -113,6 +114,7 @@ export function plantilla({ titulo, descripcion, ruta, cuerpo, jsonLd = [], noin
   <nav class="nav-inferior" aria-label="Navegación principal">
     <a class="nav-btn" href="/#hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Hoy</a>
     <a class="nav-btn" href="/#noticias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>Noticias</a>
+    <a class="nav-btn" href="/#fechas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>Fechas</a>
     <a class="nav-btn" href="/#invertir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></svg>Invertir</a>
     <a class="nav-btn" href="/#aprende"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Aprende</a>
   </nav>
@@ -185,6 +187,34 @@ ${fuenteHtml(ind)}
   return plantilla({ titulo: seo.titulo, descripcion: `${ind.nombre} en Guatemala: ${VALOR_IND[clave](ind)} (${ind.periodo}). Qué significa para tu bolsillo, con fuente y fecha.`, ruta: seo.ruta, cuerpo, config, migas: [{ nombre: ind.nombre, ruta: seo.ruta }] });
 }
 
+export const FECHAS_SEO = {
+  bancos: { ruta: '/bancos-abiertos-hoy', nombre: 'Bancos', titulo: 'Bancos abiertos hoy en Guatemala: cierres y horarios especiales' },
+  asuetos: { ruta: '/asuetos-guatemala', nombre: 'Asuetos', titulo: 'Asuetos en Guatemala' },
+  pagos: { ruta: '/fechas-de-pago-guatemala', nombre: 'Fechas de pago', titulo: 'Fechas de pago en Guatemala: aguinaldo, Bono 14 e impuestos' },
+  salario: { ruta: '/salario-minimo-guatemala', nombre: 'Salario mínimo', titulo: 'Salario mínimo en Guatemala' }
+};
+
+// Las mismas piezas de la pestaña Fechas, cada una en su página para quien llega desde Google
+export function paginaFechas(clave, cal, config) {
+  const seo = FECHAS_SEO[clave];
+  const hoy = cal.semana[0];
+  const anio = clave === 'asuetos' ? ` ${cal.asuetos.anio}` : clave === 'salario' ? ` ${cal.salario.anio}` : '';
+  const titulo = seo.titulo + anio;
+  const texto = {
+    bancos: [`Hoy, ${fechaDia(hoy.fecha)}: ${hoy.titulo.toLowerCase()}. ${hoy.detalle}`, `<h2>Próximos 7 días</h2>${bancosHtml(cal)}${especialesHtml(cal)}`],
+    asuetos: ['Los días de descanso con goce de salario que vienen, con los que se corren a lunes.', asuetosHtml(cal)],
+    pagos: ['Hasta cuándo te pueden pagar tus prestaciones, cuándo vencen los impuestos más comunes y cuándo empiezan las clases.', `${pagosHtml(cal)}<h2>Clases</h2>${clasesHtml(cal)}`],
+    salario: [`Lo mínimo que se paga al mes en ${cal.salario.anio}, por actividad y lugar de trabajo.`, salarioHtml(cal)]
+  }[clave];
+  const otras = Object.entries(FECHAS_SEO).filter(([k]) => k !== clave).map(([, o]) => `<li><a href="${o.ruta}">${esc(o.titulo)}</a></li>`).join('');
+  const cuerpo = `<h1>${esc(titulo)}</h1>
+<p class="lede mb-md">${esc(texto[0])}</p>
+${texto[1]}
+<h2>También te puede servir</h2>
+<ul>${otras}</ul>`;
+  return plantilla({ titulo, descripcion: `${texto[0]} Con fuente y fecha de cada dato.`, ruta: seo.ruta, cuerpo, config, migas: [{ nombre: seo.nombre, ruta: seo.ruta }] });
+}
+
 export function paginaCursos(cursos, config) {
   const cuerpo = `<h1>Cursos gratis de finanzas personales en Guatemala</h1>
 <p class="lede">Tres cursos cortos, de cinco lecciones cada uno, para ordenar tu dinero sin palabras complicadas. Escritos por ${esc(config.autor)}.</p>
@@ -246,6 +276,7 @@ export function rutasSitemap(cursos) {
   const fijas = [
     { ruta: '/', prioridad: '1.0', freq: 'daily' },
     ...Object.values(INDICADORES_SEO).map((s) => ({ ruta: s.ruta, prioridad: '0.9', freq: 'daily' })),
+    ...Object.values(FECHAS_SEO).map((s) => ({ ruta: s.ruta, prioridad: '0.9', freq: 'daily' })),
     { ruta: '/invertir-en-guatemala', prioridad: '0.8', freq: 'weekly' },
     { ruta: '/cursos', prioridad: '0.8', freq: 'monthly' },
     { ruta: '/novedades', prioridad: '0.4', freq: 'monthly' },
@@ -271,7 +302,7 @@ function num(n) { return Number(n ?? 0).toLocaleString('en-US'); }
 function bloqueMetricas(m) {
   const e = m.eventos ?? {};
   return `<div class="metricas">
-<div class="metrica"><span class="metrica__n">${num(m.contenido.noticiasPorDia)}</span><span>noticias explicadas cada día</span></div>
+<div class="metrica"><span class="metrica__n">${num(m.contenido.noticiasPorDia)}</span><span>noticias al día, con enlace a su fuente</span></div>
 <div class="metrica"><span class="metrica__n">${num(m.contenido.indicadores)}</span><span>indicadores con fuente</span></div>
 <div class="metrica"><span class="metrica__n">${num(m.contenido.lecciones)}</span><span>lecciones en ${num(m.contenido.cursos)} cursos</span></div>
 <div class="metrica"><span class="metrica__n">${num(m.contenido.entidadesTasas)}</span><span>bancos y cooperativas comparados</span></div>
@@ -286,9 +317,9 @@ function bloqueMetricas(m) {
 export function paginaAnunciate(config, metricas) {
   const correo = config.anunciate?.correo || config.contacto;
   const cuerpo = `<h1>Anúnciate en ${esc(config.nombre)}</h1>
-<p class="lede">${esc(config.nombre)} es la app gratuita de información financiera para guatemaltecos comunes: el dólar de hoy, los indicadores que mueven la economía, noticias explicadas en sencillo, comparación de opciones para invertir y cursos de finanzas personales. Todo desde el celular, en español de Guatemala.</p>
+<p class="lede">${esc(config.nombre)} es la app gratuita para estar al día en Guatemala: noticias importantes resumidas, cierres de bancos, asuetos y fechas de pago, el dólar de hoy, los indicadores de la economía, comparación de opciones para invertir y cursos de finanzas personales. Todo desde el celular, en español de Guatemala.</p>
 <h2>A quién llegas</h2>
-<p>Personas que quieren entender su dinero: quien recibe remesas, quien está pagando una tarjeta, quien busca dónde poner sus primeros Q5,000, quien quiere aprender a hacer un presupuesto. La app está hecha para usarse desde el celular, con pocos datos.</p>
+<p>Personas que quieren saber qué pasa y cómo les afecta: quien revisa si abre el banco, quien recibe remesas, quien está pagando una tarjeta, quien busca dónde poner sus primeros Q5,000, quien quiere aprender a hacer un presupuesto. La app está hecha para usarse desde el celular, con pocos datos.</p>
 <h2>Lo que mide la app</h2>
 ${bloqueMetricas(metricas)}
 <h2>Formas de participar</h2>
@@ -351,7 +382,7 @@ export function paginaMediaKit(config, metricas) {
   <div class="mk__cab">${SIGNO.replace('class="marca__signo" ', '')}<div><h1>${esc(config.nombre)} · Media kit</h1><div class="texto-2">${esc(config.tagline)} · ${esc(config.dominio)}</div></div></div>
   <button class="btn-principal" onclick="window.print()">Imprimir o guardar como PDF</button>
   <h2>Qué es</h2>
-  <p>App web gratuita e instalable en el celular con información financiera para guatemaltecos comunes: tipo de cambio del día (Banguat), ${num(metricas.contenido.indicadores)} indicadores con fuente y fecha, ${num(metricas.contenido.noticiasPorDia)} noticias económicas explicadas cada mañana, comparador de opciones para invertir (${num(metricas.contenido.entidadesTasas)} bancos y cooperativas) con calculadoras, y ${num(metricas.contenido.cursos)} cursos de finanzas personales (${num(metricas.contenido.lecciones)} lecciones). Todo en español de Guatemala, sin jerga. Autor: ${esc(config.autor)}.</p>
+  <p>App web gratuita e instalable en el celular para estar al día en Guatemala: cierres de bancos, asuetos y fechas de pago, tipo de cambio del día (Banguat), ${num(metricas.contenido.indicadores)} indicadores con fuente y fecha, ${num(metricas.contenido.noticiasPorDia)} noticias resumidas al día, comparador de opciones para invertir (${num(metricas.contenido.entidadesTasas)} bancos y cooperativas) con calculadoras, y ${num(metricas.contenido.cursos)} cursos de finanzas personales (${num(metricas.contenido.lecciones)} lecciones). Todo en español de Guatemala, sin jerga. Autor: ${esc(config.autor)}.</p>
   <h2>Audiencia</h2>
   <p>Personas en Guatemala que quieren entender su dinero: receptores de remesas, quienes pagan tarjetas o préstamos, ahorradores que buscan dónde poner sus primeros quetzales, y gente que quiere aprender a presupuestar. Está hecha para celulares con datos móviles: la página principal pesa menos de 150 KB sin contar imágenes.</p>
   <h2>Cifras (medidas por la app, al ${fechaCorta(metricas.desde)})</h2>

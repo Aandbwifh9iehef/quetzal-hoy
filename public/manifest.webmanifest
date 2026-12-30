@@ -1,7 +1,7 @@
 {
-  "name": "Al cambio — Tu dinero, explicado",
+  "name": "Al cambio — Guatemala, al día",
   "short_name": "Al cambio",
-  "description": "Tipo de cambio, noticias económicas de Guatemala explicadas en sencillo, comparador de inversiones y cursos de finanzas.",
+  "description": "Bancos abiertos hoy, asuetos y fechas de pago, noticias importantes de Guatemala resumidas, el precio del dólar y cursos para tu dinero.",
   "lang": "es-GT",
   "start_url": "/?source=pwa",
   "scope": "/",

@@ -1,4 +1,4 @@
-const CACHE = 'quetzal-hoy-v25';
+const CACHE = 'quetzal-hoy-v26';
 const PRECACHE = [
   '/',
   '/styles.css',

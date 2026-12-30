@@ -1,5 +1,5 @@
 {
-  "nota": "Solo se usa el titular, la descripción corta del RSS y el enlace. Nunca se copia el texto de la nota ni sus imágenes. Cada noticia enlaza a la nota original con el nombre del medio. Revisado el 3 de noviembre de 2026.",
+  "nota": "Solo se usa el titular, la descripción corta del RSS y el enlace. Nunca se copia el texto de la nota ni sus imágenes. Cada noticia enlaza a la nota original con el nombre del medio. Revisado el 30 de diciembre de 2026: se agregaron fuentes generales para que la app no sea solo de economía.",
   "fuentes": [
     {
       "id": "prensalibre",
@@ -13,7 +13,7 @@
       "id": "republica",
       "nombre": "República",
       "region": "guatemala",
-      "url": "https://republica.gt/economia/feed/",
+      "url": "https://republica.com/economia/feed",
       "seccionEconomica": true,
       "terminos": "RSS público de la sección Economía; solo titular + enlace."
     },
@@ -23,7 +23,7 @@
       "region": "guatemala",
       "url": "https://lahora.gt/feed/",
       "seccionEconomica": false,
-      "terminos": "RSS general; se filtra por palabras clave económicas. Solo titular + enlace."
+      "terminos": "RSS general; se reparte en avisos, país y dinero por palabras clave. Solo titular + enlace."
     },
     {
       "id": "banguat",
@@ -32,6 +32,30 @@
       "url": "https://www.banguat.gob.gt/rss.xml",
       "seccionEconomica": true,
       "terminos": "Comunicados oficiales de acceso público."
+    },
+    {
+      "id": "republicageneral",
+      "nombre": "República",
+      "region": "guatemala",
+      "url": "https://republica.com/feed",
+      "seccionEconomica": false,
+      "terminos": "RSS público general; solo titular + enlace."
+    },
+    {
+      "id": "crn",
+      "nombre": "CRN Noticias",
+      "region": "guatemala",
+      "url": "https://crnnoticias.com/feed/",
+      "seccionEconomica": false,
+      "terminos": "RSS público general; solo titular + enlace."
+    },
+    {
+      "id": "emisoras",
+      "nombre": "Emisoras Unidas",
+      "region": "guatemala",
+      "url": "https://emisorasunidas.com/feed/",
+      "seccionEconomica": false,
+      "terminos": "RSS público general; solo titular + enlace."
     },
     {
       "id": "elpais",
@@ -48,6 +72,22 @@
       "url": "https://rss.dw.com/xml/rss-sp-eco",
       "seccionEconomica": true,
       "terminos": "RSS público de Deutsche Welle en español; solo titular + enlace."
+    },
+    {
+      "id": "dwgeneral",
+      "nombre": "DW",
+      "region": "mundo",
+      "url": "https://rss.dw.com/xml/rss-sp-all",
+      "seccionEconomica": false,
+      "terminos": "RSS público de Deutsche Welle en español; solo titular + enlace."
+    },
+    {
+      "id": "bbc",
+      "nombre": "BBC Mundo",
+      "region": "mundo",
+      "url": "https://feeds.bbci.co.uk/mundo/rss.xml",
+      "seccionEconomica": false,
+      "terminos": "RSS público; solo titular + enlace."
     }
   ]
 }

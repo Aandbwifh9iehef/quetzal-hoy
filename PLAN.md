@@ -276,3 +276,20 @@ Criterios de terminado:
 - [x] Capturas antes y después en `docs/fase-11/`.
 - [x] Publicado y comprobado en la URL en vivo.
 
+
+## Fase 12 — Guatemala al día
+**Objetivo:** que la app deje de ser solo financiera. Pedido de Raúl el 30 dic 2026: noticias importantes,
+horarios especiales de los bancos y algo bastante completo.
+
+Tareas:
+- Pestaña Fechas: bancos en 7 días, horarios especiales, pagos, asuetos, clases, salario mínimo, teléfonos.
+- Hoy: estado de los bancos, próximas fechas y noticias importantes.
+- Noticias en cuatro secciones, tres veces al día, con medios generales.
+- Páginas para Google: bancos abiertos hoy, asuetos, fechas de pago y salario mínimo.
+- Indicadores al día y textos de la app que ya no digan que es solo de dinero.
+
+Criterios de terminado:
+- [x] `npm test` pasa.
+- [x] Cada fecha tiene fuente y enlace; lo que no es oficial no se afirma.
+- [x] Capturas a 390 y 1280 px en claro y oscuro, sin errores en consola.
+- [ ] Publicado y comprobado en la URL en vivo.

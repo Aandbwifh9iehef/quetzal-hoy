@@ -43,7 +43,7 @@ render('og-image.png', 1200, 630, `
     <svg width="112" height="112" viewBox="0 0 32 32">${signo(PAPEL)}</svg>
     <div style="font-size:84px;font-weight:600;letter-spacing:-0.01em">${config.nombre}</div>
   </div>
-  <div style="font-size:46px;line-height:1.28;font-weight:400;max-width:960px;position:relative">¿A cómo está el cambio? El dólar de hoy, la economía explicada y cursos para tu dinero</div>
+  <div style="font-size:46px;line-height:1.28;font-weight:400;max-width:960px;position:relative">Si abre el banco, qué fecha viene, qué pasó hoy y a cómo está el dólar</div>
   <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid rgba(247,244,236,.25);padding-top:28px;font-size:32px;position:relative">
     <span style="color:${ORO};font-weight:600">${config.dominio}</span>
     <span>Gratis, desde el celular</span>
@@ -58,7 +58,7 @@ const destacado = `
     <svg width="96" height="96" viewBox="0 0 32 32">${signo(PAPEL)}</svg>
     <div style="font-size:76px;font-weight:600;letter-spacing:-0.01em">${config.nombre}</div>
   </div>
-  <div style="font-size:38px;line-height:1.3;max-width:840px;position:relative">¿A cómo está el cambio? El dólar de hoy y tu dinero, explicado</div>
+  <div style="font-size:38px;line-height:1.3;max-width:840px;position:relative">Bancos, fechas, noticias y el dólar de hoy</div>
 </div>`;
 const rutaDestacado = join(tmp, 'destacado.html');
 writeFileSync(rutaDestacado, `<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Figtree;src:url('file://${fuente}') format('woff2');font-weight:400 600}html,body{margin:0;width:1024px;height:500px;overflow:hidden}</style></head><body>${destacado}</body></html>`);

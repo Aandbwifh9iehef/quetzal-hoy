@@ -102,13 +102,20 @@ en texto secundario. El rojo de marca vive solo en el logo; como color de signif
   datos de Banguat") van al lado en `.meta`, nunca dentro del sello. En JS: `sello(fuente, fecha, url)`
   en `public/app.js` y en `src/paginas.js`.
 - **Cabecera** (`.cabecera`): neutra, sobre el fondo; logo en color y nombre en texto. En escritorio
-  lleva las cuatro pestañas (la activa en jade sobre `--acento-suave`).
+  lleva las cinco pestañas (la activa en jade sobre `--acento-suave`).
 - **Tarjeta** (`.tarjeta`): `--superficie`, borde `--linea`, radio 12, relleno 16 (20 en escritorio).
   Sin sombra. Variantes: `.tarjeta--tc` (jade, texto crema) y `.tarjeta--plana` (`--superficie-2`,
   "Continuar donde te quedaste"). El dato del día es una tarjeta normal.
 - **Ícono en columna** (`.con-icono`): ícono de línea de 20 px, sin fondo, en su propia columna a la
   izquierda (indicadores en `--texto-2`, cursos en acento). En noticias va en línea con el tema y el sello.
 - **Punto de riesgo** (`.punto--bajo|medio|alto`): 8 px en jade, dorado o rojo junto a "Riesgo …".
+  Los bancos usan el mismo punto: jade = horario normal, dorado = mediodía o posible cierre, rojo =
+  cerrado, `--neutro` (gris) = fin de semana. Siempre con el estado escrito al lado.
+- **Agenda** (`#card-agenda`): tarjeta normal en Hoy con el estado de los bancos y las 4 fechas que
+  siguen. Fecha en columna de 88 px (`.agenda__dia`). Siempre dice el día ("mié 30 dic"), nunca solo
+  "hoy", porque la página puede verse sin internet otro día.
+- **Fila con fecha** (`.fecha` dentro de `.fila`): fecha a la izquierda, título y detalle a la derecha.
+- **Titular** (`.titular`): titular con su ícono de tema y su sello, en filas dentro de Hoy.
 - **Botón principal** (`.btn-principal`): fondo acento, 48 px de alto, radio 8, peso 500. Uno por
   pantalla o por bloque.
 - **Botón secundario** (`.btn-secundario`): transparente con borde `--linea-fuerte`. Para Compartir,
@@ -117,7 +124,7 @@ en texto secundario. El rojo de marca vive solo en el logo; como color de signif
 - **Fila** (`.filas` > `.fila`): listas dentro de una sola tarjeta con separadores finos:
   indicadores, opciones, tasas, señales de estafa, lecciones. Nombre a la izquierda, valor a la
   derecha alineado.
-- **Barra inferior** (`.nav-inferior`): 4 pestañas con ícono de 22 px y texto de 13 px; la activa en
+- **Barra inferior** (`.nav-inferior`): 5 pestañas con ícono de 22 px y texto de 13 px; la activa en
   jade con una pastilla `--acento-suave` detrás del ícono.
 - **Gráfica del dólar** (`graficaSvg` en `public/render.js`): línea crema de 2 px, rejilla de 3 líneas,
   etiquetas en mono 13 px, punto de hoy dorado. El eje nunca muestra menos de **Q0.05** para no
@@ -144,7 +151,7 @@ quetzal y la punta dorada de la pluma. Los íconos y la imagen para redes se gen
 Sí:
 - Fuente y fecha de cada dato en un sello.
 - Un solo bloque de color fuerte en Hoy: la tarjeta del dólar.
-- El HTML de Hoy, Noticias e Invertir sale de `public/render.js`: lo usa el Worker para mandar la
+- El HTML de Hoy, Noticias, Fechas e Invertir sale de `public/render.js`: lo usa el Worker para mandar la
   portada ya llena (SEO) y el navegador para actualizar. No dupliques ese HTML en otro lado.
 - Frases en tipo oración, sin punto final en títulos, botones y etiquetas.
 - Comparaciones con referencia en palabras: "Q 0.0116 más que ayer", "más que el 3 nov".

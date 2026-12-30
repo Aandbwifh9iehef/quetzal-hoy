@@ -3,8 +3,9 @@
 > Nombre: **Al cambio** desde la Fase 11 (antes "Quetzal Hoy"; se puede cambiar en `site.config.json`; nunca escribas el nombre a mano en el código).
 
 ## Qué es
-Una app web instalable en el celular (PWA) de información financiera centrada en Guatemala:
-tipo de cambio del día, indicadores, noticias explicadas en lenguaje sencillo, comparador de
+Una app web instalable en el celular (PWA) para estar al día en Guatemala (desde la
+Fase 12 ya no es solo financiera): cierres de bancos, asuetos, fechas de pago, noticias importantes en
+lenguaje sencillo, tipo de cambio, indicadores, comparador de
 opciones de inversión, calculadoras y cursos en video. Público: guatemaltecos comunes, desde el
 celular, muchos con datos móviles limitados. Todo en español de Guatemala.
 

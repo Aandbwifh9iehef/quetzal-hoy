@@ -18,3 +18,9 @@ export function diasDesde(fecha, hoy = new Date()) {
   if (Number.isNaN(d.getTime())) return null;
   return Math.floor((hoy - d) / 86_400_000);
 }
+
+// Fecha de Guatemala (UTC-6 todo el año, sin horario de verano). Con la fecha UTC, desde las
+// 6 de la tarde la app ya decía que era mañana.
+export function fechaGuatemala(ahora = new Date()) {
+  return new Date(ahora.getTime() - 6 * 3600_000).toISOString().slice(0, 10);
+}

@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { escalaGrafica, cambioPeriodo, graficaSvg, temaNoticia, tarjetaNoticia, contenidoPortada, RANGO_MINIMO } from '../public/render.js';
+import { escalaGrafica, cambioPeriodo, graficaSvg, temaNoticia, tarjetaNoticia, contenidoPortada, noticiasHtml, principales, hoyGuatemala, RANGO_MINIMO } from '../public/render.js';
 import { anotarAntiguedad } from '../src/indicadores.js';
 import { construirRespuesta } from '../src/tipo-cambio.js';
+import { construirCalendario } from '../src/calendario.js';
 
 const leer = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
 const serie = (vals) => vals.map((v, i) => ({ fecha: `2026-11-${String(16 + i).padStart(2, '0')}`, valor: v }));
@@ -51,12 +52,38 @@ test('el contenido de la portada llena Hoy, Noticias e Invertir sin "Cargando"',
     hoy, tipoCambio, noticias,
     indicadores: { indicadores: anotarAntiguedad(leer('data/indicadores.json').indicadores, hoy) },
     dato: { fecha: hoy, dato: { titulo: 'Dato', texto: 'Texto.', fuente: 'Banguat' } },
-    inversiones: leer('data/inversiones.json')
+    inversiones: leer('data/inversiones.json'),
+    calendario: construirCalendario(leer('data/calendario.json'), hoy)
   });
-  for (const id of ['card-tipo-cambio', 'lista-indicadores', 'card-dato-del-dia', 'noticias-contenido', 'lista-opciones', 'tabla-plazo-fijo', 'tabla-ahorro', 'card-bonos', 'lista-estafas', 'lista-verificar']) {
+  for (const id of ['card-tipo-cambio', 'lista-indicadores', 'card-dato-del-dia', 'card-agenda', 'fechas-contenido', 'titulares-hoy', 'noticias-contenido', 'lista-opciones', 'tabla-plazo-fijo', 'tabla-ahorro', 'card-bonos', 'lista-estafas', 'lista-verificar']) {
     assert.ok(piezas[id] && piezas[id].length > 50, `falta ${id}`);
     assert.doesNotMatch(piezas[id], /Cargando|undefined|NaN/, id);
   }
   assert.match(piezas['card-tipo-cambio'], /class="sello"/, 'el dólar lleva su sello');
   assert.match(piezas['noticias-contenido'], /¿Cómo te afecta\?/);
+});
+
+test('temas que no son de dinero', () => {
+  const tema = (titulo) => temaNoticia({ titulo, medio: 'La Hora' }).nombre;
+  assert.equal(tema('Fiscal Cecilio Recinos sufre segundo atentado en Suchitepéquez'), 'Justicia y seguridad');
+  assert.equal(tema('Clima en Guatemala para Año Nuevo 2027: ¿qué pronostica el Insivumeh?'), 'Clima');
+  assert.equal(tema('TSE definirá por sorteo las posiciones en papeletas electorales'), 'Política');
+  assert.equal(temaNoticia({ titulo: 'Algo sin palabras conocidas', medio: 'BBC Mundo' }).nombre, 'Mundo');
+});
+
+test('las noticias salen por sección, y los días viejos (solo guatemala y mundo) se siguen viendo', () => {
+  const n = (titulo) => ({ titulo, enlace: 'https://x.gt/' + titulo, medio: 'M', fecha: '2026-12-30T10:00:00Z' });
+  const nuevo = { disponible: true, fecha: '2026-12-30', generado: '2026-12-30T18:00:05Z', avisos: [n('a')], guatemala: [n('g'), n('g2')], dinero: [n('d')], mundo: [n('m')] };
+  const h = noticiasHtml(nuevo);
+  assert.equal(h.fecha, 'Actualizado el 30 dic 2026 a las 12:00');
+  for (const id of ['avisos', 'guatemala', 'dinero', 'mundo']) assert.match(h.contenido, new RegExp(`id="n-${id}"`));
+  assert.deepEqual(principales(nuevo).map((x) => x.titulo), ['g', 'a', 'd', 'm']);
+  const viejo = { disponible: true, fecha: '2026-11-22', guatemala: [n('g')], mundo: [n('m')] };
+  assert.doesNotMatch(noticiasHtml(viejo).contenido, /n-avisos|undefined/);
+  assert.equal(principales(viejo).length, 2);
+});
+
+test('hoy en Guatemala no cambia a las 6 de la tarde', () => {
+  assert.equal(hoyGuatemala(new Date('2026-12-31T02:00:00Z')), '2026-12-30');
+  assert.equal(hoyGuatemala(new Date('2026-12-31T06:00:00Z')), '2026-12-31');
 });

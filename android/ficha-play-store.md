@@ -4,25 +4,30 @@ Idioma: español (Guatemala) · Categoría: **Finanzas** · Gratis · Sin anunci
 
 ## Título (máx. 30)
 
-Al cambio: tu dinero, claro
+Al cambio: Guatemala, al día
 
 ## Descripción corta (máx. 80)
 
-Dólar de hoy, noticias explicadas, dónde invertir y cursos gratis. Sin jerga.
+Bancos abiertos, asuetos, noticias de Guatemala, dólar de hoy y cursos gratis.
 
 ## Descripción completa (máx. 4,000)
 
-Al cambio te explica tu dinero en español de Guatemala, sin palabras complicadas y sin vender nada.
+Al cambio te pone al día en Guatemala, sin palabras complicadas y sin vender nada.
 
 HOY
+• Si hay aviso de cierre de bancos, las fechas que vienen y las noticias importantes.
 • El tipo de cambio del dólar de hoy según el Banco de Guatemala, con gráfica de 7 días, 1 mes y 1 año, y cuánto subió o bajó frente a ayer.
 • Convertidor rápido de dólares a quetzales, ideal para remesas.
 • Los indicadores que mueven la economía: inflación, tasa líder, remesas, precio de la gasolina y canasta básica. Cada uno con su fuente, su fecha y un "¿Qué significa esto?" en dos frases.
 • Un dato del día calculado con cifras reales: por ejemplo, cuánto pierden Q1,000 guardados en casa con la inflación de hoy.
 
 NOTICIAS
-• Cada mañana, 5 noticias económicas de Guatemala y 3 del mundo, resumidas en dos frases y con un "¿Cómo te afecta?".
+• Avisos para tu día, Guatemala, dinero y mundo, resumidos en dos frases y actualizados tres veces al día.
 • Siempre con enlace a la nota original y el nombre del medio.
+
+FECHAS
+• Cierres de bancos en los próximos 7 días y horarios especiales.
+• Asuetos, aguinaldo, Bono 14, impuestos, inicio de clases, salario mínimo y teléfonos de emergencia, con su fuente.
 
 INVERTIR
 • Las seis opciones reales que tiene una persona en Guatemala (cuenta de ahorro, plazo fijo, cooperativa, Bonos del Tesoro, fondos y seguros con ahorro): qué son, desde cuánto, riesgo, liquidez y quién las supervisa.
@@ -34,7 +39,7 @@ APRENDE
 • Tres cursos gratuitos y cortos: Tu primer presupuesto, Sal de deudas y Empieza a invertir con poco. Quince lecciones de 3 a 4 minutos con repaso. Tu avance se guarda en tu celular.
 
 HECHA PARA GUATEMALA
-• Todos los números vienen de fuentes oficiales (Banguat, INE, MEM) y muestran su fecha. Nunca inventamos cifras.
+• Cada dato muestra su fuente y su fecha. Nunca inventamos cifras.
 • Pesa muy poco y funciona con datos móviles; lo último que viste queda disponible sin internet.
 • No pide cuenta, ni nombre, ni teléfono. No usa cookies de rastreo.
 • Modo claro y oscuro.

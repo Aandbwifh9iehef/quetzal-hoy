@@ -1,3 +1,5 @@
+import { fuenteCorta, principales } from '../public/render.js';
+
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
@@ -28,14 +30,22 @@ export function textoCambio(tc) {
 }
 
 export function seleccionarNoticias(noticias, n = 3) {
+  // Desde la Fase 12 hay secciones: una de cada una. Los días viejos: Guatemala primero, luego mundo
+  if (noticias?.dinero) return principales(noticias, n);
   const gt = noticias?.guatemala ?? [];
   const mundo = noticias?.mundo ?? [];
   const lista = [...gt.slice(0, n), ...mundo].slice(0, n);
   return lista;
 }
 
+// Solo si hoy o mañana hay cierre: un día normal no merece una línea
+export function avisoBancos(cal) {
+  const d = cal?.semana?.slice(0, 2).find((x) => ['cerrado', 'mediodia', 'posible'].includes(x.estado));
+  return d ? `${d.titulo.replace(/^Bancos /, '')} el ${fechaLarga(d.fecha)}${d.fuente ? ` (${fuenteCorta(d.fuente)})` : ''}` : '';
+}
+
 // Texto listo para pegar en WhatsApp: *negritas*, sin emojis, enlaces en línea propia
-export function textoResumen({ fecha, tipoCambio, noticias, dato, config }) {
+export function textoResumen({ fecha, tipoCambio, noticias, dato, calendario, config }) {
   const partes = [];
   partes.push(`*${config.nombre} — ${fechaLarga(fecha)}*`);
   partes.push('');
@@ -46,6 +56,9 @@ export function textoResumen({ fecha, tipoCambio, noticias, dato, config }) {
     partes.push(`Referencia Banguat, ${fechaLarga(tipoCambio.fecha).replace(/^\w+ /, '')}`);
     partes.push('');
   }
+
+  const bancos = avisoBancos(calendario);
+  if (bancos) { partes.push(`*Bancos:* ${bancos}`); partes.push(''); }
 
   const lista = seleccionarNoticias(noticias);
   if (lista.length) {
@@ -176,7 +189,7 @@ export function svgImagen({ fecha, tipoCambio, noticias, dato, config, formato =
   y = alto - (alto_ ? 150 : 110);
   partes.push(t(config.dominio, 40, c.acento, 600));
   y += 50;
-  partes.push(t(config.patrocinador ? `Te lo trae: ${config.patrocinador}` : 'Tu dinero, explicado · Gratis en el celular', 30, c.tinta2, 400));
+  partes.push(t(config.patrocinador ? `Te lo trae: ${config.patrocinador}` : `${config.tagline} · Gratis en el celular`, 30, c.tinta2, 400));
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${ancho}" height="${alto}" viewBox="0 0 ${ancho} ${alto}">${partes.join('\n')}</svg>`;
 }

@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { parsearRss, limpiarTexto } from '../src/rss.js';
-import { esFinanciera, puntuarFinanciera, quitarDuplicados, similitud, validarResumen, extraerCifras, actualizarNoticias, elegir, neuronasEstimadas, jsonDeRespuesta, MODELOS_IA, CLAVE_ULTIMO, CLAVE_INDICE, CLAVE_USO } from '../src/noticias.js';
+import { esFinanciera, puntuarFinanciera, quitarDuplicados, clasificar, quedaFuera, CUOTA, similitud, validarResumen, extraerCifras, actualizarNoticias, elegir, neuronasEstimadas, jsonDeRespuesta, MODELOS_IA, CLAVE_ULTIMO, CLAVE_INDICE, CLAVE_USO } from '../src/noticias.js';
 
 const fx = (n) => readFileSync(new URL(`./fixtures/rss/${n}.xml`, import.meta.url), 'utf8');
-const FUENTES = JSON.parse(readFileSync(new URL('../data/fuentes-noticias.json', import.meta.url), 'utf8')).fuentes;
+const TODAS = JSON.parse(readFileSync(new URL('../data/fuentes-noticias.json', import.meta.url), 'utf8')).fuentes;
+// Medios con copia real del 3 nov 2026 en tests/fixtures/rss
+const FUENTES = TODAS.filter((f) => existsSync(new URL(`./fixtures/rss/${f.id}.xml`, import.meta.url)));
 const AHORA = new Date('2026-11-03T12:00:00Z');
 
 function kvFalso(inicial = {}) {
@@ -87,13 +89,13 @@ test('quitarDuplicados detecta la misma noticia con titulares distintos (caso re
   assert.deepEqual(u.map((x) => x.enlace), ['https://pl/1', 'https://pl/3', 'https://ep/4']);
 });
 
-test('en Mundo no salen más de 2 noticias del mismo medio', async () => {
+test('en Mundo se reparte entre medios y se llena el cupo', async () => {
   const env = { DATA: kvFalso() };
   const r = await actualizarNoticias(env, { fuentes: FUENTES, fetchFn: fetchFixtures, ai: null, ahora: AHORA });
   const porMedio = {};
   for (const n of r.mundo) porMedio[n.medio] = (porMedio[n.medio] ?? 0) + 1;
   for (const m of Object.keys(porMedio)) assert.ok(porMedio[m] <= 2, m);
-  assert.equal(r.mundo.length, 3);
+  assert.equal(r.mundo.length, CUOTA.mundo);
 });
 
 test('elegir respeta el tope y el máximo por fuente', () => {
@@ -121,7 +123,7 @@ test('validarResumen descarta cifras inventadas, frases de más y textos vacíos
   assert.ok(extraerCifras('Q30.69 y 20,015.7').has('30.69'));
 });
 
-test('actualizarNoticias con fixtures reales: 5 de Guatemala, 3 del mundo, resúmenes validados y archivo', async () => {
+test('actualizarNoticias con fixtures reales: secciones, resúmenes validados y archivo', async () => {
   const env = { DATA: kvFalso() };
   // Por titular: la 1.ª inventa cifras; la 2.ª hace fallar a los dos modelos; la 3.ª falla en el
   // primer modelo y la resuelve el de respaldo (formato de OpenAI); el resto responde normal.
@@ -139,24 +141,27 @@ test('actualizarNoticias con fixtures reales: 5 de Guatemala, 3 del mundo, resú
     }
   };
   const r = await actualizarNoticias(env, { fuentes: FUENTES, fetchFn: fetchFixtures, ai, ahora: AHORA });
-  assert.equal(r.guatemala.length, 5);
-  assert.equal(r.mundo.length, 3);
+  const todas = Object.keys(CUOTA).flatMap((sec) => r[sec]);
+  for (const sec of Object.keys(CUOTA)) assert.ok(r[sec].length <= CUOTA[sec], `${sec}: ${r[sec].length}`);
+  assert.equal(r.dinero.length, CUOTA.dinero);
+  assert.equal(r.mundo.length, CUOTA.mundo);
   assert.deepEqual(r.errores, []);
-  assert.equal(r.guatemala[0].resumen, null, 'cifras inventadas → solo titular');
-  assert.equal(r.guatemala[1].resumen, null, 'IA caída → solo titular');
-  assert.ok(r.guatemala[3].resumen, 'resumen válido se conserva');
+  const de = (i) => todas.find((n) => n.titulo === orden[i]);
+  assert.equal(de(0).resumen, null, 'cifras inventadas → solo titular');
+  assert.equal(de(1).resumen, null, 'IA caída → solo titular');
+  assert.ok(de(2).resumen, 'si el primer modelo falla, resume el de respaldo');
+  assert.ok(de(3).resumen, 'resumen válido se conserva');
   assert.equal(r.uso.descartados, 1);
   assert.equal(r.uso.sinIa, 1);
   assert.match(r.uso.errorIa, /IA caída/, 'el error de la IA queda registrado');
-  assert.ok(r.guatemala[2].resumen, 'si el primer modelo falla, resume el de respaldo');
-  assert.equal(r.uso.resumenes, 6);
+  assert.equal(r.uso.resumenes, todas.length - 2);
   assert.ok(r.uso.neuronas > 0 && r.uso.neuronas < 200, `neuronas ${r.uso.neuronas}`);
-  for (const n of [...r.guatemala, ...r.mundo]) {
+  for (const n of todas) {
     assert.ok(!('descripcion' in n), 'no se guarda la descripción del medio');
     assert.ok(n.medio && n.enlace && n.titulo);
   }
-  const medios = new Set(r.guatemala.map((n) => n.medio));
-  assert.ok(medios.size >= 2, 'noticias de Guatemala de más de un medio');
+  const medios = new Set(r.dinero.map((n) => n.medio));
+  assert.ok(medios.size >= 2, 'noticias de más de un medio');
   assert.equal((await env.DATA.get(CLAVE_INDICE, 'json'))[0], '2026-11-03');
   assert.equal((await env.DATA.get(CLAVE_ULTIMO, 'json')).fecha, '2026-11-03');
   assert.ok(await env.DATA.get('noticias:2026-11-03'));
@@ -167,7 +172,7 @@ test('sin IA y con una fuente caída: solo titulares, sin romper', async () => {
   const env = { DATA: kvFalso({ [CLAVE_INDICE]: JSON.stringify(['2026-11-02']) }) };
   const fetchConCaida = async (url) => (url.includes('prensalibre') ? { ok: false, status: 500 } : fetchFixtures(url));
   const r = await actualizarNoticias(env, { fuentes: FUENTES, fetchFn: fetchConCaida, ai: null, ahora: AHORA });
-  assert.ok(r.guatemala.length >= 3);
+  assert.ok(r.guatemala.length + r.dinero.length >= 5);
   assert.ok(r.errores.some((e) => e.startsWith('prensalibre')));
   assert.ok(r.guatemala.every((n) => n.resumen === null));
   assert.equal(r.uso.neuronas, 0);
@@ -186,3 +191,39 @@ test('lee la respuesta de la IA en sus tres formatos', () => {
   assert.equal(jsonDeRespuesta({ choices: [{ message: { content: '' } }] }), null);
 });
 
+// Titulares reales del 28 al 30 de diciembre de 2026
+test('clasificar reparte entre avisos, país, dinero y mundo, y deja fuera deportes y opinión', () => {
+  const gt = { region: 'guatemala' };
+  const casos = [
+    ['avisos', 'Irtra anuncia que las reservaciones para Semana Santa 2027 ya están agotadas', ['Nacionales']],
+    ['avisos', 'Choque entre dos vehículos en el km 52 de la ruta al Atlántico provoca tránsito lento; habilitan reversible', ['Nacionales']],
+    ['avisos', 'Asuetos 2027 en Guatemala: calendario completo y fines de semana largos', ['Nacional']],
+    ['avisos', 'Más de 930 000 vehículos aún deben el impuesto de circulación', ['Actualidad']],
+    ['avisos', 'Clima en Guatemala para Año Nuevo 2027: ¿qué pronostica el Insivumeh?', ['Actualidad']],
+    ['guatemala', 'MP pide retirar inmunidad al juez Fredy Orellana', ['Actualidad']],
+    ['guatemala', 'TSE definirá por sorteo las posiciones en papeletas electorales', ['Actualidad']],
+    ['dinero', 'Precios de los combustibles cierran 2026 casi sin cambios: cuánto cuesta el galón', ['Economía']],
+    ['mundo', 'Trump y líderes latinoamericanos firman declaración conjunta sobre Cuba', ['Actualidad', 'Internacional']]
+  ];
+  for (const [seccion, titulo, categorias] of casos) assert.equal(clasificar({ titulo, descripcion: '', categorias }, gt)?.seccion, seccion, titulo);
+  for (const [titulo, categorias] of [
+    ['Matt Evans gana el premio al Gol del Año 2026 de Concacaf', ['Deportes']],
+    ['Los videojuegos más esperados de 2027: el regreso de tres sagas legendarias', ['LH Bienestar']],
+    ['El mundo se está dividiendo en bloques ¿Dónde queda Guatemala?', ['Opinión']]
+  ]) assert.ok(quedaFuera({ titulo, categorias }), titulo);
+});
+
+test('si ningún medio responde se conserva lo anterior, y lo ya resumido no gasta IA', async () => {
+  const env = { DATA: kvFalso() };
+  let llamadas = 0;
+  const ai = { async run(_, { messages }) { llamadas++; return { response: JSON.stringify({ resumen: /Titular: (.*)/.exec(messages[1].content)[1].replace(/"/g, '') + '.', afecta: '' }), usage: { prompt_tokens: 300, completion_tokens: 40 } }; } };
+  const primera = await actualizarNoticias(env, { fuentes: FUENTES, fetchFn: fetchFixtures, ai, ahora: AHORA });
+  const gastadas = llamadas;
+  assert.ok(gastadas > 5);
+  const segunda = await actualizarNoticias(env, { fuentes: FUENTES, fetchFn: fetchFixtures, ai, ahora: new Date(AHORA.getTime() + 3600_000) });
+  assert.ok(segunda.uso.reusados > 5);
+  assert.ok(llamadas - gastadas <= primera.uso.descartados + 2, 'solo se resume lo nuevo');
+  const caida = await actualizarNoticias(env, { fuentes: FUENTES, fetchFn: async () => ({ ok: false, status: 500 }), ai, ahora: new Date(AHORA.getTime() + 7200_000) });
+  assert.equal(caida.conservado, true);
+  assert.deepEqual((await env.DATA.get(CLAVE_ULTIMO, 'json')).dinero, segunda.dinero);
+});
