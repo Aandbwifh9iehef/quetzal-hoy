@@ -1,5 +1,5 @@
 // Genera el logo, los íconos de la app y la imagen para redes (og-image) con Chrome sin ventana.
-// Uso: node scripts/iconos.mjs   (colores de DISENO.md: verde hondo #06422f, crema #f7f4ec, rojo #c62d3a, oro #e9a81b)
+// Uso: node scripts/iconos.mjs   (la portada usa los colores de DISENO.md; el ícono conserva el quetzal)
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,11 +8,9 @@ import { join } from 'node:path';
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const raiz = new URL('..', import.meta.url).pathname;
 const config = JSON.parse(readFileSync(join(raiz, 'site.config.json'), 'utf8'));
-const ACENTO = '#0b7552';
+const ACENTO = '#087f50';
 const HONDO = '#06422f';
 const PAPEL = '#f7f4ec';
-const TINTA = '#14211b';
-const TINTA_2 = '#46534c';
 const ROJO = '#c62d3a';
 const ORO = '#e9a81b';
 
@@ -23,10 +21,10 @@ const iconoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><r
 writeFileSync(join(raiz, 'public/icon.svg'), iconoSvg);
 
 const tmp = mkdtempSync(join(tmpdir(), 'iconos-'));
-const fuente = join(raiz, 'public/fonts/figtree-latin.woff2');
+const fuente = join(raiz, 'public/fonts/outfit-latin.woff2');
 function render(nombre, ancho, alto, html) {
   const archivo = join(tmp, nombre.replace(/\//g, '-') + '.html');
-  writeFileSync(archivo, `<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Figtree;src:url('file://${fuente}') format('woff2');font-weight:400 600}html,body{margin:0;width:${ancho}px;height:${alto}px;overflow:hidden}</style></head><body>${html}</body></html>`);
+  writeFileSync(archivo, `<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Outfit;src:url('file://${fuente}') format('woff2');font-weight:400 600}html,body{margin:0;width:${ancho}px;height:${alto}px;overflow:hidden}</style></head><body>${html}</body></html>`);
   execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', `--window-size=${ancho},${alto}`, `--screenshot=${join(raiz, 'public', nombre)}`, 'file://' + archivo], { stdio: 'ignore' });
   console.log('public/' + nombre);
 }
@@ -36,32 +34,18 @@ render('icons/icon-192.png', 192, 192, cuadrado(192, 0.72));
 render('icons/icon-512.png', 512, 512, cuadrado(512, 0.72));
 render('icons/icon-512-maskable.png', 512, 512, cuadrado(512, 0.55));
 
-render('og-image.png', 1200, 630, `
-<div style="box-sizing:border-box;width:1200px;height:630px;background:${HONDO};padding:84px 96px;font-family:Figtree;color:${PAPEL};display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden">
-  <div style="position:absolute;right:-140px;top:-140px;width:560px;height:560px;opacity:.10;background:${PAPEL};-webkit-mask:url('file://${join(raiz, 'public/guilloche.svg')}') center/contain no-repeat"></div>
-  <div style="display:flex;align-items:center;gap:28px;position:relative">
-    <svg width="112" height="112" viewBox="0 0 32 32">${signo(PAPEL)}</svg>
-    <div style="font-size:84px;font-weight:600;letter-spacing:-0.01em">${config.nombre}</div>
-  </div>
-  <div style="font-size:46px;line-height:1.28;font-weight:400;max-width:960px;position:relative">Si abre el banco, qué fecha viene, qué pasó hoy y a cómo está el dólar</div>
-  <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid rgba(247,244,236,.25);padding-top:28px;font-size:32px;position:relative">
-    <span style="color:${ORO};font-weight:600">${config.dominio}</span>
-    <span>Gratis, desde el celular</span>
-  </div>
-</div>`);
+const portada = (ancho, alto, cifra) => `
+<div style="box-sizing:border-box;width:${ancho}px;height:${alto}px;background:#fff;color:#0c1210;padding:${alto * 0.12}px ${ancho * 0.075}px;font-family:Outfit;display:flex;flex-direction:column;justify-content:space-between">
+  <div style="font-size:${cifra}px;font-weight:500;letter-spacing:-.045em;line-height:1">${config.nombre}</div>
+  <div style="font-size:${cifra * 0.32}px;line-height:1.25;color:#56605b;max-width:22em">Si abre el banco, qué fecha viene, qué pasó hoy y a cómo está el dólar</div>
+  <div style="display:flex;gap:${cifra * 0.12}px;align-items:center"><span style="font-size:${cifra * 0.24}px;font-weight:600;color:${ACENTO};margin-right:auto">${config.dominio}</span>${['#087f50', '#087f50', '#d5eee2', '#fde4e1', '#f3f5f4', '#f3f5f4', '#087f50'].map((c) => `<i style="width:${cifra * 0.32}px;height:${cifra * 0.32}px;border-radius:50%;background:${c}"></i>`).join('')}</div>
+</div>`;
+render('og-image.png', 1200, 630, portada(1200, 630, 150));
 
 // Gráfico destacado de Google Play (1024×500)
-const destacado = `
-<div style="box-sizing:border-box;width:1024px;height:500px;background:${HONDO};padding:72px 80px;font-family:Figtree;color:${PAPEL};display:flex;flex-direction:column;justify-content:center;gap:28px;position:relative;overflow:hidden">
-  <div style="position:absolute;right:-120px;top:-120px;width:460px;height:460px;opacity:.10;background:${PAPEL};-webkit-mask:url('file://${join(raiz, 'public/guilloche.svg')}') center/contain no-repeat"></div>
-  <div style="display:flex;align-items:center;gap:24px;position:relative">
-    <svg width="96" height="96" viewBox="0 0 32 32">${signo(PAPEL)}</svg>
-    <div style="font-size:76px;font-weight:600;letter-spacing:-0.01em">${config.nombre}</div>
-  </div>
-  <div style="font-size:38px;line-height:1.3;max-width:840px;position:relative">Bancos, fechas, noticias y el dólar de hoy</div>
-</div>`;
+const destacado = portada(1024, 500, 120);
 const rutaDestacado = join(tmp, 'destacado.html');
-writeFileSync(rutaDestacado, `<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Figtree;src:url('file://${fuente}') format('woff2');font-weight:400 600}html,body{margin:0;width:1024px;height:500px;overflow:hidden}</style></head><body>${destacado}</body></html>`);
+writeFileSync(rutaDestacado, `<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Outfit;src:url('file://${fuente}') format('woff2');font-weight:400 600}html,body{margin:0;width:1024px;height:500px;overflow:hidden}</style></head><body>${destacado}</body></html>`);
 execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=1024,500', `--screenshot=${join(raiz, 'android/grafico-destacado.png')}`, 'file://' + rutaDestacado], { stdio: 'ignore' });
 console.log('android/grafico-destacado.png');
 

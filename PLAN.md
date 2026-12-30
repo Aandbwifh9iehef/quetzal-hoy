@@ -292,17 +292,17 @@ Criterios de terminado:
 - [x] `npm test` pasa.
 - [x] Cada fecha tiene fuente y enlace; lo que no es oficial no se afirma.
 - [x] Capturas a 390 y 1280 px en claro y oscuro, sin errores en consola.
-- [ ] Publicado y comprobado en la URL en vivo.
+- [x] Publicado y comprobado en la URL en vivo.
 
 
 ## Fase 13 — Más visual
 **Objetivo:** que se entienda de un vistazo, con menos texto. Pedido de Raúl el 30 dic 2026.
 
 Tareas:
-- Dibujos propios por tema en las noticias; resúmenes secundarios que se abren al tocar.
-- Fachadas de banco para los horarios y hojas de calendario para las fechas.
+- Diseño "Clara y redonda", elegido por Raúl: blanco, letra Outfit, un verde y datos en grande.
+- Semana de bancos en círculos y fechas grandes a la izquierda.
 - Calendario por meses con cierres, asuetos, pagos y clases marcados.
-- Gráficas en los indicadores y en el salario mínimo.
+- Gráficas en el dólar, los indicadores y el salario mínimo.
 
 Criterios de terminado:
 - [x] `npm test` pasa.

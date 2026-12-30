@@ -116,66 +116,59 @@ export const FORMATOS = {
 };
 
 // Imagen del día en SVG para 1080×1350 (post) y 1080×1920 (estado).
-// Cabecera verde y papel crema, como la app. Sin fuentes externas: si Figtree no está, usa la del sistema.
-// Marca: C de "cambio" con el pecho rojo y la punta dorada del quetzal
-const signo = (color) => `<path d="M26.5 9.5A12 12 0 1 0 26.5 22.5" stroke="${color}" stroke-width="4.2"/><path d="M26.5 22.5c1.4 2.4 2.6 3.7 4 4.4" stroke="#e9a81b" stroke-width="2.2"/><circle cx="16" cy="16" r="3.6" fill="#c62d3a" stroke="none"/>`;
+// Fondo blanco, tinta y verde, como la app. Sin fuentes externas: si Outfit no está, usa la del sistema.
 
 export function svgImagen({ fecha, tipoCambio, noticias, dato, config, formato = '1080x1350' }) {
   const { ancho, alto } = FORMATOS[formato] ?? FORMATOS['1080x1350'];
   const alto_ = alto === 1920;
   const M = 80;
   const W = ancho - M * 2;
-  const fuente = 'Figtree, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif';
-  const mono = 'ui-monospace, SF Mono, Menlo, Consolas, monospace';
-  const c = { papel: '#f7f4ec', tinta: '#14211b', tinta2: '#46534c', tinta3: '#5b6660', linea: '#dcd7ca', acento: '#0b7552', hondo: '#06422f', crema: '#f7f4ec', crema2: '#cfd9d3', oro: '#e9a81b' };
-  let y = alto_ ? 200 : 120;
+  const fuente = 'Outfit, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif';
+  const c = { papel: '#ffffff', tinta: '#0c1210', tinta2: '#56605b', tinta3: '#646e69', linea: '#e7ebe9', acento: '#087f50' };
+  let y = alto_ ? 200 : 104;
   const partes = [];
   const t = (texto, tam, color, peso = 400, x = M, extra = '') => `<text x="${x}" y="${y}" font-family="${fuente}" font-size="${tam}" font-weight="${peso}" fill="${color}" ${extra}>${escXml(texto)}</text>`;
   const pie = alto - (alto_ ? 260 : 190);
 
   partes.push(`<rect width="${ancho}" height="${alto}" fill="${c.papel}"/>`);
-  // Cabecera verde con la marca, el nombre y la fecha
-  partes.push(`<rect width="${ancho}" height="${y + 84}" fill="${c.hondo}"/>`);
-  partes.push(`<g transform="translate(${M} ${y - 54}) scale(2.3)" fill="none" stroke-linecap="round">${signo(c.crema)}</g>`);
-  partes.push(t(config.nombre, 52, c.crema, 600, M + 96));
+  // Nombre y fecha
+  partes.push(t(config.nombre, 46, c.tinta, 600));
   y += 50;
-  partes.push(t(fechaLarga(fecha).replace(/^./, (l) => l.toUpperCase()), 34, c.crema2, 400, M + 96));
-  y += alto_ ? 150 : 96;
+  partes.push(t(fechaLarga(fecha).replace(/^./, (l) => l.toUpperCase()), 34, c.tinta2, 400));
+  y += alto_ ? 150 : 76;
 
   if (tipoCambio?.disponible) {
-    partes.push(t('Precio del dólar en quetzales', 34, c.tinta2, 500));
-    y += 136;
-    partes.push(t(tipoCambio.valor.toFixed(4), 156, c.tinta, 500, M + 70, 'letter-spacing="-3"'));
-    partes.push(t('Q', 76, c.tinta2, 400));
+    partes.push(t('Un dólar vale', 38, c.tinta2, 400));
+    y += alto_ ? 172 : 140;
+    partes.push(t('Q' + tipoCambio.valor.toFixed(2), alto_ ? 196 : 160, c.tinta, 500, M - 8, 'letter-spacing="-8"'));
     y += 58;
     const cambio = textoCambio(tipoCambio);
     if (cambio) { partes.push(t(cambio.replace(/^./, (l) => l.toUpperCase()), 34, c.tinta2, 400)); y += 30; }
     // Sello: fuente · fecha
-    const sello = `Banguat · ${fechaMini(tipoCambio.fecha)} ${tipoCambio.fecha.slice(0, 4)}`;
-    const anchoSello = Math.round(sello.length * 28 * 0.62) + 32;
-    partes.push(`<rect x="${M}" y="${y}" width="${anchoSello}" height="50" rx="6" fill="none" stroke="${c.tinta3}" stroke-width="2"/>`);
-    y += 35;
-    partes.push(`<text x="${M + 16}" y="${y}" font-family="${mono}" font-size="28" fill="${c.tinta3}">${escXml(sello)}</text>`);
-    y += alto_ ? 140 : 80;
+    const sello = `Banguat, ${fechaMini(tipoCambio.fecha)} ${tipoCambio.fecha.slice(0, 4)}`;
+    y += 14;
+    partes.push(`<text x="${M}" y="${y}" font-family="${fuente}" font-size="28" fill="${c.tinta3}">${escXml(sello)}</text>`);
+    y += alto_ ? 140 : 96;
   }
 
-  const lista = seleccionarNoticias(noticias);
+  // En el formato corto van dos noticias para que el dato del día quepa completo
+  const lista = seleccionarNoticias(noticias).slice(0, alto_ || !dato ? 3 : 2);
   if (lista.length) {
-    partes.push(`<rect x="${M}" y="${y - 44}" width="${W}" height="2" fill="${c.linea}"/>`);
+    partes.push(`<rect x="${M}" y="${y - 58}" width="${W}" height="2" fill="${c.linea}"/>`);
     partes.push(t('Lo que importa hoy', 34, c.tinta2, 500));
     y += 56;
     for (const n of lista) {
       const lineas = envolver(n.titulo, 36, W - 40, 2);
-      partes.push(`<rect x="${M}" y="${y - 22}" width="10" height="10" fill="${c.oro}"/>`);
+      partes.push(`<rect x="${M}" y="${y - 22}" width="10" height="10" fill="${c.acento}"/>`);
       for (const l of lineas) { partes.push(t(l, 36, c.tinta, 500, M + 36)); y += 46; }
       partes.push(t(n.medio, 26, c.tinta3, 400, M + 36));
-      y += alto_ ? 60 : 40;
+      y += alto_ ? 64 : 50;
     }
-    y += alto_ ? 50 : 16;
+    y += alto_ ? 50 : 30;
   }
 
   if (dato && y + 160 < pie) {
-    partes.push(`<rect x="${M}" y="${y - 44}" width="${W}" height="2" fill="${c.linea}"/>`);
+    partes.push(`<rect x="${M}" y="${y - 58}" width="${W}" height="2" fill="${c.linea}"/>`);
     partes.push(t('Dato del día', 34, c.tinta2, 500));
     y += 54;
     partes.push(t(dato.titulo, 40, c.tinta, 600));
