@@ -1,10 +1,9 @@
-const CACHE = 'quetzal-hoy-v26';
+const CACHE = 'quetzal-hoy-v27';
 const PRECACHE = [
   '/',
   '/styles.css',
   '/icon.svg',
-  '/fonts/figtree-latin.woff2',
-  '/guilloche.svg',
+  '/fonts/outfit-latin.woff2',
   '/sin-conexion',
   '/app.js',
   '/render.js',

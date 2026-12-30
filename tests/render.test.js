@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { escalaGrafica, cambioPeriodo, graficaSvg, temaNoticia, tarjetaNoticia, contenidoPortada, noticiasHtml, principales, hoyGuatemala, RANGO_MINIMO } from '../public/render.js';
+import { escalaGrafica, cambioPeriodo, graficaSvg, temaNoticia, tarjetaNoticia, contenidoPortada, noticiasHtml, mesesHtml, cifraTitular, principales, hoyGuatemala, RANGO_MINIMO } from '../public/render.js';
 import { anotarAntiguedad } from '../src/indicadores.js';
 import { construirRespuesta } from '../src/tipo-cambio.js';
 import { construirCalendario } from '../src/calendario.js';
@@ -9,7 +9,7 @@ import { construirCalendario } from '../src/calendario.js';
 const leer = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
 const serie = (vals) => vals.map((v, i) => ({ fecha: `2026-11-${String(16 + i).padStart(2, '0')}`, valor: v }));
 
-test('la gráfica nunca muestra un rango menor a Q0.05', () => {
+test('la gráfica nunca muestra un rango menor al mínimo', () => {
   const s = serie([7.640, 7.641, 7.6435, 7.647]);
   const { min, max } = escalaGrafica(s);
   assert.ok(Math.abs(max - min - RANGO_MINIMO) < 1e-9, `rango ${max - min}`);
@@ -86,4 +86,24 @@ test('las noticias salen por sección, y los días viejos (solo guatemala y mund
 test('hoy en Guatemala no cambia a las 6 de la tarde', () => {
   assert.equal(hoyGuatemala(new Date('2026-12-31T02:00:00Z')), '2026-12-30');
   assert.equal(hoyGuatemala(new Date('2026-12-31T06:00:00Z')), '2026-12-31');
+});
+
+test('la cifra del titular: dinero, porcentajes y miles, pero no años ni fechas', () => {
+  const c = (x) => cifraTitular(x);
+  assert.deepEqual(c('Más de 930 000 vehículos aún deben el impuesto de circulación'), { cifra: '+930 mil', texto: 'vehículos aún deben el impuesto de circulación' });
+  assert.deepEqual(c('Economía guatemalteca apunta a un crecimiento de 3.9 % en 2027'), { cifra: '3.9 %', texto: null });
+  assert.equal(c('Gasolinas bajan hasta Q3.82 en Guatemala').cifra, 'Q3.82');
+  assert.equal(c('La tasa de ahorro de los hogares cae al 9,9%, su nivel más bajo desde 2022').cifra, '9,9%');
+  assert.equal(c('Más de 930 mil vehículos tienen pendiente el impuesto y el plazo vence el 30 de diciembre').cifra, '+930 mil');
+  assert.equal(c('Exportaciones suman US$1,250 millones en noviembre'), null, 'muy larga para verse en grande');
+  for (const x of ['Clima en Guatemala para Año Nuevo 2027: ¿qué pronostica el Insivumeh?', 'Choque en el km 52 de la ruta al Atlántico', 'Hombre de 45 años fue detenido']) assert.equal(c(x), null, x);
+});
+
+test('el calendario por meses empieza cada mes en su día y marca las fechas', () => {
+  const h = mesesHtml(construirCalendario(leer('data/calendario.json'), '2026-12-30'));
+  assert.equal((h.match(/class="mes"/g) ?? []).length, 13, 'de diciembre 2026 a diciembre 2027');
+  const enero = h.split('Enero 2027')[1].split('</section>')[0];
+  assert.equal((enero.match(/<i><\/i>/g) ?? []).length, 4, 'el 1 de enero de 2027 cae viernes');
+  assert.match(enero, /class="dia--banco"[^>]*>1</);
+  assert.match(h, /dia--pago dia--hoy"[^>]*>30</);
 });

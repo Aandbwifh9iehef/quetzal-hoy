@@ -83,7 +83,7 @@ export function fuenteCorta(f) {
   return CORTOS[c] || c;
 }
 export function sello(fuente, fecha, url) {
-  const texto = esc(fuenteCorta(fuente)) + (fecha ? ' · ' + esc(fecha) : '');
+  const texto = esc(fuenteCorta(fuente)) + (fecha ? ', ' + esc(fecha) : '');
   const titulo = 'Fuente: ' + esc(fuente) + (fecha ? ', ' + esc(fecha) : '');
   return url
     ? `<a class="sello" href="${esc(url)}" target="_blank" rel="noopener" title="${titulo}">${texto}</a>`
@@ -92,7 +92,7 @@ export function sello(fuente, fecha, url) {
 
 // ─── Dólar ───
 export const PERIODOS = { '7d': 'en 7 días', '1m': 'en 1 mes', '1a': 'en 1 año' };
-export const RANGO_MINIMO = 0.05; // Q: el eje nunca muestra menos que esto, para no exagerar cambios chicos
+export const RANGO_MINIMO = 0.02; // Q: el eje nunca muestra menos que esto, para no exagerar cambios chicos
 
 export function cambioPeriodo(serie, periodo) {
   if (!serie || serie.length < 2) return '';
@@ -113,27 +113,27 @@ export function escalaGrafica(serie) {
   return { min, max };
 }
 
-export function graficaSvg(serie, periodo = '7d') {
+export function graficaSvg(serie, periodo = '1m') {
   if (!serie || serie.length < 2) return '<div class="grafica__vacia">Aún no hay suficientes días para la gráfica</div>';
   const { min, max } = escalaGrafica(serie);
-  const dec = max - min <= 0.1 ? 3 : 2;
-  const pts = serie.map((s, k) => `${((k / (serie.length - 1)) * 100).toFixed(2)},${((1 - (s.valor - min) / (max - min)) * 100).toFixed(2)}`);
-  const ult = pts.at(-1).split(',');
-  let rejilla = '', etiquetas = '';
-  for (let g = 0; g < 3; g++) {
-    const yy = 15 + g * 35, val = max - (yy / 100) * (max - min);
-    rejilla += `<line class="grafica__rejilla" x1="0" x2="100" y1="${yy}" y2="${yy}"/>`;
-    etiquetas += `<span style="top:${yy}%">${val.toFixed(dec)}</span>`;
+  const pts = serie.map((s, k) => [(k / (serie.length - 1)) * 100, (1 - (s.valor - min) / (max - min)) * 100]);
+  // Curva suave sin inventar picos: cada tramo se queda entre sus dos datos
+  let linea = `M${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], m = ((x0 + x1) / 2).toFixed(2);
+    linea += `C${m} ${y0.toFixed(2)} ${m} ${y1.toFixed(2)} ${x1.toFixed(2)} ${y1.toFixed(2)}`;
   }
+  const valores = serie.map((s) => s.valor);
+  const ult = pts.at(-1);
   return (
-    `<p class="grafica__cambio">${cambioPeriodo(serie, periodo)}</p>` +
     `<figure class="grafica" aria-label="Gráfica del tipo de cambio del ${fechaCorta(serie[0].fecha)} al ${fechaCorta(serie.at(-1).fecha)}">` +
-    '<div class="grafica__area"><div class="grafica__plano">' +
-    `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${rejilla}<polyline class="grafica__linea" points="${pts.join(' ')}"/></svg>` +
-    `<span class="grafica__punto" style="left:${ult[0]}%;top:${ult[1]}%"></span></div>` +
-    `<div class="grafica__y" aria-hidden="true">${etiquetas}</div></div>` +
+    '<div class="grafica__plano">' +
+    `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="grafica__area" d="${linea}V112H0Z"/><path class="grafica__linea" d="${linea}"/></svg>` +
+    `<span class="grafica__punto" style="top:${ult[1].toFixed(2)}%"></span></div>` +
     `<div class="grafica__x" aria-hidden="true"><span>${fechaMini(serie[0].fecha)}</span><span>${fechaMini(serie.at(-1).fecha)}</span></div>` +
-    '</figure>'
+    '</figure>' +
+    `<p class="grafica__cambio">${cambioPeriodo(serie, periodo)}</p>` +
+    `<p class="grafica__entre">Entre ${q(Math.min(...valores), 3)} y ${q(Math.max(...valores), 3)}</p>`
   );
 }
 
@@ -147,22 +147,20 @@ export function textoCambio(d) {
 
 export function tarjetaTipoCambio(d, hoy) {
   if (!d || !d.disponible) {
-    return '<h2 class="etiqueta">Precio del dólar</h2><p class="texto-2 mt-sm">No pudimos cargar el dato. Consúltalo en <a href="https://www.banguat.gob.gt" target="_blank" rel="noopener">banguat.gob.gt</a>.</p>';
+    return '<h2 class="etiqueta">Un dólar vale</h2><p class="texto-2 mt-sm">No pudimos cargar el dato. Consúltalo en <a href="https://www.banguat.gob.gt" target="_blank" rel="noopener">banguat.gob.gt</a>.</p>';
   }
   const cambio = textoCambio(d);
   const aviso = d.fecha === hoy ? '' : `<p class="tc__aviso">Último dato disponible: ${fechaCorta(d.fecha)}. Aún no hay dato de hoy.</p>`;
+  const rango = (id, texto) => `<button class="rango${id === '1m' ? ' activo' : ''}" data-r="${id}" aria-pressed="${id === '1m'}">${texto}</button>`;
   return (
-    '<h2 class="etiqueta">Precio del dólar en quetzales</h2>' +
-    `<div class="tc__valor"><span class="tc__moneda">Q</span>${d.valor.toFixed(4)}</div>` +
-    (cambio ? `<p class="tc__cambio">${ico(d.tendencia === 'igual' ? 'igual' : d.tendencia)}${esc(cambio)}</p>` : '') +
+    '<h2 class="etiqueta">Un dólar vale</h2>' +
+    `<div class="tc__valor">Q${d.valor.toFixed(2)}</div>` +
+    (cambio ? `<p class="tc__cambio">${esc(cambio)}</p>` : '') +
     aviso +
-    '<div class="tc__controles"><div class="segmentos" role="group" aria-label="Periodo de la gráfica">' +
-    '<button class="rango activo" data-r="7d" aria-pressed="true">7 días</button>' +
-    '<button class="rango" data-r="1m" aria-pressed="false">1 mes</button>' +
-    '<button class="rango" data-r="1a" aria-pressed="false">1 año</button></div></div>' +
-    `<div id="grafica-tc">${graficaSvg(d.series?.['7d'], '7d')}</div>` +
-    `<div class="sello-linea">${sello(d.fuente, fechaCorta(d.fecha), d.fuenteUrl)}<span class="meta">Referencia. El oficial está en <a href="${esc(d.fuenteUrl)}" target="_blank" rel="noopener">banguat.gob.gt</a></span></div>` +
-    `<div class="acciones"><button class="btn-secundario" id="btn-compartir-tc">${ico('compartir')}Compartir</button></div>`
+    `<div id="grafica-tc">${graficaSvg(d.series?.['1m'], '1m')}</div>` +
+    '<div class="tc__controles"><div class="segmentos" role="group" aria-label="Periodo de la gráfica">' + rango('7d', '7 días') + rango('1m', '1 mes') + rango('1a', '1 año') + '</div>' +
+    `<button class="btn-redondo" id="btn-compartir-tc" aria-label="Compartir el precio del dólar">${ico('compartir')}</button></div>` +
+    `<div class="sello-linea">${sello(d.fuente, fechaCorta(d.fecha), d.fuenteUrl)}<span class="meta">Referencia: ${q(d.valor, 4)}. El oficial está en <a href="${esc(d.fuenteUrl)}" target="_blank" rel="noopener">banguat.gob.gt</a></span></div>`
   );
 }
 
@@ -172,7 +170,6 @@ export function notaConvertidor(d) {
 
 // ─── Indicadores y dato del día ───
 const ORDEN = ['inflacion', 'tasa-lider', 'remesas', 'combustibles', 'canasta-basica'];
-const ICONO_IND = { inflacion: 'tendencia', 'tasa-lider': 'banco', remesas: 'enviar', combustibles: 'gasolina', 'canasta-basica': 'canasta' };
 const miles = (n) => n.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 function valorIndicador(clave, d) {
@@ -191,6 +188,18 @@ function detalleIndicador(clave, d) {
   return '';
 }
 
+// Cada indicador con su dibujo: medidor, comparación o barras. Solo cifras que ya trae la fuente
+function graficaIndicador(clave, d) {
+  if (clave === 'inflacion') {
+    const max = Math.max(8, Math.ceil(d.valor + 1)), x = (n) => ((Math.min(Math.max(n, 0), max) / max) * 100).toFixed(1);
+    return `<div class="medidor" role="img" aria-label="${conSigno(d.valor, 2)}%. La meta del Banguat va de 3% a 5%"><span class="medidor__meta" style="left:${x(3)}%;width:${x(2)}%"></span><span class="medidor__aguja" style="left:${x(d.valor)}%"></span></div><div class="medidor__eje"><span>0%</span><span>Meta: 3% a 5%</span><span>${max}%</span></div>`;
+  }
+  if (clave === 'remesas') return barrasH([{ nombre: 'Este año', valor: d.acumuladoAnio, texto: 'US$' + miles(d.acumuladoAnio) }, { nombre: 'Mismos meses, año pasado', valor: d.acumuladoAnioAnterior, texto: 'US$' + miles(d.acumuladoAnioAnterior), neutra: true }]);
+  if (clave === 'combustibles') return barrasH([{ nombre: 'Regular', valor: d.regular, texto: q(d.regular) }, { nombre: 'Superior', valor: d.superior, texto: q(d.superior), neutra: true }, { nombre: 'Diésel', valor: d.diesel, texto: q(d.diesel), neutra: true }]);
+  if (clave === 'canasta-basica') return barrasH([{ nombre: 'Urbana', valor: d.urbana, texto: q(d.urbana) }, { nombre: 'Rural', valor: d.rural, texto: q(d.rural), neutra: true }]);
+  return `<p class="fila__detalle">${esc(detalleIndicador(clave, d))}</p>`;
+}
+
 export function indicadoresHtml(resp) {
   if (!resp || !resp.indicadores) return '<p class="texto-2">No pudimos cargar los indicadores.</p>';
   let html = '';
@@ -200,13 +209,13 @@ export function indicadoresHtml(resp) {
     const periodo = /^[A-Za-zñ]+ \d{4}$/.test(d.periodo) ? d.periodo : '';
     const sub = [periodo, d.unidad === '%' ? '' : d.unidad].filter(Boolean).join(' · ');
     html +=
-      `<div class="fila indicador con-icono">${ico(ICONO_IND[clave])}<div>` +
-      `<div class="fila__cab"><span class="fila__nombre">${esc(d.nombre)}</span><span class="fila__valor">${valorIndicador(clave, d)}</span></div>` +
+      `<div class="fila indicador">` +
+      `<div class="fila__nombre">${esc(d.nombre)}</div><div class="dato dato--grande">${valorIndicador(clave, d)}</div>` +
       (sub ? `<div class="meta">${esc(sub)}</div>` : '') +
-      `<p class="fila__detalle">${esc(detalleIndicador(clave, d))}</p>` +
+      graficaIndicador(clave, d) +
       `<div class="sello-linea">${sello(d.fuente, fechaCorta(d.fecha), d.url)}${d.viejo ? `<span class="meta">Es el ${esc(d.etiqueta)}; aún no hay uno más reciente</span>` : ''}</div>` +
-      `<details class="desplegable"><summary>¿Qué significa esto? ${ico('abajo')}</summary><p>${esc(d.significado)}</p></details>` +
-      '</div></div>';
+      `<details class="desplegable"><summary>¿Qué significa esto? ${ico('abajo')}</summary>${clave === 'tasa-lider' ? '' : `<p>${esc(detalleIndicador(clave, d))}.</p>`}<p>${esc(d.significado)}</p></details>` +
+      '</div>';
   }
   return `<div class="filas">${html}</div>`;
 }
@@ -262,17 +271,46 @@ export function temaNoticia(n, seccion = n.seccion) {
   return seccion === 'mundo' || ['El País', 'DW', 'BBC Mundo'].includes(n.medio) ? { nombre: 'Mundo', icono: 'mundo' } : { nombre: 'Guatemala', icono: 'pin' };
 }
 
-export function tarjetaNoticia(n, seccion) {
-  const tema = temaNoticia(n, seccion);
-  return (
-    '<article class="tarjeta noticia">' +
-    `<div class="noticia__cab">${ico(tema.icono)}<span class="noticia__tema">${tema.nombre}</span>${sello(n.medio, n.fecha ? fechaCorta(n.fecha.slice(0, 10)) : '')}</div>` +
-    `<h3 class="noticia__titulo"><a href="${esc(n.enlace)}" target="_blank" rel="noopener">${esc(n.titulo)}</a></h3>` +
+// La cifra del titular, si trae una clara (porcentaje, dinero o miles). Se enseña en grande a la izquierda.
+// Los años, las edades y las fechas no cuentan. Si el titular empieza con la cifra, el resto sigue la frase.
+export function cifraTitular(titulo) {
+  const t = String(titulo).replace(/[\u00a0\u202f]/g, ' ');
+  const NUM = '\\d{1,3}(?:[ .,]\\d{3})+|\\d+(?:[.,]\\d+)?';
+  const m =
+    new RegExp(`(?:US\\$|Q|\\$) ?(?:${NUM})(?: (?:mil|millones))?(?![\\d.,]\\d)`).exec(t) ??
+    new RegExp(`(?:${NUM}) ?%`).exec(t) ??
+    /\d{1,3}(?:[ .,]\d{3})+(?: millones)?|\d+(?:[.,]\d+)? (?:mil|millones)(?![a-záéíóú])/.exec(t);
+  if (!m) return null;
+  const miles = /^(\d{1,3})[ .,]000$/.exec(m[0]);
+  const corto = (miles ? miles[1] + ' mil' : m[0]).replace(/ millones$/, ' M').replace(/^(US\$|Q|\$) /, '$1');
+  if (corto.length > 9) return null;
+  const antes = t.slice(0, m.index), resto = t.slice(m.index + m[0].length).trim();
+  const mas = /^(?:más de|unos|unas|casi)? ?$/i.exec(antes);
+  const sigue = mas && resto.length > 15 && /^[a-záéíóúñ]/.test(resto);
+  return { cifra: (sigue && /^más de/i.test(antes) ? '+' : '') + corto, texto: sigue ? resto : null };
+}
+
+function titular(n) {
+  const c = cifraTitular(n.titulo);
+  const enlace = `<a href="${esc(n.enlace)}" target="_blank" rel="noopener"${c?.texto ? ` aria-label="${esc(n.titulo)}"` : ''}>${esc(c?.texto ?? n.titulo)}</a>`;
+  return { cifra: c ? `<span class="dato" aria-hidden="true">${esc(c.cifra)}</span>` : '', enlace };
+}
+
+// La primera de cada sección trae el resumen a la vista; las demás lo abren al tocar
+export function tarjetaNoticia(n, seccion, grande = true) {
+  const t = titular(n);
+  const cuerpo =
     (n.resumen ? `<p class="noticia__resumen">${esc(n.resumen)}</p>` : '') +
     (n.afecta ? `<p class="noticia__afecta"><strong>¿Cómo te afecta?</strong> ${esc(n.afecta)}</p>` : '') +
-    `<div class="noticia__pie"><span class="meta">${n.resumen ? 'Resumen automático' : ''}</span><span class="noticia__acciones">` +
-    `<button class="btn-texto" data-compartir="1" data-titulo="${esc(n.titulo)}" data-medio="${esc(n.medio)}" data-enlace="${esc(n.enlace)}">${ico('compartir')}Compartir</button>` +
-    `<a class="btn-texto" href="${esc(n.enlace)}" target="_blank" rel="noopener">Leer en ${esc(n.medio)}${ico('externo')}</a></span></div>` +
+    (n.resumen ? '<p class="meta mt-sm">Resumen automático</p>' : '') +
+    '<div class="noticia__acciones">' +
+    `<a class="btn-texto" href="${esc(n.enlace)}" target="_blank" rel="noopener">Leer en ${esc(n.medio)}</a>` +
+    `<button class="btn-texto" data-compartir="1" data-titulo="${esc(n.titulo)}" data-medio="${esc(n.medio)}" data-enlace="${esc(n.enlace)}">Compartir</button></div>`;
+  const cab =
+    `${t.cifra}<div><h3 class="titular">${t.enlace}</h3><div class="sello-linea">${sello(n.medio, n.fecha ? fechaCorta(n.fecha.slice(0, 10)) : '')}<span class="meta">${temaNoticia(n, seccion).nombre}</span></div></div>`;
+  return (
+    `<article class="noticia${grande ? ' noticia--grande' : ''}"><div class="${t.cifra ? 'con-dato' : ''}">${cab}</div>` +
+    (grande ? cuerpo : `<details class="desplegable"><summary>${n.resumen ? 'Ver resumen' : 'Leer o compartir'} ${ico('abajo')}</summary><div>${cuerpo}</div></details>`) +
     '</article>'
   );
 }
@@ -295,7 +333,7 @@ export function noticiasHtml(resp) {
   }
   const hay = SECCIONES_NOTICIAS.filter(([id]) => resp[id]?.length);
   const nav = hay.length > 1 ? '<nav class="subnav" aria-label="Temas de Noticias">' + hay.map(([id, , corto]) => `<a href="#n-${id}">${corto}</a>`).join('') + '</nav>' : '';
-  const cuerpo = hay.map(([id, nombre]) => `<h2 class="titulo-seccion" id="n-${id}">${nombre}</h2>` + resp[id].map((n) => tarjetaNoticia(n, id)).join('')).join('');
+  const cuerpo = hay.map(([id, nombre]) => `<h2 class="titulo-seccion" id="n-${id}">${nombre}</h2>` + resp[id].map((n, i) => tarjetaNoticia(n, id, i === 0)).join('')).join('');
   const hora = resp.generado ? horaGuatemala(resp.generado) : '';
   return { fecha: 'Actualizado el ' + fechaCorta(resp.fecha) + (hora ? ` a las ${hora}` : ''), contenido: cuerpo ? nav + cuerpo : '<p class="texto-2">Hoy no encontramos noticias.</p>' };
 }
@@ -312,45 +350,104 @@ export function titularesHtml(resp) {
   const lista = resp?.disponible ? principales(resp) : [];
   if (!lista.length) return '';
   return (
-    '<h2 class="titulo-seccion">Noticias importantes</h2><div class="filas">' +
+    '<h2 class="titulo-seccion">Noticias</h2><div class="titulares">' +
     lista.map((n) => {
-      const tema = temaNoticia(n);
-      return `<div class="fila con-icono">${ico(tema.icono)}<div><p class="titular"><a href="${esc(n.enlace)}" target="_blank" rel="noopener">${esc(n.titulo)}</a></p><div class="sello-linea">${sello(n.medio, n.fecha ? fechaCorta(n.fecha) : '')}</div></div></div>`;
+      const t = titular(n);
+      return `<article class="noticia${t.cifra ? ' con-dato' : ''}">${t.cifra}<div><h3 class="titular">${t.enlace}</h3><div class="sello-linea">${sello(n.medio, n.fecha ? fechaCorta(n.fecha.slice(0, 10)) : '')}</div></div></article>`;
     }).join('') +
-    `</div><a class="btn-texto" href="#noticias">Ver todas, con resumen${ico('adelante')}</a>`
+    `</div><a class="btn-texto" href="#noticias">Ver todas con resumen${ico('adelante')}</a>`
   );
 }
 
 // ─── Fechas: bancos, pagos, asuetos, clases, salario y teléfonos ───
-const PUNTO_BANCO = { normal: 'bajo', mediodia: 'medio', posible: 'medio', cerrado: 'alto', finde: 'neutro' };
-const punto = (estado) => `<i class="punto punto--${PUNTO_BANCO[estado]}"></i>`;
 const selloDe = (x) => sello(x.fuente, fechaCorta(x.fechaFuente), x.url);
 const rango = (x) => (x.hasta ? `${fechaMini(x.fecha)} al ${fechaMini(x.hasta)}` : fechaDia(x.fecha));
 
-export function agendaHtml(cal) {
-  if (!cal) return '<h2 class="etiqueta">Bancos hoy</h2><p class="texto-2 mt-sm">No pudimos cargar las fechas.</p>';
+// Bancos: un círculo por día. Lleno = abren, mitad = medio día, equis = cerrados, gris = fin de semana
+const DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const diaLargo = (iso) => DIAS_LARGOS[new Date(iso + 'T12:00:00Z').getUTCDay()];
+const MARCAS = {
+  normal: '<circle class="b-si" cx="21" cy="21" r="19"/><path class="b-visto" d="m14 21.5 5 5 9.5-10.5"/>',
+  mediodia: '<circle class="b-suave" cx="21" cy="21" r="19"/><path class="b-si" d="M21 2a19 19 0 0 0 0 38z"/>',
+  posible: '<circle class="b-suave" cx="21" cy="21" r="19"/><path class="b-duda" d="M16.5 17a4.5 4.5 0 1 1 6.6 4c-1.5.8-2.1 1.6-2.1 3M21 28.5v.1"/>',
+  cerrado: '<circle class="b-no" cx="21" cy="21" r="19"/><path class="b-equis" d="m15 15 12 12M27 15 15 27"/>',
+  finde: '<circle class="b-finde" cx="21" cy="21" r="19"/>'
+};
+const TITULO_BANCO = { normal: 'Bancos abiertos hoy', mediodia: 'Hoy cierran a mediodía', posible: 'Hoy podrían cerrar', cerrado: 'Bancos cerrados hoy', finde: 'Horario de fin de semana' };
+const AVISO_BANCO = { mediodia: 'medio día', posible: 'podrían cerrar', cerrado: 'cerrados' };
+const LEYENDA_BANCO = { normal: 'horario normal', mediodia: 'cierran a mediodía', posible: 'podrían cerrar', cerrado: 'cerrados', finde: 'fin de semana' };
+export const semanaHtml = (cal) =>
+  '<ol class="semana">' + cal.semana.map((d) => {
+    const [dia, num] = fechaDia(d.fecha).split(' ');
+    return `<li><svg viewBox="0 0 42 42" aria-hidden="true">${MARCAS[d.estado]}</svg><b>${num}</b><span>${dia}</span><span class="visualmente-oculto">: ${LEYENDA_BANCO[d.estado]}</span></li>`;
+  }).join('') + '</ol>';
+function avisoSemana(cal) {
+  const f = cal.semana.slice(1).filter((d) => AVISO_BANCO[d.estado]).map((d) => `El ${diaLargo(d.fecha)}, ${AVISO_BANCO[d.estado]}.`);
+  return f.length ? f.join(' ') : 'Sin cierres en los próximos 7 días.';
+}
+
+const fechaDato = (x) => { const [, num, mes] = fechaDia(x.fecha).split(' '); return `<span class="dato">${num} ${mes}</span>`; };
+
+// esHoy: una página guardada puede verse otro día; entonces el título lleva la fecha en vez de "hoy"
+export function agendaHtml(cal, esHoy = true) {
+  if (!cal) return '<h2 class="titulo-seccion">Bancos</h2><p class="texto-2 mt-sm">No pudimos cargar las fechas.</p>';
   const hoy = cal.semana[0];
+  const otras = cal.proximas.filter((x) => x.tipo !== 'banco');
   return (
-    `<h2 class="etiqueta">Bancos hoy, ${fechaDia(hoy.fecha)}</h2>` +
-    `<p class="agenda__estado">${punto(hoy.estado)}${esc(hoy.titulo)}</p>` +
-    `<p class="texto-2">${esc(hoy.detalle)}</p>` +
-    (hoy.fuente ? `<div class="sello-linea">${selloDe(hoy)}</div>` : '') +
-    (cal.proximas.length
-      ? '<h3 class="etiqueta agenda__sub">Lo que viene</h3><ul class="agenda">' + cal.proximas.map((x) => `<li><span class="agenda__dia">${fechaDia(x.fecha)}</span><span>${esc(x.titulo)}</span></li>`).join('') + '</ul>'
+    `<h2 class="titulo-seccion">${esHoy ? TITULO_BANCO[hoy.estado] : `Bancos desde el ${fechaDia(hoy.fecha)}`}</h2>` +
+    `<p class="texto-2">${avisoSemana(cal)}</p>` +
+    semanaHtml(cal) +
+    (otras.length
+      ? '<h2 class="titulo-seccion">Fechas que vienen</h2><ul class="agenda">' + otras.map((x) => `<li class="con-dato">${fechaDato(x)}<span>${esc(x.titulo)}</span></li>`).join('') + '</ul>'
       : '') +
-    `<a class="btn-texto" href="#fechas">Ver horarios, fechas y fuentes${ico('adelante')}</a>`
+    `<a class="btn-texto" href="#fechas">Ver calendario y fuentes${ico('adelante')}</a>`
   );
 }
 
 export function bancosHtml(cal) {
+  const avisos = cal.semana.filter((d) => d.estado !== 'normal' && d.estado !== 'finde');
   return (
-    '<div class="filas">' + cal.semana.map((d) =>
-      `<div class="fila"><div class="fila__cab"><span class="fila__nombre">${fechaDia(d.fecha)}</span><span class="banco__estado">${punto(d.estado)}${esc(d.titulo)}</span></div>` +
-      (d.estado === 'normal' || d.estado === 'finde' ? '' : `<p class="fila__detalle">${esc(d.detalle)}</p>`) +
-      (d.fuente ? `<div class="sello-linea">${selloDe(d)}</div>` : '') + '</div>'
-    ).join('') + '</div>' +
-    '<p class="texto-2 mt-md">La hora de apertura cambia según la agencia. Confirma con tu banco antes de ir.' + (cal.bancosNota ? ' ' + esc(cal.bancosNota) : '') + '</p>'
+    semanaHtml(cal) + (avisos.length ? '<div class="filas mt-lg">' : '') +
+    avisos.map((d) => `<div class="fila con-dato">${fechaDato(d)}<div><div class="fila__nombre">${esc(d.titulo)}</div><p class="fila__detalle">${esc(d.detalle)}</p>${d.fuente ? `<div class="sello-linea">${selloDe(d)}</div>` : ''}</div></div>`).join('') + (avisos.length ? '</div>' : '') +
+    '<p class="texto-2 mt-md">La hora cambia según la agencia. Confirma con tu banco antes de ir.</p>' +
+    (cal.bancosNota ? `<details class="desplegable"><summary>Sobre el calendario bancario ${ico('abajo')}</summary><p class="texto-2">${esc(cal.bancosNota)}</p></details>` : '')
   );
+}
+
+// Calendario por meses: se desliza de lado. Cada tipo tiene color y forma distintos
+const MESES_LARGOS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const NOMBRE_TIPO = { banco: 'Cierre de bancos', asueto: 'Asueto', pago: 'Pago', clases: 'Clases' };
+export function mesesHtml(cal) {
+  const marcas = {};
+  const marcar = (iso, tipo, titulo) => { (marcas[iso] ??= { tipo, titulos: [] }).titulos.push(titulo); };
+  for (const d of cal.semana) if (d.fuente) marcar(d.fecha, 'banco', d.titulo);
+  for (const a of cal.asuetos.dias) marcar(a.fecha, 'asueto', a.titulo);
+  for (const p of cal.pagos) marcar(p.fecha, 'pago', p.titulo);
+  for (const c of cal.clases) {
+    const fin = new Date((c.hasta ?? c.fecha) + 'T12:00:00Z');
+    for (const d = new Date(c.fecha + 'T12:00:00Z'); d <= fin; d.setUTCDate(d.getUTCDate() + 1)) marcar(d.toISOString().slice(0, 10), 'clases', c.titulo);
+  }
+  const ultima = Object.keys(marcas).sort().at(-1) ?? cal.hoy;
+  let [anio, mes] = cal.hoy.split('-').map(Number);
+  let html = '';
+  while (`${anio}-${String(mes).padStart(2, '0')}` <= ultima.slice(0, 7)) {
+    const pre = `${anio}-${String(mes).padStart(2, '0')}-`;
+    const vacios = (new Date(pre + '01T12:00:00Z').getUTCDay() + 6) % 7;
+    const total = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
+    let dias = '<i></i>'.repeat(vacios);
+    for (let n = 1; n <= total; n++) {
+      const iso = pre + String(n).padStart(2, '0'), m = marcas[iso];
+      const clases = [m ? 'dia--' + m.tipo : '', iso === cal.hoy ? 'dia--hoy' : '', iso < cal.hoy ? 'dia--pasado' : ''].filter(Boolean).join(' ');
+      dias += `<span${clases ? ` class="${clases}"` : ''}${m ? ` title="${esc(m.titulos.join('. '))}"` : ''}>${n}</span>`;
+    }
+    const lista = Object.entries(marcas).filter(([iso]) => iso.startsWith(pre)).sort();
+    const vistos = new Set();
+    const notas = lista.flatMap(([iso, m]) => m.titulos.filter((t) => !vistos.has(t) && vistos.add(t)).map((t) => `<li><b>${Number(iso.slice(8))}</b> ${esc(t)}</li>`)).join('');
+    html += `<section class="mes"><h3 class="titulo-tarjeta">${MESES_LARGOS[mes - 1]} ${anio}</h3><div class="mes__dias"><b>L</b><b>M</b><b>M</b><b>J</b><b>V</b><b>S</b><b>D</b>${dias}</div>${notas ? `<ul class="mes__notas">${notas}</ul>` : '<p class="texto-2 mt-md">Sin fechas marcadas</p>'}</section>`;
+    if (++mes > 12) { mes = 1; anio++; }
+  }
+  const leyenda = Object.entries(NOMBRE_TIPO).map(([t, nombre]) => `<span><i class="marca-dia dia--${t}"></i>${nombre}</span>`).join('');
+  return `<div class="leyenda">${leyenda}</div><div class="meses" tabindex="0" role="region" aria-label="Calendario por mes, se desliza de lado">${html}</div>`;
 }
 
 export function especialesHtml(cal) {
@@ -361,7 +458,7 @@ export function especialesHtml(cal) {
 }
 
 const filasFecha = (lista, conSello) => '<div class="filas">' + lista.map((x) =>
-  `<div class="fila"><div class="fecha"><span class="fecha__dia">${rango(x)}</span><div><div class="fila__nombre">${esc(x.titulo)}</div>${x.detalle ? `<p class="fila__detalle">${esc(x.detalle)}</p>` : ''}${conSello ? `<div class="sello-linea">${selloDe(x)}</div>` : ''}</div></div></div>`
+  `<div class="fila con-dato">${fechaDato(x)}<div><div class="fila__nombre">${esc(x.titulo)}</div><p class="fila__detalle">${x.hasta ? rango(x) : diaLargo(x.fecha).replace(/^./, (c) => c.toUpperCase())}${x.detalle ? '. ' + esc(x.detalle) : ''}</p>${conSello ? `<div class="sello-linea">${selloDe(x)}</div>` : ''}</div></div>`
 ).join('') + '</div>';
 
 const sinFechas = '<p class="texto-2">Todavía no tenemos las próximas fechas.</p>';
@@ -369,19 +466,25 @@ export const pagosHtml = (cal) => (cal.pagos.length ? filasFecha(cal.pagos, true
 export const asuetosHtml = (cal) => (cal.asuetos.dias.length ? filasFecha(cal.asuetos.dias) + `<div class="sello-linea">${selloDe(cal.asuetos)}</div><p class="texto-2 mt-sm">${esc(cal.asuetos.nota)}</p>` : sinFechas);
 export const clasesHtml = (cal) => (cal.clases.length ? filasFecha(cal.clases) + `<div class="sello-linea">${selloDe(cal.clasesFuente)}</div>` : sinFechas);
 
+// Barras horizontales con su cifra al lado. La primera va en acento y las demás en neutro
+export function barrasH(filas, max = Math.max(...filas.map((f) => f.valor))) {
+  return '<div class="barrash">' + filas.map((f) => `<div class="barrash__fila"><span>${esc(f.nombre)}</span><span class="barrash__riel"><i class="${f.neutra ? 'parte--base' : 'parte--acento'}" style="width:${((f.valor / max) * 100).toFixed(1)}%"></i></span><span class="barrash__valor">${f.texto}</span></div>`).join('') + '</div>';
+}
+
 export function salarioHtml(cal) {
   const s = cal.salario;
+  const max = Math.max(...s.filas.flatMap((f) => [f.guatemala, f.resto]));
   return (
-    '<div class="tarjeta"><table class="tabla tabla--montos"><thead><tr><th>Actividad</th><th>Depto. de Guatemala</th><th>Resto del país</th></tr></thead><tbody>' +
-    s.filas.map((f) => `<tr><td>${esc(f.actividad)}</td><td>${q(f.guatemala)}</td><td>${q(f.resto)}</td></tr>`).join('') +
-    `</tbody></table><p class="texto-2 mt-md">${esc(s.nota)} ${cal.hoy < s.desde ? 'Rige' : 'Vigente'} desde el ${fechaCorta(s.desde)}.</p><div class="sello-linea">${selloDe(s)}</div></div>`
+    '<div class="tarjeta">' +
+    s.filas.map((f) => `<h3 class="salario__act">${esc(f.actividad)}</h3>` + barrasH([{ nombre: 'Depto. de Guatemala', valor: f.guatemala, texto: q(f.guatemala) }, { nombre: 'Resto del país', valor: f.resto, texto: q(f.resto), neutra: true }], max)).join('') +
+    `<p class="texto-2 mt-md">${esc(s.nota)} ${cal.hoy < s.desde ? 'Rige' : 'Vigente'} desde el ${fechaCorta(s.desde)}.</p><div class="sello-linea">${selloDe(s)}</div></div>`
   );
 }
 
 export function telefonosHtml(cal) {
   const t = cal.telefonos;
   return (
-    '<div class="filas telefonos">' + t.lista.map((x) => `<a class="fila fila__cab" href="tel:${esc(x.numero)}"><span class="fila__nombre">${esc(x.nombre)}</span><span class="fila__valor">${esc(x.numero)}</span></a>`).join('') +
+    '<div class="filas telefonos">' + t.lista.map((x) => `<a class="fila con-dato" href="tel:${esc(x.numero)}"><span class="dato">${esc(x.numero)}</span><span class="fila__nombre">${esc(x.nombre)}</span></a>`).join('') +
     `</div><div class="sello-linea">${selloDe(t)}<span class="meta">Toca un número para llamar</span></div>`
   );
 }
@@ -390,6 +493,7 @@ export function fechasHtml(cal) {
   if (!cal) return '<p class="texto-2">No pudimos cargar las fechas. Inténtalo de nuevo con conexión.</p>';
   const h = (id, texto) => `<h2 class="titulo-seccion" id="${id}">${texto}</h2>`;
   return (
+    h('f-calendario', 'Calendario') + mesesHtml(cal) +
     '<div class="columnas"><div class="col">' +
     h('f-bancos', 'Bancos en los próximos 7 días') + bancosHtml(cal) + especialesHtml(cal) +
     h('f-pagos', 'Pagos e impuestos') + pagosHtml(cal) +

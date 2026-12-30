@@ -1,5 +1,5 @@
 import { textoCambio } from './compartir.js';
-import { bancosHtml, especialesHtml, pagosHtml, asuetosHtml, clasesHtml, salarioHtml, fechaDia } from '../public/render.js';
+import { bancosHtml, especialesHtml, pagosHtml, asuetosHtml, clasesHtml, mesesHtml, salarioHtml, fechaDia } from '../public/render.js';
 
 // Páginas HTML servidas por el Worker (indexables): indicadores, cursos, comparador, novedades
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -34,7 +34,7 @@ export function renderTexto(t) {
 
 export const ETIQUETA_PATROCINIO = 'Enlace patrocinado';
 
-export const SIGNO = '<svg class="marca__signo" viewBox="0 0 32 32" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M26.5 9.5A12 12 0 1 0 26.5 22.5" stroke="currentColor" stroke-width="4.2"/><path class="signo-pluma" d="M26.5 22.5c1.4 2.4 2.6 3.7 4 4.4" stroke-width="2.2"/><circle class="signo-pecho" cx="16" cy="16" r="3.6"/></svg>';
+export const SIGNO = '';
 
 const CORTOS = { 'Banco de Guatemala': 'Banguat', 'Superintendencia de Bancos': 'SIB', 'Ministerio de Energía y Minas': 'MEM', 'Ministerio de Finanzas': 'Minfin', 'Instituto Nacional de Estadística': 'INE' };
 // Sello: fuente · fecha, el mismo componente que usa la app
@@ -80,8 +80,8 @@ export function plantilla({ titulo, descripcion, ruta, cuerpo, jsonLd = [], noin
   <meta property="og:image" content="https://${esc(config.dominio)}/og-image.png">
   <meta property="og:url" content="${esc(url)}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0c1411" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0f0e" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -112,11 +112,11 @@ export function plantilla({ titulo, descripcion, ruta, cuerpo, jsonLd = [], noin
     <a href="/anunciate">Anúnciate</a>
   </nav>
   <nav class="nav-inferior" aria-label="Navegación principal">
-    <a class="nav-btn" href="/#hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Hoy</a>
-    <a class="nav-btn" href="/#noticias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>Noticias</a>
-    <a class="nav-btn" href="/#fechas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>Fechas</a>
-    <a class="nav-btn" href="/#invertir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></svg>Invertir</a>
-    <a class="nav-btn" href="/#aprende"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Aprende</a>
+    <a class="nav-btn" href="/#hoy">Hoy</a>
+    <a class="nav-btn" href="/#noticias">Noticias</a>
+    <a class="nav-btn" href="/#fechas">Fechas</a>
+    <a class="nav-btn" href="/#invertir">Invertir</a>
+    <a class="nav-btn" href="/#aprende">Aprende</a>
   </nav>
 </div>
 ${config.analytics ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${esc(config.analytics)}"}'></script>` : ''}
@@ -143,7 +143,7 @@ export function paginaTipoCambio(tc, config) {
   const cuerpo = hoy
     ? `<h1>${esc(seo.titulo)}</h1>
 <p class="lede">Hoy, ${fechaCorta(tc.fecha)}, el tipo de cambio de referencia del Banco de Guatemala es <strong>${q(tc.valor, 4)} por dólar</strong>${tc.ayer ? ` (${esc(textoCambio(tc))}, cuando estaba en ${q(tc.ayer.valor, 4)})` : ''}.</p>
-<div class="tarjeta tarjeta--tc mt-md"><p class="etiqueta">Precio del dólar en quetzales</p><div class="tc__valor"><span class="tc__moneda">Q</span>${tc.valor.toFixed(4)}</div><div class="sello-linea">${sello('Banco de Guatemala', fechaCorta(tc.fecha), 'https://www.banguat.gob.gt')}</div></div>
+<div class="tarjeta tarjeta--tc mt-md"><p class="etiqueta">Un dólar vale</p><div class="tc__valor">Q${tc.valor.toFixed(2)}</div><div class="sello-linea">${sello('Banco de Guatemala', fechaCorta(tc.fecha), 'https://www.banguat.gob.gt')}</div></div>
 <h2>¿Qué significa?</h2>
 <p>Es el precio de referencia al que se cambia un dólar por quetzales. Lo publica cada día el Banco de Guatemala. Los bancos y las remesadoras usan su propia tasa de compra y venta, que suele ser un poco distinta. $100 de remesa equivalen hoy a unos ${q(100 * tc.valor)}.</p>
 <h2>Últimos 7 días</h2>
@@ -202,7 +202,7 @@ export function paginaFechas(clave, cal, config) {
   const titulo = seo.titulo + anio;
   const texto = {
     bancos: [`Hoy, ${fechaDia(hoy.fecha)}: ${hoy.titulo.toLowerCase()}. ${hoy.detalle}`, `<h2>Próximos 7 días</h2>${bancosHtml(cal)}${especialesHtml(cal)}`],
-    asuetos: ['Los días de descanso con goce de salario que vienen, con los que se corren a lunes.', asuetosHtml(cal)],
+    asuetos: ['Los días de descanso con goce de salario que vienen, con los que se corren a lunes.', mesesHtml(cal) + `<h2>Lista de asuetos</h2>${asuetosHtml(cal)}`],
     pagos: ['Hasta cuándo te pueden pagar tus prestaciones, cuándo vencen los impuestos más comunes y cuándo empiezan las clases.', `${pagosHtml(cal)}<h2>Clases</h2>${clasesHtml(cal)}`],
     salario: [`Lo mínimo que se paga al mes en ${cal.salario.anio}, por actividad y lugar de trabajo.`, salarioHtml(cal)]
   }[clave];

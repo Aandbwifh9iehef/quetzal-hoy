@@ -64,11 +64,11 @@ test('la imagen SVG se genera en los dos tamaños y contiene los datos', () => {
   for (const f of Object.keys(FORMATOS)) {
     const svg = svgImagen({ ...datos, formato: f });
     assert.match(svg, new RegExp(`^<svg [^>]*width="${FORMATOS[f].ancho}" height="${FORMATOS[f].alto}"`));
-    assert.match(svg, />7\.6362</);
-    assert.match(svg, /Precio del dólar en quetzales/);
+    assert.match(svg, />Q7\.64</);
+    assert.match(svg, /Un dólar vale/);
     assert.match(svg, /Lo que importa hoy/);
     assert.match(svg, /Dato del día/);
-    assert.match(svg, /Banguat · 3 nov 2026/, 'sello con fuente y fecha');
+    assert.match(svg, /Banguat, 3 nov 2026/, 'sello con fuente y fecha');
     assert.doesNotMatch(svg, /letter-spacing="4"|DÓLAR|IMPORTA HOY/, 'sin etiquetas en mayúsculas');
     assert.match(svg, /hoy\.compoundclub\.fyi/);
     assert.doesNotMatch(svg, /undefined|NaN/);

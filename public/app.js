@@ -147,7 +147,7 @@ import { esc, q, pct, fechaCorta, ico, graficaSvg, tarjetaTipoCambio, notaConver
   if ($('fechas-contenido') && !yaVino('fechas-contenido')) {
     json('/api/calendario').catch(function () { return null; }).then(function (cal) {
       $('fechas-contenido').innerHTML = fechasHtml(cal);
-      if ($('card-agenda')) $('card-agenda').innerHTML = agendaHtml(cal);
+      if ($('card-agenda')) $('card-agenda').innerHTML = agendaHtml(cal, !cal || cal.hoy === hoyGuatemala());
     });
   }
 
